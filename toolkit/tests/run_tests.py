@@ -126,6 +126,12 @@ def _():
     assert others == [p(".claude-plugin")], "extra plugin.json files: %s" % others
 
 
+@test("index: capability registry, frontmatter, generated indexes and routing scenarios all validate")
+def _t_validate_index():
+    r = subprocess.run([PY, "-I", os.path.join(ROOT, "toolkit", "tools", "validate_index.py")], capture_output=True, text=True, env=ENV)
+    assert r.returncode == 0, (r.stdout + r.stderr)[-800:]
+
+
 @test("skills: every skill folder has a valid SKILL.md and the router names every area skill")
 def _():
     have = sorted(d for d in os.listdir(p("skills")) if os.path.isdir(p("skills", d)))

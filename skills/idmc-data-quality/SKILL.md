@@ -1,6 +1,6 @@
 ---
 name: idmc-data-quality
-description: Use for Informatica IDMC Data Quality and profiling: profile a table, suggest and build DQ rule specifications, cleanse/parse/dictionary/deduplicate assets, run rules inside CDI pipelines, DQ scores and scorecards, and the CLAIRE DQ agent. Also for cleaning data, finding duplicates, validating or standardizing records (names, e-mails, phones, addresses).
+description: "Use for Informatica IDMC Data Quality and profiling: profile a table, suggest and build DQ rule specifications, cleanse/parse/dictionary/deduplicate assets, run rules inside CDI pipelines, DQ scores and scorecards, and the CLAIRE DQ agent. Also for cleaning data, finding duplicates, validating or standardizing records (names, e-mails, phones, addresses)."
 ---
 
 # IDMC co-pilot: Data quality and profiling (CDQ)

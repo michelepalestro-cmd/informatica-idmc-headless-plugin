@@ -3,6 +3,20 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
+## 2.2.0 (2026-12-15): capability registry, lookup, lesson search, validation
+
+From the engineering plan "Make the plugin agent-ready" (Phases P0 to P2; evals and optional retrieval not done):
+
+- **Fixed:** 13 skill and command descriptions were unquoted YAML containing `: `, which strict YAML rejects; they are quoted now.
+- New [`capabilities/`](../capabilities/README.md): 15 curated operation records (intents, skill, command, routes with evidence
+  status, prerequisites, risk, approval, verification) and `toolkit/tools/lookup_capability.py` to find one.
+- New `toolkit/tools/search_lessons.py`: ranked, bounded lesson search (exact error signature first, superseded flagged).
+- New generated `knowledge/index/toolkit.json` (Python symbol and CLI map via `ast`) and `manifest.json`, built by
+  `toolkit/tools/build_toolkit_index.py`.
+- New `toolkit/tools/validate_index.py` (frontmatter, versions, registry references, stale generated files, 15 routing scenarios in
+  `evals/scenarios.json`), run in CI and in `toolkit/tests/run_tests.py`.
+- The core skill now starts with "find the operation first". Not changed: runtime guards in the toolkit; no live model evals were run.
+
 ## 2.1.0 (2026-12-15): OAuth 2.1 answer and a full-repo index
 
 - New: [`knowledge/INDEX.md`](../knowledge/INDEX.md), a generated index of every file and blueprint folder with a one-line

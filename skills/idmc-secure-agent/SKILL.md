@@ -1,6 +1,6 @@
 ---
 name: idmc-secure-agent
-description: Use for Informatica IDMC Secure Agent and runtime environment work: install or register an agent headless, run it as a service, size and tune it (memory, heap, DTM pool, two agents on a host), pick the services and connectors a runtime environment needs, and fix agent or engine errors. For creating or fixing connections use idmc-connections. Also for setting up the agent that runs Informatica jobs on a server or VM.
+description: "Use for Informatica IDMC Secure Agent and runtime environment work: install or register an agent headless, run it as a service, size and tune it (memory, heap, DTM pool, two agents on a host), pick the services and connectors a runtime environment needs, and fix agent or engine errors. For creating or fixing connections use idmc-connections. Also for setting up the agent that runs Informatica jobs on a server or VM."
 ---
 
 # IDMC co-pilot: Secure Agent and runtime environments

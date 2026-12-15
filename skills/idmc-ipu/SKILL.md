@@ -1,6 +1,6 @@
 ---
 name: idmc-ipu
-description: Use for Informatica IDMC IPU and cost questions: how IPUs are metered, consumption exports and reports, entitlement and licences, monthly job caps, and estimating or reducing IPU use of a pipeline. Also for Informatica Cloud costs, billing or usage: what we spend and how to spend less.
+description: "Use for Informatica IDMC IPU and cost questions: how IPUs are metered, consumption exports and reports, entitlement and licences, monthly job caps, and estimating or reducing IPU use of a pipeline. Also for Informatica Cloud costs, billing or usage: what we spend and how to spend less."
 ---
 
 # IDMC co-pilot: IPU consumption, metering, licences and job caps

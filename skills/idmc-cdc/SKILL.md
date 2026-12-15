@@ -1,6 +1,6 @@
 ---
 name: idmc-cdc
-description: Use for Informatica IDMC Database Ingestion / Mass Ingestion and change data capture (CDC): create, deploy, run, stop and monitor DBMI tasks headless, CDC from PostgreSQL or other databases, targets and drivers, and CDC errors. Also for replicating a database or streaming its changes into a warehouse in near real time, and file ingestion.
+description: "Use for Informatica IDMC Database Ingestion / Mass Ingestion and change data capture (CDC): create, deploy, run, stop and monitor DBMI tasks headless, CDC from PostgreSQL or other databases, targets and drivers, and CDC errors. Also for replicating a database or streaming its changes into a warehouse in near real time, and file ingestion."
 ---
 
 # IDMC co-pilot: Mass Ingestion and CDC (DBMI)

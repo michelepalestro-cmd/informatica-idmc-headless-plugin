@@ -1,6 +1,6 @@
 ---
 name: idmc-cai
-description: Use for Informatica IDMC Cloud Application Integration: author, publish, unpublish and invoke CAI processes, service and app connections (e.g. Salesforce OAuth), Process Server on a Secure Agent, Kafka/AMQP/JMS event listeners, and stuck or failing CAI assets. Also for APIs, webhooks, real-time or event-driven integration in Informatica.
+description: "Use for Informatica IDMC Cloud Application Integration: author, publish, unpublish and invoke CAI processes, service and app connections (e.g. Salesforce OAuth), Process Server on a Secure Agent, Kafka/AMQP/JMS event listeners, and stuck or failing CAI assets. Also for APIs, webhooks, real-time or event-driven integration in Informatica."
 ---
 
 # IDMC co-pilot: Application Integration (CAI): processes, connectors, events

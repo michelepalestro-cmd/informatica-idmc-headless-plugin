@@ -1,6 +1,6 @@
 ---
 name: idmc-connections
-description: Use for Informatica IDMC connections to any database, warehouse, cloud store, file system or application (Snowflake, BigQuery, Databricks, PostgreSQL, Oracle, SQL Server, JDBC, Salesforce, SharePoint, S3, Azure, flat files and more): create, test, update and delete connections headless, find a connector's settings, and fix a connection that fails its test or a job (the four gates).
+description: "Use for Informatica IDMC connections to any database, warehouse, cloud store, file system or application (Snowflake, BigQuery, Databricks, PostgreSQL, Oracle, SQL Server, JDBC, Salesforce, SharePoint, S3, Azure, flat files and more): create, test, update and delete connections headless, find a connector's settings, and fix a connection that fails its test or a job (the four gates)."
 ---
 
 # IDMC co-pilot: connections

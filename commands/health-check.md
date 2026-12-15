@@ -1,5 +1,5 @@
 ---
-description: Read-only daily health check of your IDMC org: failed and 0-row runs, agents, connections, job-cap burn, projects
+description: "Read-only daily health check of your IDMC org: failed and 0-row runs, agents, connections, job-cap burn, projects"
 ---
 
 Use the informatica-idmc-headless skill. On Windows, use `python` (or `py`) where these steps say `python3`. Read-only: no writes and no job runs.

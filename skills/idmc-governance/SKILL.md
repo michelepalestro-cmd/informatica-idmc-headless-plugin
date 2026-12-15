@@ -1,6 +1,6 @@
 ---
 name: idmc-governance
-description: Use for Informatica IDMC Cloud Data Governance and Catalog (CDGC): create and scan catalog sources, glossary domains and terms, links and classifications, search, lineage and the data marketplace, CDGC auth (JWT), and CDGC gaps. Also for a data catalog, data lineage, a business glossary, data classification or data governance in Informatica.
+description: "Use for Informatica IDMC Cloud Data Governance and Catalog (CDGC): create and scan catalog sources, glossary domains and terms, links and classifications, search, lineage and the data marketplace, CDGC auth (JWT), and CDGC gaps. Also for a data catalog, data lineage, a business glossary, data classification or data governance in Informatica."
 ---
 
 # IDMC co-pilot: Data governance and catalog (CDGC)

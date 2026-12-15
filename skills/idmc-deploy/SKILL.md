@@ -1,6 +1,6 @@
 ---
 name: idmc-deploy
-description: Use to deploy or promote Informatica IDMC assets between orgs or environments (dev to test to prod), export/import packages with the v3 migration API, edit packages safely, run an org-to-org migration with cutover and rollback, and clean up an org headless. Also for releases, CI/CD and moving work between Informatica orgs.
+description: "Use to deploy or promote Informatica IDMC assets between orgs or environments (dev to test to prod), export/import packages with the v3 migration API, edit packages safely, run an org-to-org migration with cutover and rollback, and clean up an org headless. Also for releases, CI/CD and moving work between Informatica orgs."
 ---
 
 # IDMC co-pilot: Deploy, promote and migrate (CI/CD, org to org, cleanup)

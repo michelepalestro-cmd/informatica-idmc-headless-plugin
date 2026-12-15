@@ -1,0 +1,1645 @@
+{
+ "generated_by": "toolkit/tools/build_toolkit_index.py",
+ "modules": {
+  "toolkit/check_login.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "check_login.py - connect to your IDMC org once and print which org it is.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 39,
+     "name": "say",
+     "signature": "text=''"
+    },
+    {
+     "doc": "The command that opens the login file in a plain text editor on this computer.",
+     "line": 43,
+     "name": "open_hint",
+     "signature": "f"
+    },
+    {
+     "doc": "Write the template with the three values filled in, readable only by you (mode 600).",
+     "line": 53,
+     "name": "write_login",
+     "signature": "f, user, password, host"
+    },
+    {
+     "doc": "",
+     "line": 74,
+     "name": "create_from_template",
+     "signature": "f"
+    },
+    {
+     "doc": "Offline checks that catch the mistakes that would waste a login attempt. Returns plain-English problems.",
+     "line": 83,
+     "name": "problems",
+     "signature": "values"
+    },
+    {
+     "doc": "",
+     "line": 108,
+     "name": "ask",
+     "signature": "prompt, secret=False"
+    },
+    {
+     "doc": "",
+     "line": 116,
+     "name": "guided_setup",
+     "signature": "f"
+    },
+    {
+     "doc": "",
+     "line": 175,
+     "name": "explain_failure",
+     "signature": "text"
+    },
+    {
+     "doc": "",
+     "line": 200,
+     "name": "summarize",
+     "signature": "w"
+    },
+    {
+     "doc": "",
+     "line": 215,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "bb53e98f22ef8d6c"
+  },
+  "toolkit/lib/idmc_cai_publish.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "status"
+   ],
+   "doc": "idmc_cai_publish.py - publish / unpublish CAI assets (service connectors, app connections, processes,",
+   "functions": [
+    {
+     "doc": "Taskflows publish on the pod host, everything else on -cai (L-CAI-164); never mixed in one call.",
+     "line": 44,
+     "name": "plane_for",
+     "signature": "batch"
+    },
+    {
+     "doc": "",
+     "line": 51,
+     "name": "asset_type",
+     "signature": "path"
+    },
+    {
+     "doc": "-> [(assetPath, type, v3 object or None)] from --path / --resolve / --folder.",
+     "line": 56,
+     "name": "select",
+     "signature": "S, a"
+    },
+    {
+     "doc": "",
+     "line": 85,
+     "name": "waves",
+     "signature": "items, verb"
+    },
+    {
+     "doc": "",
+     "line": 94,
+     "name": "pub_state",
+     "signature": "o"
+    },
+    {
+     "doc": "",
+     "line": 98,
+     "name": "run_wave",
+     "signature": "S, gate, verb, batch"
+    },
+    {
+     "doc": "",
+     "line": 112,
+     "name": "check_job",
+     "signature": "S, verb, jid, timeout=900, plane='cai'"
+    },
+    {
+     "doc": "",
+     "line": 126,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "a9e08ee0508465c0"
+  },
+  "toolkit/lib/idmc_cdgc.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "glossary-create",
+    "glossary-undo",
+    "job",
+    "jwt-check",
+    "link",
+    "scan",
+    "search",
+    "source-create",
+    "source-get",
+    "source-update",
+    "sources"
+   ],
+   "doc": "idmc_cdgc.py - CDGC headless: JWT check, catalog sources (list/get/create/update, multipart), scans and job",
+   "functions": [
+    {
+     "doc": "",
+     "line": 56,
+     "name": "mask",
+     "signature": "o"
+    },
+    {
+     "doc": "Sort capabilities/typeCapabilities by capabilityName: a GET after a PUT returns them reordered.",
+     "line": 64,
+     "name": "by_cap",
+     "signature": "o"
+    },
+    {
+     "doc": "",
+     "line": 73,
+     "name": "remap",
+     "signature": "o, m"
+    },
+    {
+     "doc": "",
+     "line": 81,
+     "name": "strings",
+     "signature": "o"
+    },
+    {
+     "doc": "",
+     "line": 92,
+     "name": "search",
+     "signature": "S, query, size=200, all_pages=False"
+    },
+    {
+     "doc": "",
+     "line": 113,
+     "name": "get_source",
+     "signature": "S, sid"
+    },
+    {
+     "doc": "",
+     "line": 120,
+     "name": "send_multipart",
+     "signature": "gate, label, method, path, body"
+    },
+    {
+     "doc": "",
+     "line": 128,
+     "name": "poll_job",
+     "signature": "S, jid, wait"
+    },
+    {
+     "doc": "",
+     "line": 136,
+     "name": "load_reg",
+     "signature": "p"
+    },
+    {
+     "doc": "",
+     "line": 140,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "8d36c06700602ce4"
+  },
+  "toolkit/lib/idmc_dbmi.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "create",
+    "delete",
+    "details",
+    "list",
+    "status"
+   ],
+   "doc": "idmc_dbmi.py - Database Ingestion (DBMI / CDC) tasks headless on the <pod>-ing plane: list, details, status,",
+   "functions": [
+    {
+     "doc": "",
+     "line": 50,
+     "name": "numeric",
+     "signature": "tid"
+    },
+    {
+     "doc": "",
+     "line": 56,
+     "name": "status",
+     "signature": "S, tid"
+    },
+    {
+     "doc": "",
+     "line": 63,
+     "name": "wait",
+     "signature": "S, tid, op, timeout=900"
+    },
+    {
+     "doc": "",
+     "line": 71,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "6ad564fb9b374a93"
+  },
+  "toolkit/lib/idmc_export_import.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "export",
+    "import",
+    "log",
+    "status"
+   ],
+   "doc": "idmc_export_import.py - v3 migration lifecycle: export -> poll -> download, and upload -> start -> poll ->",
+   "functions": [
+    {
+     "doc": "",
+     "line": 50,
+     "name": "job_state",
+     "signature": "S, kind, jid, expand=False"
+    },
+    {
+     "doc": "",
+     "line": 58,
+     "name": "wait_job",
+     "signature": "S, kind, jid, timeout=1800"
+    },
+    {
+     "doc": "",
+     "line": 64,
+     "name": "package_objects",
+     "signature": "zbytes"
+    },
+    {
+     "doc": "",
+     "line": 70,
+     "name": "cmd_export",
+     "signature": "S, a"
+    },
+    {
+     "doc": "",
+     "line": 99,
+     "name": "preview_import",
+     "signature": "S, objs, mode, include"
+    },
+    {
+     "doc": "Read-only check that a packaged connection or runtime environment exists in the target, by name over v2.",
+     "line": 127,
+     "name": "sys_state",
+     "signature": "S, typ, name"
+    },
+    {
+     "doc": "",
+     "line": 141,
+     "name": "cmd_import",
+     "signature": "S, a, gate"
+    },
+    {
+     "doc": "Print the job's result, per-object outcome and log. Returns the exit code: 0 only for SUCCESSFUL.",
+     "line": 170,
+     "name": "report",
+     "signature": "S, jid"
+    },
+    {
+     "doc": "",
+     "line": 195,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "6413255db77e1a67"
+  },
+  "toolkit/lib/idmc_frs_delete.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "delete",
+    "deps",
+    "v2-delete"
+   ],
+   "doc": "idmc_frs_delete.py - headless deletes with a dependency check, KEEP guards, leaf-first rounds, per-item result",
+   "functions": [
+    {
+     "doc": "",
+     "line": 44,
+     "name": "ref_ids",
+     "signature": "v, key"
+    },
+    {
+     "doc": "",
+     "line": 48,
+     "name": "frs_batch",
+     "signature": "S, action, ids, key, size=50"
+    },
+    {
+     "doc": "",
+     "line": 59,
+     "name": "load_ids",
+     "signature": "a"
+    },
+    {
+     "doc": "",
+     "line": 66,
+     "name": "describe",
+     "signature": "objs, i"
+    },
+    {
+     "doc": "",
+     "line": 71,
+     "name": "guards",
+     "signature": "objs, ids, keep"
+    },
+    {
+     "doc": "",
+     "line": 85,
+     "name": "leaves",
+     "signature": "S, remaining, objs"
+    },
+    {
+     "doc": "",
+     "line": 93,
+     "name": "cmd_delete",
+     "signature": "S, gate, a, objs"
+    },
+    {
+     "doc": "",
+     "line": 143,
+     "name": "cmd_v2",
+     "signature": "S, gate, res, oid"
+    },
+    {
+     "doc": "",
+     "line": 163,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "a93cc08dc8c6451a"
+  },
+  "toolkit/lib/idmc_http.py": {
+   "classes": [
+    {
+     "doc": "",
+     "line": 96,
+     "methods": [
+      "head",
+      "is_html",
+      "json",
+      "ok",
+      "text",
+      "verdict"
+     ],
+     "name": "Resp"
+    },
+    {
+     "doc": "Follows a redirect only to https on the SAME host; any other Location (another host, an http downgrade) is",
+     "line": 144,
+     "methods": [
+      "redirect_request"
+     ],
+     "name": "SafeRedirect"
+    },
+    {
+     "doc": "Dry-run by default. --execute sends; it needs --expect-org, checked once against the live org.",
+     "line": 283,
+     "methods": [
+      "guard",
+      "send"
+     ],
+     "name": "WriteGate"
+    }
+   ],
+   "cli_subcommands": [],
+   "doc": "idmc_http.py - shared plumbing for the IDMC script library, toolkit/lib (stdlib only).",
+   "functions": [
+    {
+     "doc": "Windows consoles choke on non-ASCII IDMC messages; never crash on print.",
+     "line": 44,
+     "name": "safe_console",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 53,
+     "name": "die",
+     "signature": "msg, code=2"
+    },
+    {
+     "doc": "True for a secret-ish key name, case-insensitively by substring ('Client Secret', 'secretKey', 'IICS Password',",
+     "line": 58,
+     "name": "is_secret_key",
+     "signature": "k"
+    },
+    {
+     "doc": "Deep copy with secret-named values replaced by <redacted:N>. Use on anything you print or log.",
+     "line": 71,
+     "name": "redact",
+     "signature": "obj"
+    },
+    {
+     "doc": "",
+     "line": 91,
+     "name": "preview",
+     "signature": "obj, n=900"
+    },
+    {
+     "doc": "urllib.request.urlopen with the SafeRedirect policy (TLS verification as urllib's default).",
+     "line": 160,
+     "name": "urlopen",
+     "signature": "req, timeout=TIMEOUT"
+    },
+    {
+     "doc": "One HTTP call. body=JSON-able object, or raw=bytes with ctype. Returns Resp; never raises.",
+     "line": 165,
+     "name": "request",
+     "signature": "method, url, headers=None, body=None, raw=None, ctype=None, timeout=TIMEOUT"
+    },
+    {
+     "doc": "(body, content_type) for one file part, e.g. field 'package' for the v3 import upload.",
+     "line": 188,
+     "name": "multipart",
+     "signature": "field, filename, data, ctype='application/zip'"
+    },
+    {
+     "doc": "(body, content_type) for one JSON part without filename, e.g. field 'dataSource' for CDGC.",
+     "line": 196,
+     "name": "multipart_json",
+     "signature": "field, obj"
+    },
+    {
+     "doc": "Call fetch() until done(value) or timeout. Returns (value, finished).",
+     "line": 204,
+     "name": "poll",
+     "signature": "fetch, done, interval=5, timeout=900, describe=None"
+    },
+    {
+     "doc": "",
+     "line": 218,
+     "name": "flatten",
+     "signature": "obj, prefix=''"
+    },
+    {
+     "doc": "Leaf-level changes between two JSON objects: [(path, old, new)].",
+     "line": 228,
+     "name": "diff",
+     "signature": "before, after, ignore=('updateTime', 'updatedBy', 'createTime', 'createdBy')"
+    },
+    {
+     "doc": "",
+     "line": 235,
+     "name": "print_diff",
+     "signature": "changes, title='changed', limit=40"
+    },
+    {
+     "doc": "Write JSON; private files are created 0600 (session caches, backups that can hold secrets).",
+     "line": 243,
+     "name": "save_json",
+     "signature": "path, obj, private=True"
+    },
+    {
+     "doc": "Write bytes to a file created 0600 (export packages and edited packages can hold plaintext secrets).",
+     "line": 252,
+     "name": "write_private",
+     "signature": "path, data"
+    },
+    {
+     "doc": "Append one redacted JSON line (ts added) to logfile. Use for every write and its read-back.",
+     "line": 265,
+     "name": "jlog",
+     "signature": "logfile, **rec"
+    },
+    {
+     "doc": "",
+     "line": 274,
+     "name": "add_gate_args",
+     "signature": "ap"
+    }
+   ],
+   "sha256": "e75656fd4de7c9ae"
+  },
+  "toolkit/lib/idmc_login.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "idmc_login.py - finds and reads IDMC_LOGIN.txt, the one file a user fills in to connect. stdlib only.",
+   "functions": [
+    {
+     "doc": "~/.idmc_toolkit/IDMC_LOGIN.txt first; a repo-root (or toolkit/) copy is only a git-clone legacy fallback.",
+     "line": 30,
+     "name": "login_file",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 38,
+     "name": "read_kv",
+     "signature": "path"
+    },
+    {
+     "doc": "",
+     "line": 54,
+     "name": "login_values",
+     "signature": ""
+    },
+    {
+     "doc": "'https://usw5.dm-us.informaticacloud.com/cloudUX/home' -> 'dm-us.informaticacloud.com'. A pod label",
+     "line": 59,
+     "name": "normalize_host",
+     "signature": "h"
+    },
+    {
+     "doc": "True only for a bare <domain>.informaticacloud.com host: credentials are never sent anywhere else.",
+     "line": 70,
+     "name": "is_login_host",
+     "signature": "h"
+    }
+   ],
+   "sha256": "39f193ef754b1b08"
+  },
+  "toolkit/lib/idmc_mcp.py": {
+   "classes": [
+    {
+     "doc": "",
+     "line": 88,
+     "methods": [
+      "call",
+      "init",
+      "post"
+     ],
+     "name": "Mcp"
+    }
+   ],
+   "cli_subcommands": [
+    "client-create",
+    "client-delete",
+    "clients",
+    "servers"
+   ],
+   "doc": "idmc_mcp.py - Informatica managed MCP servers headless: list the org's registry, list / create / delete an",
+   "functions": [
+    {
+     "doc": "",
+     "line": 51,
+     "name": "read_env",
+     "signature": "path"
+    },
+    {
+     "doc": "",
+     "line": 59,
+     "name": "parse",
+     "signature": "r"
+    },
+    {
+     "doc": "",
+     "line": 72,
+     "name": "unwrap",
+     "signature": "j"
+    },
+    {
+     "doc": "",
+     "line": 119,
+     "name": "make_client",
+     "signature": "S, a"
+    },
+    {
+     "doc": "",
+     "line": 144,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "ecb9da4af05859b1"
+  },
+  "toolkit/lib/idmc_mcp_bridge.py": {
+   "classes": [
+    {
+     "doc": "",
+     "line": 131,
+     "methods": [
+      "get"
+     ],
+     "name": "Token"
+    },
+    {
+     "doc": "One managed server: streamable HTTP JSON-RPC with its own MCP session.",
+     "line": 149,
+     "methods": [
+      "request"
+     ],
+     "name": "Remote"
+    },
+    {
+     "doc": "",
+     "line": 194,
+     "methods": [
+      "call",
+      "list_tools",
+      "load",
+      "status"
+     ],
+     "name": "Bridge"
+    }
+   ],
+   "cli_subcommands": [],
+   "doc": "idmc_mcp_bridge.py - Informatica's managed MCP servers as Claude Code tools, through one local stdio MCP server.",
+   "functions": [
+    {
+     "doc": "stderr only: stdout carries the protocol.",
+     "line": 64,
+     "name": "log",
+     "signature": "msg"
+    },
+    {
+     "doc": "",
+     "line": 69,
+     "name": "is_read",
+     "signature": "tool"
+    },
+    {
+     "doc": "",
+     "line": 78,
+     "name": "short_name",
+     "signature": "ctx, tool"
+    },
+    {
+     "doc": "",
+     "line": 84,
+     "name": "safe_url",
+     "signature": "u"
+    },
+    {
+     "doc": "(env dict, problem). Problem is a plain sentence for the status tool, or None.",
+     "line": 89,
+     "name": "load_env",
+     "signature": "path"
+    },
+    {
+     "doc": "",
+     "line": 115,
+     "name": "parse",
+     "signature": "r"
+    },
+    {
+     "doc": "",
+     "line": 271,
+     "name": "serve",
+     "signature": "bridge"
+    },
+    {
+     "doc": "",
+     "line": 312,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "e138681f2e4cce71"
+  },
+  "toolkit/lib/idmc_metering.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "export",
+    "status"
+   ],
+   "doc": "idmc_metering.py - read billed IPU consumption with the asynchronous metering export (read-only, 0 IPU).",
+   "functions": [
+    {
+     "doc": "",
+     "line": 35,
+     "name": "iso",
+     "signature": "d"
+    },
+    {
+     "doc": "Read the job; try the ExportMeteringData form first, then the jobs form (both recorded).",
+     "line": 39,
+     "name": "job_status",
+     "signature": "S, jid"
+    },
+    {
+     "doc": "",
+     "line": 51,
+     "name": "cmd_export",
+     "signature": "S, a"
+    },
+    {
+     "doc": "Print IPU totals by meter from each CSV; flag header-only files (trial and embedded sub-orgs).",
+     "line": 77,
+     "name": "summarize",
+     "signature": "zbytes"
+    },
+    {
+     "doc": "",
+     "line": 96,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "ef04dccedd789079"
+  },
+  "toolkit/lib/idmc_mttask.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "clone",
+    "log",
+    "run",
+    "set-query",
+    "show"
+   ],
+   "doc": "idmc_mttask.py - mapping tasks (MTT) headless: show, clone a template task (upsert by name), change the",
+   "functions": [
+    {
+     "doc": "",
+     "line": 43,
+     "name": "clean",
+     "signature": "task, keep_ids=True"
+    },
+    {
+     "doc": "",
+     "line": 50,
+     "name": "norm",
+     "signature": "task"
+    },
+    {
+     "doc": "",
+     "line": 56,
+     "name": "build_clone",
+     "signature": "tpl, a"
+    },
+    {
+     "doc": "",
+     "line": 95,
+     "name": "get_task",
+     "signature": "S, tid"
+    },
+    {
+     "doc": "",
+     "line": 102,
+     "name": "upsert",
+     "signature": "S, gate, body, update_id=None"
+    },
+    {
+     "doc": "",
+     "line": 125,
+     "name": "place",
+     "signature": "S, gate, frs_guid, folder_guid, tag=None"
+    },
+    {
+     "doc": "",
+     "line": 135,
+     "name": "running",
+     "signature": "S, tid, name=None"
+    },
+    {
+     "doc": "Start one task or linear taskflow and wait for its activity-log row. Returns the row (or None).",
+     "line": 140,
+     "name": "run_job",
+     "signature": "S, gate, tid, task_type='MTT', wait=True, timeout=3600, federated=False"
+    },
+    {
+     "doc": "",
+     "line": 178,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "116e64758bff3ba9"
+  },
+  "toolkit/lib/idmc_objects.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "census",
+    "list",
+    "lookup",
+    "refs",
+    "resolve",
+    "v2"
+   ],
+   "doc": "idmc_objects.py - READ-ONLY inventory: v3 object search/list, type census, references, path lookup,",
+   "functions": [
+    {
+     "doc": "Every v3 object matching q (server-side, unvalidated). Pages until 'count'.",
+     "line": 43,
+     "name": "list_objects",
+     "signature": "S, q=None, limit=200, max_items=None"
+    },
+    {
+     "doc": "",
+     "line": 65,
+     "name": "build_q",
+     "signature": "obj_type=None, location=None, tag=None, raw=None"
+    },
+    {
+     "doc": "",
+     "line": 71,
+     "name": "references",
+     "signature": "S, oid, direction='uses'"
+    },
+    {
+     "doc": "",
+     "line": 84,
+     "name": "lookup_path",
+     "signature": "S, path, obj_type"
+    },
+    {
+     "doc": "v2 MTT -> frsGuid (detail GET). v2 workflow -> unique name match among v3 WORKFLOW objects.",
+     "line": 90,
+     "name": "v2_to_v3",
+     "signature": "S, v2id"
+    },
+    {
+     "doc": "",
+     "line": 105,
+     "name": "v3_to_v2_mtt",
+     "signature": "S, v3id, scan_limit=400"
+    },
+    {
+     "doc": "",
+     "line": 118,
+     "name": "show",
+     "signature": "objs, limit=500"
+    },
+    {
+     "doc": "",
+     "line": 126,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "105d243a33e928d8"
+  },
+  "toolkit/lib/idmc_package_edit.py": {
+   "classes": [
+    {
+     "doc": "",
+     "line": 65,
+     "methods": [
+      "check_lines",
+      "new_chksum",
+      "objects",
+      "set",
+      "set_meta",
+      "write"
+     ],
+     "name": "Pkg"
+    }
+   ],
+   "cli_subcommands": [],
+   "doc": "idmc_package_edit.py - edit a v3 export package OFFLINE and keep it importable: change a file, fix",
+   "functions": [
+    {
+     "doc": "Java-properties key unescape: '\\ ' -> ' ', '\\:' -> ':', '\\=' -> '=', '\\uXXXX'.",
+     "line": 47,
+     "name": "unescape_key",
+     "signature": "k"
+    },
+    {
+     "doc": "Apply fn(bytes)->bytes to one member of a nested zip; returns the rebuilt inner zip bytes.",
+     "line": 120,
+     "name": "edit_inner",
+     "signature": "outer, member, fn"
+    },
+    {
+     "doc": "",
+     "line": 130,
+     "name": "cmd_inspect",
+     "signature": "p, strict"
+    },
+    {
+     "doc": "",
+     "line": 145,
+     "name": "op_drop",
+     "signature": "p, names"
+    },
+    {
+     "doc": "",
+     "line": 167,
+     "name": "op_remap",
+     "signature": "p, old, new, refs, drop_entry"
+    },
+    {
+     "doc": "",
+     "line": 193,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "b7cab458b7db6780"
+  },
+  "toolkit/lib/idmc_probe.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "hosts",
+    "sweep"
+   ],
+   "doc": "idmc_probe.py - route discovery that does not fool itself: bogus-twin comparison (filters fake 200s and router",
+   "functions": [
+    {
+     "doc": "",
+     "line": 52,
+     "name": "twin_of",
+     "signature": "path"
+    },
+    {
+     "doc": "",
+     "line": 59,
+     "name": "sig",
+     "signature": "r"
+    },
+    {
+     "doc": "",
+     "line": 64,
+     "name": "compare",
+     "signature": "S, plane, path, method='GET', raw=None, ctype=None"
+    },
+    {
+     "doc": "",
+     "line": 75,
+     "name": "refuse_actions",
+     "signature": "path"
+    },
+    {
+     "doc": "",
+     "line": 84,
+     "name": "cmd_hosts",
+     "signature": "S, pod_host"
+    },
+    {
+     "doc": "",
+     "line": 106,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "72a256536e7cc128"
+  },
+  "toolkit/lib/idmc_runtime_selections.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "restore",
+    "set",
+    "show"
+   ],
+   "doc": "idmc_runtime_selections.py - which services and connectors a runtime environment's Secure Agent runs:",
+   "functions": [
+    {
+     "doc": "",
+     "line": 40,
+     "name": "path",
+     "signature": "re_id"
+    },
+    {
+     "doc": "",
+     "line": 44,
+     "name": "fetch",
+     "signature": "S, re_id"
+    },
+    {
+     "doc": "",
+     "line": 51,
+     "name": "items",
+     "signature": "doc"
+    },
+    {
+     "doc": "",
+     "line": 57,
+     "name": "enabled_map",
+     "signature": "doc"
+    },
+    {
+     "doc": "",
+     "line": 61,
+     "name": "find",
+     "signature": "doc, spec"
+    },
+    {
+     "doc": "",
+     "line": 69,
+     "name": "check_and_diff",
+     "signature": "before, after, max_enable"
+    },
+    {
+     "doc": "",
+     "line": 88,
+     "name": "put_and_confirm",
+     "signature": "S, gate, re_id, before, after, changes, backup_dir"
+    },
+    {
+     "doc": "",
+     "line": 107,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "6ae40176d20e08df"
+  },
+  "toolkit/lib/idmc_session.py": {
+   "classes": [
+    {
+     "doc": "",
+     "line": 71,
+     "methods": [],
+     "name": "LoginError"
+    },
+    {
+     "doc": "",
+     "line": 142,
+     "methods": [
+      "call",
+      "check_url",
+      "drop",
+      "get",
+      "headers",
+      "hosts",
+      "jwt",
+      "require_org",
+      "v2",
+      "v3",
+      "whoami",
+      "write_block"
+     ],
+     "name": "Session"
+    }
+   ],
+   "cli_subcommands": [
+    "get",
+    "hosts",
+    "whoami"
+   ],
+   "doc": "idmc_session.py - org-aware IDMC session: guarded v2 + v3 login, pod hosts, plane headers, JWT,",
+   "functions": [
+    {
+     "doc": "",
+     "line": 80,
+     "name": "load_config",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 395,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "1119cd77c1adc16c"
+  },
+  "toolkit/lib/idmc_taskflow_schedule.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "audit",
+    "restore",
+    "run",
+    "schedule-create",
+    "schedule-end",
+    "show",
+    "snapshot",
+    "upsert"
+   ],
+   "doc": "idmc_taskflow_schedule.py - linear taskflows (v2 workflows) and schedules: create/update, bind/unbind with",
+   "functions": [
+    {
+     "doc": "",
+     "line": 53,
+     "name": "fmt",
+     "signature": "t"
+    },
+    {
+     "doc": "",
+     "line": 57,
+     "name": "get",
+     "signature": "S, kind, oid"
+    },
+    {
+     "doc": "",
+     "line": 64,
+     "name": "pod_offset",
+     "signature": "S, given"
+    },
+    {
+     "doc": "",
+     "line": 76,
+     "name": "set_binding",
+     "signature": "S, gate, kind, oid, sid"
+    },
+    {
+     "doc": "",
+     "line": 90,
+     "name": "upsert_wf",
+     "signature": "S, gate, a"
+    },
+    {
+     "doc": "",
+     "line": 116,
+     "name": "audit",
+     "signature": "S"
+    },
+    {
+     "doc": "",
+     "line": 135,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "2c722ab317a335ef"
+  },
+  "toolkit/mapgen/mapgen.py": {
+   "classes": [],
+   "cli_subcommands": [
+    "build",
+    "deploy",
+    "import",
+    "jobs",
+    "lint",
+    "log",
+    "resolve",
+    "run",
+    "task",
+    "whoami"
+   ],
+   "doc": "mapgen: JSON mapping spec -> real IDMC CDI mapping (+ mapping task, + run). Python 3.10+, standard library only.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 133,
+     "name": "cmd_build",
+     "signature": "a, profile, default"
+    },
+    {
+     "doc": "",
+     "line": 152,
+     "name": "cmd_lint",
+     "signature": "a, profile, default"
+    },
+    {
+     "doc": "",
+     "line": 159,
+     "name": "cmd_whoami",
+     "signature": "a, prof"
+    },
+    {
+     "doc": "",
+     "line": 169,
+     "name": "cmd_resolve",
+     "signature": "a, prof, ppath"
+    },
+    {
+     "doc": "",
+     "line": 185,
+     "name": "cmd_import",
+     "signature": "a, prof"
+    },
+    {
+     "doc": "",
+     "line": 203,
+     "name": "cmd_task",
+     "signature": "a, prof"
+    },
+    {
+     "doc": "",
+     "line": 225,
+     "name": "cmd_run",
+     "signature": "a, prof"
+    },
+    {
+     "doc": "",
+     "line": 249,
+     "name": "cmd_deploy",
+     "signature": "a, profile, default"
+    },
+    {
+     "doc": "",
+     "line": 263,
+     "name": "cmd_log",
+     "signature": "a, prof"
+    },
+    {
+     "doc": "",
+     "line": 275,
+     "name": "cmd_jobs",
+     "signature": "a, prof"
+    },
+    {
+     "doc": "",
+     "line": 281,
+     "name": "main",
+     "signature": "argv=None"
+    }
+   ],
+   "sha256": "03b75f23e050357f"
+  },
+  "toolkit/setup/check_setup.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "check_setup.py - offline readiness check for the informatica-idmc-headless plugin on a new PC (makes no network call).",
+   "functions": [
+    {
+     "doc": "",
+     "line": 29,
+     "name": "env_file",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 33,
+     "name": "read_env",
+     "signature": "p"
+    },
+    {
+     "doc": "Key names listed under '# [<demo>]' (or '# [core]') in setup/.env.example.",
+     "line": 44,
+     "name": "keys_for",
+     "signature": "demo"
+    },
+    {
+     "doc": "",
+     "line": 58,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "fade65fa5e94ab51"
+  },
+  "toolkit/tools/build_index.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "build_index.py - rebuild knowledge/INDEX.md, the index of every file in this repository.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 27,
+     "name": "read",
+     "signature": "p, n=8000"
+    },
+    {
+     "doc": "",
+     "line": 34,
+     "name": "clean",
+     "signature": "s, lim=190"
+    },
+    {
+     "doc": "",
+     "line": 41,
+     "name": "describe",
+     "signature": "p"
+    },
+    {
+     "doc": "",
+     "line": 76,
+     "name": "walk",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 85,
+     "name": "sub_note",
+     "signature": "tree, sub"
+    },
+    {
+     "doc": "",
+     "line": 90,
+     "name": "link",
+     "signature": "rel"
+    },
+    {
+     "doc": "",
+     "line": 94,
+     "name": "under",
+     "signature": "tree, prefix"
+    },
+    {
+     "doc": "",
+     "line": 98,
+     "name": "file_table",
+     "signature": "tree, folders, lines"
+    },
+    {
+     "doc": "",
+     "line": 107,
+     "name": "build",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 229,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "9470ba93be78062f"
+  },
+  "toolkit/tools/build_skill_field_lessons.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "build_skill_field_lessons.py - regenerate the skill's error-signature index from the KB's own lessons.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 41,
+     "name": "signatures",
+     "signature": "x"
+    },
+    {
+     "doc": "",
+     "line": 57,
+     "name": "cell",
+     "signature": "s"
+    },
+    {
+     "doc": "",
+     "line": 62,
+     "name": "build",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 89,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "9013520c2a6822fe"
+  },
+  "toolkit/tools/build_toolkit_index.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "build_toolkit_index.py - generate knowledge/index/toolkit.json (Python symbol and CLI map) and knowledge/index/manifest.json.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 26,
+     "name": "sha",
+     "signature": "p"
+    },
+    {
+     "doc": "",
+     "line": 30,
+     "name": "first_line",
+     "signature": "s"
+    },
+    {
+     "doc": "",
+     "line": 34,
+     "name": "sig",
+     "signature": "fn"
+    },
+    {
+     "doc": "",
+     "line": 41,
+     "name": "parse",
+     "signature": "p"
+    },
+    {
+     "doc": "",
+     "line": 58,
+     "name": "py_files",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 67,
+     "name": "front",
+     "signature": "p"
+    },
+    {
+     "doc": "",
+     "line": 77,
+     "name": "build",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 106,
+     "name": "render",
+     "signature": "d"
+    },
+    {
+     "doc": "",
+     "line": 110,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "227aa5d0ce9eb9b7"
+  },
+  "toolkit/tools/lookup_capability.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "lookup_capability.py - map a user's intent to the curated operation record (skill, command, route, tools, risk).",
+   "functions": [
+    {
+     "doc": "",
+     "line": 22,
+     "name": "load",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 26,
+     "name": "toks",
+     "signature": "s"
+    },
+    {
+     "doc": "",
+     "line": 30,
+     "name": "score",
+     "signature": "op, q, qt"
+    },
+    {
+     "doc": "",
+     "line": 45,
+     "name": "search",
+     "signature": "q, domain=None, limit=3"
+    },
+    {
+     "doc": "",
+     "line": 51,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "9c7c3503a6e80e6e"
+  },
+  "toolkit/tools/search_lessons.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "search_lessons.py - ranked, bounded search of the field lessons (knowledge/lessons/lessons.jsonl) and your local lessons.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 26,
+     "name": "rows",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 40,
+     "name": "toks",
+     "signature": "s"
+    },
+    {
+     "doc": "",
+     "line": 44,
+     "name": "snippet",
+     "signature": "text, qt, n=240"
+    },
+    {
+     "doc": "",
+     "line": 51,
+     "name": "search",
+     "signature": "q, domain=None, kind=None, include_old=False, limit=5"
+    },
+    {
+     "doc": "",
+     "line": 80,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "824ebec7755fee1d"
+  },
+  "toolkit/tools/secret_scan.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "secret_scan.py - run before you share or commit the informatica-idmc-headless plugin: fails on anything that looks like a",
+   "functions": [
+    {
+     "doc": "",
+     "line": 43,
+     "name": "mask",
+     "signature": "text"
+    },
+    {
+     "doc": "Hits in one file; prints each as rule, path:line and a masked preview.",
+     "line": 47,
+     "name": "scan_file",
+     "signature": "p, shown, rules, explain"
+    },
+    {
+     "doc": "Files git would commit under root (tracked and untracked, minus ignored), or None outside a git work tree.",
+     "line": 73,
+     "name": "git_files",
+     "signature": "root"
+    },
+    {
+     "doc": "",
+     "line": 86,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "c1d97ae0af1cc990"
+  },
+  "toolkit/tools/sync_lesson_counts.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "sync_lesson_counts.py - rebuild every lesson count from knowledge/lessons/lessons.jsonl, so the numbers never drift.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 23,
+     "name": "lesson_files",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 43,
+     "name": "n",
+     "signature": "x"
+    },
+    {
+     "doc": "",
+     "line": 47,
+     "name": "load",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 60,
+     "name": "stats",
+     "signature": "rows, ids"
+    },
+    {
+     "doc": "",
+     "line": 70,
+     "name": "summary_line",
+     "signature": "s, g"
+    },
+    {
+     "doc": "",
+     "line": 76,
+     "name": "sync_by_domain",
+     "signature": "rows, by_file, general"
+    },
+    {
+     "doc": "",
+     "line": 91,
+     "name": "sync_readme",
+     "signature": "rows, by_file, general"
+    },
+    {
+     "doc": "",
+     "line": 139,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "b3b68665e44bd442"
+  },
+  "toolkit/tools/validate_index.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "validate_index.py - validate the plugin's metadata, capability registry, generated indexes and routing scenarios.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 23,
+     "name": "err",
+     "signature": "msg"
+    },
+    {
+     "doc": "",
+     "line": 27,
+     "name": "text",
+     "signature": "p"
+    },
+    {
+     "doc": "",
+     "line": 31,
+     "name": "check_frontmatter",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 58,
+     "name": "check_plugin",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 87,
+     "name": "check_registry",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 134,
+     "name": "check_generated",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 141,
+     "name": "check_scenarios",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 156,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "a6eab938f4cf626a"
+  }
+ },
+ "schema_version": 1
+}
