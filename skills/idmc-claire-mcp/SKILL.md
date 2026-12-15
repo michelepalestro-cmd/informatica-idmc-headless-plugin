@@ -29,8 +29,8 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 
 ## How to work
 Asked "does it support OAuth 2.1?": answer from the cheat sheet `knowledge/11-mcp-claire/README.md` ("Does it support OAuth 2.1?"):
-the plugin's bridge uses OAuth 2.0 client credentials; OAuth 2.1 public clients are the vendor's documented route for
-interactive clients (`02-mcp-auth-oauth-clients.md` §6.1), not exercised here. Never claim it is proven.
+the plugin's bridge uses OAuth 2.0 client credentials; OAuth 2.1 public clients are the route for
+interactive clients (`02-mcp-auth-oauth-clients.md` §6.1), proven end to end on 2026-12-15 (L-MCP-162, test: `toolkit/lib/idmc_oauth21_e2e.py`). Claim only what that run shows; the bridge itself uses client credentials.
 0. To give Claude the org's servers as its own tools, run `/informatica-idmc-headless:connect-mcp`: a scoped OAuth client in
    `~/.idmc_toolkit/mcp_client.env`, read by the plugin's bridge (`toolkit/lib/idmc_mcp_bridge.py`, read-only unless
    the client allows writes). The tools are `mcp__plugin_informatica-idmc-headless_idmc__<server>_<tool>`; `idmc_mcp_status` says what

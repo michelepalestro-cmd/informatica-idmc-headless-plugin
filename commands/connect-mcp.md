@@ -4,7 +4,7 @@ description: Turn your org's Informatica MCP servers into Claude Code tools (a s
 
 Use the idmc-claire-mcp skill. This command creates an OAuth 2.0 client-credentials client; if the user wants the per-user
 OAuth 2.1 sign-in for Claude Desktop / Cowork instead, point them to `knowledge/11-mcp-claire/02-mcp-auth-oauth-clients.md` §6.1
-(documented by the vendor, not exercised) and stop. On Windows, use `python` (or `py`) where these steps say `python3`. Goal: the org's managed
+(proven 2026-12-15, L-MCP-162; run `toolkit/lib/idmc_oauth21_e2e.py` to test it in the org) and stop. On Windows, use `python` (or `py`) where these steps say `python3`. Goal: the org's managed
 MCP servers show up in Claude Code as `mcp__plugin_informatica-idmc-headless_idmc__*` tools, through the plugin's bridge
 (`toolkit/lib/idmc_mcp_bridge.py`, started by the plugin), and one read-only call proves they work.
 

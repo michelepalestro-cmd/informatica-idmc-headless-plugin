@@ -2,7 +2,7 @@
 
 # Field lessons: error signatures and their causes
 
-332 current KB lessons that name an error code, an HTTP status or an error message, out of 2369 lessons.
+334 current KB lessons that name an error code, an HTTP status or an error message, out of 2371 lessons.
 Each row points at its lesson id in `knowledge/lessons/lessons.jsonl`, where the full text and the evidence are.
 
 **Grep this file for your error string first**; then open the lesson. The evidence is dated: re-probe in your
@@ -315,6 +315,8 @@ own org before you rely on it, and your org's live answer wins.
 | `V3API_IDSError_003`, `APP_13436`, `VCS_004`, `403` | L-MCP-156 Managed list tools ignore page limits, and several argument rules are not in the schema | list_connections, ts_get_connections and idmc_connection_list return every connection (84 KB for 68 connections), idmc_taskflow_list_linear 198 KB in 7 s, idmc_task_list_by_type 480 KB: none takes a limit, so prefer the by-name o… |
 | `APP_13400`, `APP_105060` | L-MCP-157 Browse, describe and preview a JDBC V2 (ClickHouse) table over connectionmanagement | On JDBC V2 connections get_objects returns [] for every path form, and so does get_objects on a PostgreSQL schema path. Instead: browse_objects with path '<database>/TABLE' lists the tables as records inside nested containers (VI… |
 | `APP_105060` | L-MCP-161 A connection tool that says 'Unable to resolve channel service' means the agent is down, not MCP | test_connection_by_id and browse_objects on connections whose Secure Agent stopped reporting answer APP_105060 'Unable to resolve channel service. - No running service found of type Connector_Service' (or Data_Integration_Server)… |
+| `401` | L-MCP-162 OAuth 2.1 (authorization code + PKCE, public client) works end to end headless: create the client over REST, sign in once, exchange the code with no secret, call the MCP server | 1) Create the client: POST hdm:/a2e-mcp-asset-mgmt-svc/api/v1/oauth2clients with {providerType:'IDMC_MCP', grantType:'authorization_code', tokenEndpointAuthMethod:'none', clientName, enabled:true, credentials:{isValidated:false},… |
+| `400` | L-MCP-163 OAuth 2.1 server safety checks that look like failures: a wrong PKCE verifier is invalid_grant, and replaying a used code revokes that code's refresh token | A wrong code_verifier answers 400 invalid_grant, a replayed authorization code answers 400, and after a replay the refresh token issued from that code also answers 400 invalid_grant (the RFC 6749 4.1.2 token-family revocation). R… |
 
 ## Migration & org management
 
