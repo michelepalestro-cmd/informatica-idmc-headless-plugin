@@ -388,7 +388,7 @@ claude mcp add <name> -s user -- <path to python> -u <path to shim.py>
   server's Configuration tab, then edit its `headers`.
 - **Interactive clients without a shim.** The vendor's Informatica plugin for Claude Enterprise connects Claude
   Desktop, Cowork and Claude Code to the hosted Catalog Discovery and CLAIRE Data Exploration Agent servers through an
-  OAuth 2.1 public client with per-user consent: set-up in [02](02-mcp-auth-oauth-clients.md) §6.1 (documented, not
+  OAuth 2.1 public client with per-user consent: set-up in [02](02-mcp-auth-oauth-clients.md) §6.1 (flow proven 2026-12-15, L-MCP-162; Desktop steps documented, not
   exercised; L-MCP-123). In Claude Code its source ships the two server URLs empty: add your pod's URLs yourself
   (L-MCP-135).
 - **After wiring,** confirm the target org (§4) and run one read-only tool call before relying on the server.

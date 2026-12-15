@@ -804,6 +804,32 @@
    ],
    "sha256": "116e64758bff3ba9"
   },
+  "toolkit/lib/idmc_oauth21_e2e.py": {
+   "classes": [],
+   "cli_subcommands": [],
+   "doc": "idmc_oauth21_e2e.py - end-to-end OAuth 2.1 test (authorization code + PKCE S256, public client) of one IDMC org's managed MCP server.",
+   "functions": [
+    {
+     "doc": "",
+     "line": 34,
+     "name": "step",
+     "signature": "name, ok, detail=''"
+    },
+    {
+     "doc": "",
+     "line": 40,
+     "name": "http",
+     "signature": "method, url, data=None, headers=None"
+    },
+    {
+     "doc": "",
+     "line": 49,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "13dd763012f1e820"
+  },
   "toolkit/lib/idmc_objects.py": {
    "classes": [],
    "cli_subcommands": [

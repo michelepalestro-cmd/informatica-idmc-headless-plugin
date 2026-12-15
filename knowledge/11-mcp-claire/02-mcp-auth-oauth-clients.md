@@ -46,12 +46,12 @@ password rotated; an MCP call returns 401 or `IDS_085`.
 | Session ID | `IDS-SESSION-ID: <sessionId>` | the login session | quick interactive tests | documented (vendor guide pp.12-14); used with the registry and oauth2clients routes |
 | Identity JWT | `Authorization: Bearer <jwt>`; for the DQ agent also `IDS-SESSION-ID: <sessionId>` | **30 min from grant** (not from last use) | scripts and shims that already hold a user login | proven (DQ agent) |
 | OAuth client credentials (direct) | `Authorization: Bearer <access token>` | `accessTimeout` minutes (5 to 1440) | daemons, gateways, agents: the agent never holds a user's IDMC password | proven (gateway, `verify_address`) |
-| OAuth 2.1 public client | `Authorization: Bearer <per-user token>` from an authorization-code grant; no client secret | the IdP-issued token | Claude Desktop / Cowork connectors and other human-in-the-loop MCP clients (§6.1) | documented by the vendor, not exercised (L-MCP-123) |
+| OAuth 2.1 public client | `Authorization: Bearer <per-user token>` from an authorization-code grant; no client secret | the IdP-issued token | Claude Desktop / Cowork connectors and other human-in-the-loop MCP clients (§6.1) | **proven 2026-12-15** (L-MCP-162); Claude Desktop connector steps documented (L-MCP-123) |
 | OAuth federated | `Authorization: Bearer <IdP JWT>` | the IdP's | orgs on SAML SSO with an external IdP (Okta, Azure AD) | documented only |
 
-**OAuth 2.1 in one line:** the public-client row is the vendor's per-user, authorization-code route for interactive clients
-(§6.1). This plugin's tools (`idmc_mcp.py`, the bridge, `/informatica-idmc-headless:connect-mcp`) use the OAuth 2.0
-client-credentials row and do not perform an authorization-code login. Short answer and evidence: [cheat sheet](README.md).
+**OAuth 2.1 in one line:** the public-client row is the per-user, authorization-code + PKCE route for interactive clients (§6.1) and it
+works end to end (L-MCP-162, L-MCP-163). This plugin's unattended tools (`idmc_mcp.py`, the bridge, `/informatica-idmc-headless:connect-mcp`)
+use the OAuth 2.0 client-credentials row; `toolkit/lib/idmc_oauth21_e2e.py` runs and proves the 2.1 flow in your org. Short answer: [cheat sheet](README.md).
 
 Federated OAuth prerequisites (vendor):
 
@@ -234,7 +234,13 @@ this token served 83 Informatica tools, and `verify_address` answered Status Ok.
 | Delete | delete icon | for clients no longer needed |
 | Download report | Download CSV | every client with status, servers and last update. It ignores on-screen filters, which makes it a good audit artifact. |
 
-### 6.1 OAuth 2.1 public client for interactive MCP clients (documented by the vendor, not exercised; L-MCP-123)
+### 6.1 OAuth 2.1 public client for interactive MCP clients (flow proven 2026-12-15, L-MCP-162; Claude Desktop steps documented, L-MCP-123)
+
+**Headless (proven 2026-12-15, L-MCP-162):** the client can also be created without the UI, `POST .../a2e-mcp-asset-mgmt-svc/api/v1/oauth2clients`
+with `grantType:"authorization_code"`, `tokenEndpointAuthMethod:"none"`, `redirectUris` (https, or `http://127.0.0.1:<port>/...` only), `scope` as a list,
+`resources` (the server URLs) and `credentials:{"isValidated":false}`: 201 and no secret. Authorize with PKCE S256 and `resource=<server URL>`,
+exchange the code with the verifier **and the same `resource`** (else `invalid_target`), call the server with the bearer token, refresh with
+`grant_type=refresh_token`. Run it all with `python3 toolkit/lib/idmc_oauth21_e2e.py --execute --expect-org <orgIdV3>`.
 
 Since the October 2026 release this server is called "Informatica OAuth Server (Authorization Code Grant)" and its
 clients "Authorization Code" clients, with the scopes `mcp:tools:read`, `mcp:tools:write`, `mcp:tools:execute` (and

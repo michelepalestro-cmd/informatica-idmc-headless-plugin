@@ -7,6 +7,9 @@ Releases of the `informatica-idmc-headless` plugin. The knowledge base's own his
 
 From the engineering plan "Make the plugin agent-ready" (Phases P0 to P2; evals and optional retrieval not done):
 
+- **OAuth 2.1 proven end to end** (2026-12-15, live org): public Authorization Code client created over REST, browser sign-in, PKCE token
+  exchange with no secret, MCP call with the bearer token, refresh grant, negative checks. New `toolkit/lib/idmc_oauth21_e2e.py` repeats it
+  (dry run by default; deletes its throwaway client), lessons L-MCP-162 and L-MCP-163, docs and registry updated from "documented" to "proven".
 - **Fixed:** 13 skill and command descriptions were unquoted YAML containing `: `, which strict YAML rejects; they are quoted now.
 - New [`capabilities/`](../capabilities/README.md): 15 curated operation records (intents, skill, command, routes with evidence
   status, prerequisites, risk, approval, verification) and `toolkit/tools/lookup_capability.py` to find one.
