@@ -40,6 +40,20 @@ Its purpose is to let anyone set up IDMC without the trial and error: it carries
 builds (what works, what does not, the error that fooled everyone and its fix), so Claude starts from what is already
 known instead of rediscovering it.
 
+## What you can ask
+
+Say it in plain words; Claude picks the skill, the API or MCP route, and the lessons that apply.
+
+- "Connect to my IDMC org and tell me what is running." / "Is my Secure Agent healthy?"
+- "Build a nightly pipeline from Snowflake to BigQuery and prove it ran."
+- "Why does this IDMC call return 401 / 403 / APP_10519?"
+- "Profile this table, add data quality rules and show the failing rows."
+- "Scan my source in the catalog and show lineage to the report."
+- "Match and merge duplicate customers into golden records."
+- "Set up CDC from my database." / "Publish a CAI process that runs on an event."
+- "Connect Claude to Informatica's managed MCP servers. Does it support OAuth 2.1?"
+- "What used our IPUs this month?" / "Promote project X from dev to prod."
+
 ## What it includes
 
 **Skills** load on their own when your request matches; **commands** are typed as `/informatica-idmc-headless:<name>`.
@@ -111,6 +125,8 @@ The CLAIRE agent server also ran as a local MCP server inside Claude Code. For a
 untested and confirms with one read-only call before relying on it.
 
 ## Repository layout
+
+Full map of every file: [knowledge/INDEX.md](knowledge/INDEX.md). Claude reads [CLAUDE.md](CLAUDE.md) first.
 
 ```
 commands/    the slash commands

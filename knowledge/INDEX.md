@@ -1,6 +1,6 @@
 # Index of everything in this repository
 
-**Answers:** What is in this plugin (484 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
+**Answers:** What is in this plugin (485 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
 
 **Read when:** you are new to the repo, you cannot find where something is documented, or you are about to add a file and want to know where it belongs.
 
