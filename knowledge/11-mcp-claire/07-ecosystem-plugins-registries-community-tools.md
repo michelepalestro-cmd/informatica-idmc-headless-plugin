@@ -65,6 +65,9 @@ and `.../dataexplorationagent`, and authenticate as in [02](02-mcp-auth-oauth-cl
 | **Microsoft's MCP catalog** (Informatica partner manifests in Microsoft's public Azure MCP repository) | only the April five: address verification, CDGC metadata search, customer identification, data provisioning, job management; OAuth client credentials (L-MCP-136) | Microsoft Foundry and agent platforms built on that catalog |
 | **claude-plugins-official** | the vendor's Claude plugin (§1) | Claude Code, Desktop, Cowork |
 | **Databricks Marketplace, MuleSoft Anypoint Exchange** | the shared servers; not every server on every marketplace (L-MCP-133) | those platforms |
+| **claude.ai/directory/manage** | where a plugin is submitted to the Claude directory (documented 2026-12-15 in the `claude-plugins-official` README: submissions moved there, pull requests to that repository are not monitored and its `marketplace.json` is being reduced to Anthropic's own plugins) | publishing a plugin; do not open a PR there |
+| **claudecoworkplugins.com** | third-party directory page for the vendor plugin (marked Partner, says it lists plugins without reviewing their code); same install line as §1 | reading about the vendor plugin; not an official Anthropic page |
+| **Truto** (hosted third-party connector) | generates hundreds of MCP tools from Informatica's **REST APIs** (Platform v2/v3, governance and catalog, profiling), not from the managed MCP servers; Truto holds the session login; the MCP URL acts as a bearer token unless token auth is switched on; 429s pass through unretried (documented in Truto's own guide, 2026-12-15, not tested here) | a hosted REST-to-MCP layer when you will not run your own login; treat the URL as a secret |
 
 Announced platform availability (vendor press releases, not tested here): Microsoft Foundry (GA, May 2026), Amazon Quick
 (GA in US regions, May 2026), AWS Agent Registry (preview), Copilot Studio through MCP tools with Entra OAuth (blog,
