@@ -17,6 +17,15 @@ OAuth 2.0 client credentials.** Evidence is kept apart on purpose.
 | A person in Claude Desktop / Cowork (or any human-in-the-loop MCP client) | OAuth **2.1** public client, authorization-code grant, per-user consent, no secret; scopes `mcp:tools:read/write/execute` | no code in this plugin: the client is created in the IDMC UI (AI Agent Engineering > Configuration > MCP Server Authorization) and the user signs in from the connector | documented by the vendor, not exercised here (L-MCP-123, L-MCP-133) |
 | An org on SAML SSO with an external IdP | OAuth federated (IdP JWT) | no | documented only |
 
+**Live discovery check, 2026-12-15 (read-only, no sign-in, one org):** an unauthenticated call to a managed server returns
+401 with `WWW-Authenticate: Bearer resource_metadata=...`; that metadata names `https://<domain>.informaticacloud.com/authz-service`
+as the authorization server, scopes `mcp:tools:read` and `mcp:resources:read`; the server's metadata
+(`/authz-service/.well-known/oauth-authorization-server`) lists `authorization_code` and `refresh_token`, PKCE `S256` only,
+`token_endpoint_auth_methods_supported` `client_secret_post` and `none` (public client), and **no** `registration_endpoint`
+(no dynamic client registration: the client is created by an admin first). `/oauth2/authorize` redirects to the IDMC sign-in;
+`/oauth2/token` answers an unknown public client with 401 `invalid_client`. This proves the server is OAuth 2.1-shaped; it does
+not prove a full per-user sign-in, which needs an Authorization Code client and a person in a browser (still not exercised).
+
 Setup steps, the callback URL and prerequisites: [02 MCP Auth](02-mcp-auth-oauth-clients.md) §1 and §6.1. In Claude Code the
 vendor plugin ships its server URLs empty (L-MCP-135), so use `/informatica-idmc-headless:connect-mcp` instead. Do not say
 "OAuth 2.1 works" for this plugin until a run has proven it in an org; say "documented by the vendor, not exercised".
