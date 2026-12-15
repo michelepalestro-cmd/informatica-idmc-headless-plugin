@@ -3,6 +3,14 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
+## 2.1.0 (2026-12-15): OAuth 2.1 answer and a full-repo index
+
+- New: [`knowledge/INDEX.md`](../knowledge/INDEX.md), a generated index of every file and blueprint folder with a one-line
+  description and a "find it by question" table. Rebuild with `python3 toolkit/tools/build_index.py`; CI fails if it is stale.
+- Clearer: "Does it support OAuth 2.1?" is now answered up front in the MCP cheat sheet, the glossary, the router and the
+  `idmc-claire-mcp` skill: OAuth 2.0 client credentials are proven and used by the bridge; the OAuth 2.1 public client is the
+  vendor's documented per-user route and has not been exercised here.
+
 ## 2.0.0 (2026-11-21): new name, Informatica IDMC Headless Plugin
 
 The plugin and its repository have new, clearer names:

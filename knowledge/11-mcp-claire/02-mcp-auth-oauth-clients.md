@@ -49,6 +49,10 @@ password rotated; an MCP call returns 401 or `IDS_085`.
 | OAuth 2.1 public client | `Authorization: Bearer <per-user token>` from an authorization-code grant; no client secret | the IdP-issued token | Claude Desktop / Cowork connectors and other human-in-the-loop MCP clients (§6.1) | documented by the vendor, not exercised (L-MCP-123) |
 | OAuth federated | `Authorization: Bearer <IdP JWT>` | the IdP's | orgs on SAML SSO with an external IdP (Okta, Azure AD) | documented only |
 
+**OAuth 2.1 in one line:** the public-client row is the vendor's per-user, authorization-code route for interactive clients
+(§6.1). This plugin's tools (`idmc_mcp.py`, the bridge, `/informatica-idmc-headless:connect-mcp`) use the OAuth 2.0
+client-credentials row and do not perform an authorization-code login. Short answer and evidence: [cheat sheet](README.md).
+
 Federated OAuth prerequisites (vendor):
 
 - the org is configured for SAML, with its users set up as SAML users;

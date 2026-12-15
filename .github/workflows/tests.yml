@@ -18,3 +18,4 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - run: python toolkit/tests/run_tests.py
+      - run: python toolkit/tools/build_index.py --check
