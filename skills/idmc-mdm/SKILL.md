@@ -1,6 +1,6 @@
 ---
 name: idmc-mdm
-description: Use for Informatica IDMC MDM SaaS / Business 360: model business entities, match and merge rules, ingest, search, export and clean up records, golden records, and mastering a table end to end. Also for a single customer view, de-duplicating customers or other entities, and customer ids across systems.
+description: "Use for Informatica IDMC MDM SaaS / Business 360: model business entities, match and merge rules, ingest, search, export and clean up records, golden records, and mastering a table end to end. Also for a single customer view, de-duplicating customers or other entities, and customer ids across systems."
 ---
 
 # IDMC co-pilot: Master data management (MDM SaaS, Business 360)

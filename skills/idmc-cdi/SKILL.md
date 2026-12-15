@@ -1,6 +1,6 @@
 ---
 name: idmc-cdi
-description: Use for Informatica IDMC Cloud Data Integration: build mappings headless (the mapping generator), mapping tasks, taskflows and schedules, run and monitor jobs, change live pipelines safely, and speed up or right-size CDI pipelines (concurrency, job caps, DAG fan-out, latency). Also for ETL or data pipelines in Informatica Cloud: loading data from one system to another, nightly or scheduled loads, transformations.
+description: "Use for Informatica IDMC Cloud Data Integration: build mappings headless (the mapping generator), mapping tasks, taskflows and schedules, run and monitor jobs, change live pipelines safely, and speed up or right-size CDI pipelines (concurrency, job caps, DAG fan-out, latency). Also for ETL or data pipelines in Informatica Cloud: loading data from one system to another, nightly or scheduled loads, transformations."
 ---
 
 # IDMC co-pilot: Data Integration (CDI): mappings, tasks, taskflows, performance

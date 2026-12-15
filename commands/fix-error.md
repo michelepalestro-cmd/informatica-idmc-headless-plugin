@@ -1,5 +1,5 @@
 ---
-description: Diagnose an IDMC error: lessons first, then triage in your org
+description: "Diagnose an IDMC error: lessons first, then triage in your org"
 argument-hint: "<error message or symptom>"
 ---
 

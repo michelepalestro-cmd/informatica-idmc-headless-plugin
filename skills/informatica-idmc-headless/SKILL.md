@@ -1,6 +1,6 @@
 ---
 name: informatica-idmc-headless
-description: Use when working with Informatica IDMC / IICS without its UI, or planning, deploying, optimizing or troubleshooting IDMC - REST or MCP calls to CDI, CAI, CDQ, CDGC, MDM, DBMI/CDC, Secure Agents, runtime environments, connections, mappings, taskflows, profiling, data quality rules, catalog, IPU metering - or when an IDMC call returns 401, 403, 404, 405, 500, APP_10519, APP_105060, a zero-byte 200, or readyToRun false. Also the starting point for anything Informatica, Informatica Cloud or IICS: setting it up, logging in (/informatica-idmc-headless:connect), connecting the org's MCP servers as tools (/informatica-idmc-headless:connect-mcp), or any error.
+description: "Use when working with Informatica IDMC / IICS without its UI, or planning, deploying, optimizing or troubleshooting IDMC - REST or MCP calls to CDI, CAI, CDQ, CDGC, MDM, DBMI/CDC, Secure Agents, runtime environments, connections, mappings, taskflows, profiling, data quality rules, catalog, IPU metering - or when an IDMC call returns 401, 403, 404, 405, 500, APP_10519, APP_105060, a zero-byte 200, or readyToRun false. Also the starting point for anything Informatica, Informatica Cloud or IICS: setting it up, logging in (/informatica-idmc-headless:connect), connecting the org's MCP servers as tools (/informatica-idmc-headless:connect-mcp), or any error."
 ---
 
 # Informatica IDMC Headless: the IDMC co-pilot for Claude
@@ -25,6 +25,15 @@ One folder per job under `knowledge/` (`01-login-and-orgs` ... `14-working-with-
 `README.md` cheat sheet (what works, what doesn't, the fastest safe path, the top traps with lesson ids) and holds that
 job's guides and its `lessons.md`. The router is `knowledge/00-start-here/README.md` ("I want to..." -> command, cheat
 sheet, tool). Open the cheat sheet first; open a long guide only when the cheat sheet points there.
+
+## Find the operation first (load only what the task needs)
+Do not read the repository. Resolve the request with the capability lookup, then read only the record it names, that
+operation's skill and the few lessons that match:
+`python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/tools/lookup_capability.py" --query "<what the user wants>" --limit 3`, then `--show <id>`;
+`python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/tools/search_lessons.py" --query "<error or thing>" --domain <domain>`.
+The record gives the skill, command, preferred route and its evidence status, prerequisites (`requires`), risk and
+approval, and how to verify. It is a guide, not an authorization: org proof, `--execute --expect-org`, the user's approval and
+read-back still apply, and a tie or no match means ask the user. Whole-repo map: `knowledge/INDEX.md`.
 
 ## Before any IDMC call (in this order)
 1. **Open the job's cheat sheet** (`knowledge/<job>/README.md`, via the router `knowledge/00-start-here/README.md`):

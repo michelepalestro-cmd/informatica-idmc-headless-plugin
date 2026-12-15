@@ -1,6 +1,6 @@
 # Index of everything in this repository
 
-**Answers:** What is in this plugin (474 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
+**Answers:** What is in this plugin (483 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
 
 **Read when:** you are new to the repo, you cannot find where something is documented, or you are about to add a file and want to know where it belongs.
 
@@ -330,8 +330,12 @@ Entry files:
 |---|---|
 | [`toolkit/tools/build_index.py`](<../toolkit/tools/build_index.py>) | rebuild knowledge/INDEX.md, the index of every file in this repository. |
 | [`toolkit/tools/build_skill_field_lessons.py`](<../toolkit/tools/build_skill_field_lessons.py>) | regenerate the skill's error-signature index from the KB's own lessons. |
+| [`toolkit/tools/build_toolkit_index.py`](<../toolkit/tools/build_toolkit_index.py>) | generate knowledge/index/toolkit.json (Python symbol and CLI map) and knowledge/index/manifest.json. |
+| [`toolkit/tools/lookup_capability.py`](<../toolkit/tools/lookup_capability.py>) | map a user's intent to the curated operation record (skill, command, route, tools, risk). |
+| [`toolkit/tools/search_lessons.py`](<../toolkit/tools/search_lessons.py>) | ranked, bounded search of the field lessons (knowledge/lessons/lessons.jsonl) and your local lessons. |
 | [`toolkit/tools/secret_scan.py`](<../toolkit/tools/secret_scan.py>) | run before you share or commit the informatica-idmc-headless plugin: fails on anything that looks like a credential, an org-specific id you added, or a local path. |
 | [`toolkit/tools/sync_lesson_counts.py`](<../toolkit/tools/sync_lesson_counts.py>) | rebuild every lesson count from knowledge/lessons/lessons.jsonl, so the numbers never drift. |
+| [`toolkit/tools/validate_index.py`](<../toolkit/tools/validate_index.py>) | validate the plugin's metadata, capability registry, generated indexes and routing scenarios. |
 
 ### `toolkit/setup`
 
