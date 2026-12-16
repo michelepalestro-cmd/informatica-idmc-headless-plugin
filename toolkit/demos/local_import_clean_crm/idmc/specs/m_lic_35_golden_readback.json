@@ -1,0 +1,187 @@
+{
+ "name": "m_lic_35_golden_readback",
+ "taskName": "mt_lic_35_golden_readback",
+ "description": "[local import-and-clean play] proof: Salesforce Golden_Contact__c -> lic_golden_after.csv.",
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_SF_GOLDEN",
+   "conn": "SF",
+   "object": "Golden_Contact__c",
+   "sfObject": true,
+   "fields": [
+    [
+     "Golden_ID__c",
+     "STRING",
+     20,
+     "string",
+     0
+    ],
+    [
+     "Name",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "First_Name__c",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "Last_Name__c",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Email__c",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Phone__c",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "City__c",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "State__c",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Country__c",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Account_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Survivor_Contact_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Match_Rule__c",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "DQ_Score__c",
+     "NUMERIC",
+     3,
+     "double",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_FILE",
+   "conn": "FF",
+   "object": "lic_golden_after.csv",
+   "createTarget": true,
+   "fields": [
+    [
+     "Golden_ID__c",
+     "STRING",
+     255
+    ],
+    [
+     "Name",
+     "STRING",
+     255
+    ],
+    [
+     "First_Name__c",
+     "STRING",
+     255
+    ],
+    [
+     "Last_Name__c",
+     "STRING",
+     255
+    ],
+    [
+     "Email__c",
+     "STRING",
+     255
+    ],
+    [
+     "Phone__c",
+     "STRING",
+     255
+    ],
+    [
+     "City__c",
+     "STRING",
+     255
+    ],
+    [
+     "State__c",
+     "STRING",
+     255
+    ],
+    [
+     "Country__c",
+     "STRING",
+     255
+    ],
+    [
+     "Account_Id__c",
+     "STRING",
+     255
+    ],
+    [
+     "Survivor_Contact_Id__c",
+     "STRING",
+     255
+    ],
+    [
+     "Match_Rule__c",
+     "STRING",
+     255
+    ],
+    [
+     "DQ_Score__c",
+     "STRING",
+     255
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_SF_GOLDEN",
+   "TGT_FILE"
+  ]
+ ]
+}

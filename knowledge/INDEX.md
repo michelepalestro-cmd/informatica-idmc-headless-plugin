@@ -1,6 +1,6 @@
 # Index of everything in this repository
 
-**Answers:** What is in this plugin (486 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
+**Answers:** What is in this plugin (2900 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
 
 **Read when:** you are new to the repo, you cannot find where something is documented, or you are about to add a file and want to know where it belongs.
 
@@ -53,10 +53,13 @@
 | [`commands/clean-data.md`](<../commands/clean-data.md>) | Clean a large table with IDMC mappings (standardize, match duplicates, decide survivors) into a stage table, proven against a SQL twin |
 | [`commands/connect-mcp.md`](<../commands/connect-mcp.md>) | Turn your org's Informatica MCP servers into Claude Code tools (a scoped OAuth client, read-only by default), and test them |
 | [`commands/connect.md`](<../commands/connect.md>) | Connect Claude to your IDMC org (login file outside the plugin) and prove which org it is |
+| [`commands/control-tower.md`](<../commands/control-tower.md>) | Open the Control Tower: a live local dashboard of what the agent is doing in IDMC and why |
 | [`commands/fix-error.md`](<../commands/fix-error.md>) | Diagnose an IDMC error: lessons first, then triage in your org |
 | [`commands/health-check.md`](<../commands/health-check.md>) | Read-only daily health check of your IDMC org: failed and 0-row runs, agents, connections, job-cap burn, projects |
 | [`commands/ipu-report.md`](<../commands/ipu-report.md>) | Report IPU consumption and job usage for a period, by service and project, with the biggest savings |
+| [`commands/local-import-clean.md`](<../commands/local-import-clean.md>) | Demo: a CRM file on this PC -> local Secure Agent -> IDMC cleaning -> Salesforce, live in the Control Tower |
 | [`commands/new-pipeline.md`](<../commands/new-pipeline.md>) | Plan, build, run and prove an IDMC pipeline on the systems you name |
+| [`commands/okf.md`](<../commands/okf.md>) | Look up IDMC lessons in the OKF knowledge bundle: trust tier, freshness, evidence |
 | [`commands/optimize.md`](<../commands/optimize.md>) | Find why an IDMC pipeline is slow or costly and propose measured fixes (concurrency, fan-out, job budget, IPU) |
 | [`commands/promote.md`](<../commands/promote.md>) | Promote IDMC assets between orgs or environments (dev -> test -> prod) with export, edit, import and validation |
 | [`commands/save-lesson.md`](<../commands/save-lesson.md>) | Save something you learned about IDMC as a reusable lesson on your machine |
@@ -375,6 +378,7 @@ Entry files:
 | `README.md` | 1 | Optional, rebuildable examples of whole IDMC builds. Each has a README.md (what and why) and a numbered BUILD.md; every write is a dry run until --execute --expect-org <orgIdV3>. Convention… |
 | `bid_desk_document_parsing/` | 43 | `README.md`: A public-sector sales team attaches solicitation PDFs (a bid packet and a signature page) to the agencies in the CRM. One nightly IDMC pipeline reads every new file version, copies it to Sh… |
 | `customer_master_csv/` | 6 | `README.md`: The user story: "I have a messy customer CSV. Clean it, find the duplicates, give every real customer one id, and give me a clean CSV back." Built with IDMC on a Secure Agent, from native t… |
+| `local_import_clean_crm/` | 15 | `README.md`: What it shows. A person exports contacts from Salesforce to a spreadsheet, edits it the way people do (capitals, stray spaces, five phone formats, state codes, USA, a pasted duplicate, real… |
 | `message_bus_kafka_cai/` | 31 | `README.md`: What it shows. A retail integration bus of the Oracle Retail Integration Bus (RIB) pattern (JMS topics, one subscriber adapter per receiving system, a transform / filter / route adapter, ho… |
 | `retail_data_foundation/` | 47 | `README.md`: What it shows. A simulated multi-store retail business (customers, memberships, orders, order lines, payments, store visits, products) whose whole data layer runs on Informatica IDMC, built… |
 

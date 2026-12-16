@@ -1,0 +1,152 @@
+{
+ "name": "m_lic_10_export",
+ "taskName": "mt_lic_10_export",
+ "description": "[local import-and-clean play] Salesforce Contact -> lic_contacts_export.csv on the local Secure Agent.",
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_SF_CONTACT",
+   "conn": "SF",
+   "object": "Contact",
+   "sfObject": true,
+   "filter": "Email LIKE '%.example'",
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Title",
+     "STRING",
+     128,
+     "string",
+     0
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email",
+     0
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone",
+     0
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     80,
+     "string",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_FILE",
+   "conn": "FF",
+   "object": "lic_contacts_export.csv",
+   "createTarget": true,
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     255
+    ],
+    [
+     "AccountId",
+     "STRING",
+     255
+    ],
+    [
+     "FirstName",
+     "STRING",
+     255
+    ],
+    [
+     "LastName",
+     "STRING",
+     255
+    ],
+    [
+     "Title",
+     "STRING",
+     255
+    ],
+    [
+     "Email",
+     "STRING",
+     255
+    ],
+    [
+     "Phone",
+     "STRING",
+     255
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     255
+    ],
+    [
+     "MailingState",
+     "STRING",
+     255
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     255
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_SF_CONTACT",
+   "TGT_FILE"
+  ]
+ ]
+}
