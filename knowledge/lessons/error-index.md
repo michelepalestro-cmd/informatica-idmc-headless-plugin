@@ -2,7 +2,7 @@
 
 # Field lessons: error signatures and their causes
 
-337 current KB lessons that name an error code, an HTTP status or an error message, out of 2382 lessons.
+337 current KB lessons that name an error code, an HTTP status or an error message, out of 2383 lessons.
 Each row points at its lesson id in `knowledge/lessons/lessons.jsonl`, where the full text and the evidence are.
 
 **Grep this file for your error string first**; then open the lesson. The evidence is dated: re-probe in your

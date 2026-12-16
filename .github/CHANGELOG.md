@@ -15,7 +15,7 @@ Releases of the `informatica-idmc-headless` plugin. The knowledge base's own his
 - Control Tower fixes: "Runs on" filled from agent and runtime ids; the sidebar pipeline count matches Overview; "CAI process" label;
   Reference Catalog Source stubs left out of the source count; empty asset or term id gives a clear error; `#timeline` opens the
   timeline; governance pages render without waiting for the org read.
-- 11 lessons: L-CDI-332..335, L-MIG-133, L-CDGC-278..280, L-MCP-164, L-METHOD-173, L-ENV-146.
+- 12 lessons: L-CDI-332..336, L-MIG-133, L-CDGC-278..280, L-MCP-164, L-METHOD-173, L-ENV-146.
 
 ## 2.2.0 (2026-12-15): capability registry, lookup, lesson search, validation
 

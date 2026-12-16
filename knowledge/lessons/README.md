@@ -1,8 +1,8 @@
 # Lessons Learned
 
-> **Summary.** Every lesson this KB rests on: **2,382 lessons** in 16 domain files, each with a stable id
+> **Summary.** Every lesson this KB rests on: **2,383 lessons** in 16 domain files, each with a stable id
 > (`L-<DOM>-<NNN>`), a kind, a date, the evidence that proved it and one to six sentences of generic, placeholder-only
-> text. 2,176 are current, 184 are superseded (kept so nobody re-learns them) and 22 are disputed. The topic docs cite
+> text. 2,177 are current, 184 are superseded (kept so nobody re-learns them) and 22 are disputed. The topic docs cite
 > these ids; [Overturned Beliefs](overturned-beliefs.md) lists every belief that fell and what replaced it.
 
 Last verified: 2026-11-19, against lessons.jsonl (evidence dates 2026-06-27 to 2026-12-16 across all files).
@@ -49,7 +49,7 @@ Counts are the `### L-` headings in each file.
 | [01 Access & Auth](../01-login-and-orgs/lessons.md) | `AUTH` | 136 | 124 | 11 | 1 | 2026-06-27 to 2026-11-19 |
 | [02 Secure Agent](../02-secure-agent/lessons.md) | `AGENT` | 142 | 131 | 11 | 0 | 2026-06-27 to 2026-11-19 |
 | [03 Connections](../03-connections/lessons.md) | `CONN` | 152 | 137 | 12 | 3 | 2026-06-27 to 2026-11-19 |
-| [04 Mappings & Mapping Tasks (CDI)](../04-mappings/lessons.md) | `CDI` | 293 | 273 | 19 | 1 | 2026-06-27 to 2026-12-16 |
+| [04 Mappings & Mapping Tasks (CDI)](../04-mappings/lessons.md) | `CDI` | 294 | 274 | 19 | 1 | 2026-06-27 to 2026-12-16 |
 | [05 Taskflows & Schedules](../05-taskflows-schedules/lessons.md) | `CDI` | 42 | 38 | 3 | 1 | 2026-07-04 to 2026-12-16 |
 | [06 Mass Ingestion & CDC](../06-cdc-ingestion/lessons.md) | `DBMI` | 71 | 65 | 5 | 1 | 2026-07-04 to 2026-11-19 |
 | [07 Application Integration (CAI)](../07-app-integration/lessons.md) | `CAI` | 214 | 197 | 16 | 1 | 2026-07-01 to 2026-11-19 |
@@ -62,7 +62,7 @@ Counts are the `### L-` headings in each file.
 | [14 Environment & Ops](../14-working-with-claude/lessons-environment-ops.md) | `ENV` | 146 | 143 (26 general) | 3 | 0 | 2026-07-04 to 2026-12-16 |
 | [14 UI Automation](../14-working-with-claude/lessons-ui-automation.md) | `UI` | 37 | 30 | 6 | 1 | 2026-07-06 to 2026-10-26 |
 | [14 Claude Working Methods](../14-working-with-claude/lessons.md) | `METHOD` | 172 | 164 (14 general) | 8 | 0 | 2026-07-04 to 2026-12-16 |
-| **Total** | 16 prefixes | **2,382** | **2,176** | **184** | **22** | 2026-06-27 to 2026-12-16 |
+| **Total** | 16 prefixes | **2,383** | **2,177** | **184** | **22** | 2026-06-27 to 2026-12-16 |
 
 The source of truth is [lessons.jsonl](lessons.jsonl), one JSON object per line, in this folder; the `knowledge/<job>/lessons*.md`
 files are the readable view. Each line has the fields `id`, `domain`, `kind`, `title`, `text`, `evidence`, `date`, `status` and `supersedes_id`
@@ -72,7 +72,7 @@ files are the readable view. Each line has the fields `id`, `domain`, `kind`, `t
 
 | Kind | Means | Count |
 |---|---|---|
-| `GOTCHA` | a trap: something that looks like one thing and is another | 826 |
+| `GOTCHA` | a trap: something that looks like one thing and is another | 827 |
 | `RECIPE` | a proven multi-step procedure | 326 |
 | `ROUTE` | an exact verb, host, path, headers and body with the success signal and read-back | 211 |
 | `PROCESS` | an end-to-end way of working | 160 |

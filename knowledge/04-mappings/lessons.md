@@ -1,5 +1,5 @@
 # Lessons: Mappings & Mapping Tasks (CDI)
-293 lessons: 273 current, 1 disputed, 19 superseded; evidence dated 2026-06-27 to 2026-12-16. Topic docs: [knowledge/04-mappings](.).
+294 lessons: 274 current, 1 disputed, 19 superseded; evidence dated 2026-06-27 to 2026-12-16. Topic docs: [knowledge/04-mappings](.).
 
 ## Current
 
@@ -1248,6 +1248,10 @@ To make a pipeline readable in Explore: (1) read the taskflow's `tasks[]` (`GET 
 ### L-CDI-333  After moving mappings, retarget the generator profile and give each spec its own folder
 **Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** 4 specs linted 0 errors; guard regex allowed the step folders and blocked the old folder and other projects
 A mapgen profile names one default `folder` and its write guard (`guards.protectedFolders`) usually allows only that folder. After a reorganization the next `mapgen deploy` is either refused by the guard or, if the old folder still exists, imports a second copy there. Add `"folder": {"name": "<step folder>", "guid": "<folder id>"}` to each mapping spec (a spec's folder overrides the profile's key by key), point the profile default at the first step folder, and widen the guard with one pattern for the step folders only (for example `^(?!<project>/[0-9] - )`). Test the pattern against an allowed folder, the old folder and another project, and run `mapgen lint` on every spec.
+
+### L-CDI-336  A killed mapgen deploy leaves its live lock: later deploys wait up to 45 minutes
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** Two deploys stuck after ORG GUARD OK; faulthandler dump showed lock.py live_lock; a probe export SUCCESSFUL in seconds (one org)
+mapgen allows one live import or run at a time per machine through `~/.idmc_mapgen/live.lock` (`MAPGEN_STATE_DIR`). The lock is removed in a `finally`, so a deploy that is killed (for example by a 10-minute command timeout while it polls an import) leaves the file. Every later deploy then prints the org guard and sits silently in `live_lock` until the file is older than 45 minutes, which looks exactly like a hung IDMC import. Check before blaming IDMC: `cat ~/.idmc_mapgen/live.lock` gives the owner pid; if that process is gone, delete the file. A small v3 export that completes in seconds shows the migration service is healthy. Start long deploys in the background so a timeout cannot kill them mid-wait, and run only one session's deploys against an org at a time.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 
