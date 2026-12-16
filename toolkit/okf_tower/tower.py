@@ -37,6 +37,19 @@ def bundle() -> okf_lib.Bundle:
         return _bundle["b"]
 
 
+SIM_RUNS: set = set()      # rehearsal runs (simulated): never shown, the tower shows real work only
+
+
+def _is_sim(e: dict) -> bool:
+    if e.get("run") in SIM_RUNS:
+        return True
+    t = (e.get("title") or "").lower()
+    if e.get("kind") == "goal" and (t.startswith("rehearsal") or "simulated" in t):
+        SIM_RUNS.add(e.get("run"))
+        return True
+    return False
+
+
 def read_events(since: int = 0) -> tuple[list[dict], int]:
     if not ct.EVENTS.exists():
         return [], 0
@@ -46,9 +59,11 @@ def read_events(since: int = 0) -> tuple[list[dict], int]:
     out = []
     for ln in data[since:].decode("utf-8", "replace").splitlines():
         try:
-            out.append(json.loads(ln))
+            e = json.loads(ln)
         except json.JSONDecodeError:
-            pass
+            continue
+        if not _is_sim(e):
+            out.append(e)
     return out, len(data)
 
 
@@ -72,13 +87,13 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         p = u.path
-        if p in ("/", "/index.html"):
+        if p in ("/pipeline", "/pipeline.html"):
             return self._send(200, PAGE.read_bytes(), "text/html")
-        if p in ("/org", "/org.html"):
+        if p in ("/", "/index.html", "/org", "/org.html"):
             return self._send(200, (PAGE.parent / "org.html").read_bytes(), "text/html")
         if p == "/api/org":
             import org_view
-            return self._send(200, org_view.get(force=q.get("refresh", ["0"])[0] == "1"))
+            return self._send(200, org_view.get_all(force=q.get("refresh", ["0"])[0] == "1"))
         if p == "/api/events":
             ev, pos = read_events(int(q.get("since", ["0"])[0]))
             return self._send(200, {"events": ev, "pos": pos})

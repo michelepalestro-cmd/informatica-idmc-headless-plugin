@@ -16,6 +16,7 @@ LIB = Path(__file__).resolve().parents[1] / "lib"
 CACHE_S = 60
 ASSET_TYPES = {"DTEMPLATE": "Mappings", "MTT": "Mapping tasks", "WORKFLOW": "Taskflows", "TASKFLOW": "Taskflows",
                "RULE_SPECIFICATION": "DQ rules", "PROCESS": "CAI processes"}
+RUNNABLE = {"Mapping tasks", "Taskflows", "CAI processes"}
 RUN_STATE = {1: "ok", 2: "warn", 3: "fail"}
 
 _lock = threading.Lock()
@@ -73,8 +74,14 @@ def snapshot(ses) -> dict:
     projects = {p.get("path"): {"name": p.get("path"), "updated": p.get("updateTime")}
                 for p in _objects(ses, "PROJECT")}
     totals = {}
+    assets = []
     for typ, label in ASSET_TYPES.items():
         objs = _objects(ses, typ)
+        if label in RUNNABLE:
+            for o in objs:
+                parts = (o.get("path") or "").split("/")
+                assets.append({"project": parts[0], "folder": "/".join(parts[1:-1]), "name": parts[-1],
+                               "kind": label[:-1] if label.endswith("s") else label, "updated": o.get("updateTime")})
         totals[label] = totals.get(label, 0) + len(objs)
         for o in objs:
             proj = (o.get("path") or "").split("/")[0]
@@ -85,16 +92,28 @@ def snapshot(ses) -> dict:
     proj_rows = sorted(projects.values(), key=lambda r: r.get("updated") or "", reverse=True)
 
     runs = []
-    for x in _json(ses, "v2", "/api/v2/activity/activityLog?rowLimit=40", []) or []:
+    for x in _json(ses, "v2", "/api/v2/activity/activityLog?rowLimit=200", []) or []:
         runs.append({"name": x.get("objectName"), "type": x.get("type"),
                      "status": RUN_STATE.get(x.get("state"), "run"), "start": x.get("startTime"),
                      "end": x.get("endTime"), "ok_rows": x.get("successTargetRows"),
                      "failed_rows": x.get("failedTargetRows"), "error": (x.get("errorMsg") or "")[:300]})
     st = collections.Counter(r["status"] for r in runs)
+    by = collections.defaultdict(list)
+    for r in runs:
+        by[r["name"]].append(r)
+    for a in assets:
+        rr = by.get(a["name"], [])
+        a["runs"] = len(rr)
+        a["failed"] = sum(1 for r in rr if r["status"] == "fail")
+        if rr:
+            a.update(last=rr[0]["start"], status=rr[0]["status"], rows=rr[0]["ok_rows"])
+    assets.sort(key=lambda a: (a["project"].lower(), a["folder"].lower(), -(a["runs"]), a["name"].lower()))
+    per_day = collections.Counter((r["start"] or "")[:10] for r in runs)
 
     return {"org": org, "agents": agents, "runtimes": res, "connections": conn_rows,
             "connection_types": conns.most_common(), "projects": proj_rows, "asset_totals": totals,
-            "runs": runs, "run_counts": dict(st), "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            "pipelines": assets, "runs": runs, "run_counts": dict(st), "runs_per_day": sorted(per_day.items()),
+            "running": running(ses), "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
 def get(force: bool = False) -> dict:
@@ -116,3 +135,105 @@ def get(force: bool = False) -> dict:
             return {"error": f"{type(e).__name__}: {e}"}
         _cache.update(t=time.time(), data=data)
         return data
+
+
+def get_all(force: bool = False) -> dict:
+    d = dict(get(force))
+    if "error" not in d:
+        d["ipu"] = metering(force)
+    return d
+
+
+# ---------- IPU metering (background: the export job takes ~3 min) ----------
+import csv, datetime as _dt, io, json, os, zipfile
+METER_FILE = Path(os.path.expanduser("~/.idmc_toolkit/ct_metering.json"))
+METER_EVERY_S = 6 * 3600
+_meter = {"state": "idle", "data": None, "error": None}
+
+
+def _meter_rows(ses, start, end):
+    sys.path.insert(0, str(LIB))
+    import idmc_metering as M
+    base = M.BASE
+    r = ses.call("v3", "POST", f"{base}/ExportMeteringData",
+                 body={"jobType": "SUMMARY", "startDate": start + "T00:00:00Z", "endDate": end + "T00:00:00Z"})
+    jid = (r.json({}) or {}).get("jobId") if r.ok else None
+    if not jid:
+        raise RuntimeError(f"metering export start HTTP {r.status}")
+    t0 = time.time()
+    while time.time() - t0 < 900:
+        time.sleep(20)
+        rr, j, state, path = M.job_status(ses, jid)
+        if state.upper() in ("SUCCESS", "PARTIAL_SUCCESS"):
+            d = ses.get("v3", f"{path}/download", headers={"Accept": "*/*"}, timeout=600)
+            z = zipfile.ZipFile(io.BytesIO(d.raw))
+            rows = []
+            for n in z.namelist():
+                rows += list(csv.DictReader(io.StringIO(z.read(n).decode("utf-8-sig", "replace"))))
+            return rows
+        if state.upper() in ("FAILED", "ERROR", "CANCELLED"):
+            raise RuntimeError(f"metering export ended {state}")
+    raise RuntimeError("metering export still running after 15 min")
+
+
+def _meter_summary(rows):
+    today = _dt.date.today()
+    daily, meters, mtd = collections.Counter(), collections.Counter(), 0.0
+    for r in rows:
+        try:
+            v = float(r.get("IPU") or 0)
+        except ValueError:
+            continue
+        d = (r.get("Date") or "")[:10]
+        daily[d] += v
+        meters[r.get("MeterName") or "?"] += v
+        if d[:7] == today.strftime("%Y-%m"):
+            mtd += v
+    days = [(today - _dt.timedelta(days=i)).isoformat() for i in range(29, -1, -1)]
+    series = [[d, round(daily.get(d, 0.0), 3)] for d in days]
+    last14 = sum(v for _, v in series[-14:]) / 14
+    nxt = (today.replace(day=28) + _dt.timedelta(days=4)).replace(day=1)
+    left = (nxt - today).days - 1
+    return {"last30": round(sum(v for _, v in series), 2), "mtd": round(mtd, 2), "per_day": round(last14, 3),
+            "forecast_month": round(mtd + last14 * left, 2), "forecast_30d": round(last14 * 30, 2),
+            "month": today.strftime("%B %Y"), "days_left": left,
+            "meters": [[m, round(v, 2)] for m, v in meters.most_common() if v >= 0.005],
+            "daily": series, "rows": len(rows), "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+
+
+def _meter_job():
+    try:
+        import idmc_session as S
+        today = _dt.date.today()
+        rows = _meter_rows(S.Session(), (today - _dt.timedelta(days=30)).isoformat(),
+                           (today + _dt.timedelta(days=1)).isoformat())
+        data = _meter_summary(rows)
+        METER_FILE.parent.mkdir(parents=True, exist_ok=True)
+        METER_FILE.write_text(json.dumps(data), encoding="utf-8")
+        _meter.update(state="idle", data=data, error=None)
+    except Exception as e:      # noqa: BLE001 - shown on the page
+        _meter.update(state="idle", error=f"{type(e).__name__}: {e}")
+
+
+def metering(force=False):
+    if _meter["data"] is None and METER_FILE.exists():
+        try:
+            _meter["data"] = json.loads(METER_FILE.read_text(encoding="utf-8"))
+        except ValueError:
+            pass
+    d = _meter["data"]
+    stale = not d or time.time() - METER_FILE.stat().st_mtime > METER_EVERY_S
+    if (stale or force) and _meter["state"] != "running" and not _dead:
+        _meter["state"] = "running"
+        threading.Thread(target=_meter_job, daemon=True).start()
+    return {"data": d, "state": _meter["state"], "error": _meter["error"]}
+
+
+def running(ses):
+    out = []
+    for x in _json(ses, "v2", "/api/v2/activity/activityMonitor?details=true", []) or []:
+        out.append({"name": x.get("taskName") or x.get("objectName"), "type": x.get("type") or x.get("taskType"),
+                    "start": x.get("startTime"), "agent": x.get("agentName") or x.get("runtimeEnvironmentName"),
+                    "rows": x.get("rowsProcessed") or x.get("successTargetRows"),
+                    "state": x.get("executionState") or x.get("state")})
+    return out
