@@ -1,6 +1,6 @@
 # Index of everything in this repository
 
-**Answers:** What is in this plugin (2914 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
+**Answers:** What is in this plugin (2915 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
 
 **Read when:** you are new to the repo, you cannot find where something is documented, or you are about to add a file and want to know where it belongs.
 
@@ -271,6 +271,7 @@ Entry files:
 | [`knowledge/14-working-with-claude/04-ui-automation-with-playwright.md`](<../knowledge/14-working-with-claude/04-ui-automation-with-playwright.md>) | When is an IDMC step truly UI-only, and how is it automated safely when it is? How do I log in, keep the session, capture the UI's own API call, settle a chat harness, and keep evidence fro… |
 | [`knowledge/14-working-with-claude/05-environment-traps-windows-git-bash-az-gcloud-docker.md`](<../knowledge/14-working-with-claude/05-environment-traps-windows-git-bash-az-gcloud-docker.md>) | Why does a working IDMC call or a healthy host look broken from this workstation or VM? Which shell, cloud-CLI, Docker, network, disk and BI-tool traps cause it, and what is the exact fix? |
 | [`knowledge/14-working-with-claude/06-secrets-hygiene.md`](<../knowledge/14-working-with-claude/06-secrets-hygiene.md>) | Where do secrets leak in IDMC work with Claude? How are they read, passed, rotated, scrubbed from git and sequestered, and how is a KB or package checked before it is shared? |
+| [`knowledge/14-working-with-claude/07-control-tower.md`](<../knowledge/14-working-with-claude/07-control-tower.md>) | Where is the Control Tower and how do I open it on Windows? What does each page show, where does the data come from, and what do I do when a page is empty? |
 | [`knowledge/14-working-with-claude/README.md`](<../knowledge/14-working-with-claude/README.md>) | The rules that keep a Claude session safe and fast with IDMC: logins, hosts, evidence, gated actions, parallel sessions, UI automation, workstation traps and secrets; applies to every sessi… |
 | [`knowledge/14-working-with-claude/lessons-environment-ops.md`](<../knowledge/14-working-with-claude/lessons-environment-ops.md>) | Related: Environment traps · How Claude reaches and drives IDMC · Secrets hygiene · Claude Working Methods lessons · UI Automation lessons |
 | [`knowledge/14-working-with-claude/lessons-ui-automation.md`](<../knowledge/14-working-with-claude/lessons-ui-automation.md>) | Related: UI automation with Playwright · Evidence discipline · Claude Working Methods lessons · Environment & Ops lessons |

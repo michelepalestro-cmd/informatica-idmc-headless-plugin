@@ -82,5 +82,6 @@ sessions, UI automation, workstation traps and secrets; applies to every session
 - [04 UI Automation with Playwright](04-ui-automation-with-playwright.md): when the UI is truly walled, proxies, storage states, XHR capture.
 - [05 Environment Traps](05-environment-traps-windows-git-bash-az-gcloud-docker.md): Windows/git-bash, Azure, gcloud/IAP, Docker, data-platform CLIs.
 - [06 Secrets Hygiene](06-secrets-hygiene.md): rules, leak points, rotation, scrubbing git, publication gates.
+- [07 Control Tower](07-control-tower.md): the local dashboard at http://127.0.0.1:8765, how to open it on Windows, every page and feature, troubleshooting.
 - Lessons: [Claude Working Methods](lessons.md) (L-METHOD-*), [Environment & Ops](lessons-environment-ops.md) (L-ENV-*),
   [UI Automation](lessons-ui-automation.md) (L-UI-*); skip each file's superseded section.
