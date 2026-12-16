@@ -1,11 +1,11 @@
 # Lessons Learned
 
-> **Summary.** Every lesson this KB rests on: **2,371 lessons** in 16 domain files, each with a stable id
+> **Summary.** Every lesson this KB rests on: **2,382 lessons** in 16 domain files, each with a stable id
 > (`L-<DOM>-<NNN>`), a kind, a date, the evidence that proved it and one to six sentences of generic, placeholder-only
-> text. 2,165 are current, 184 are superseded (kept so nobody re-learns them) and 22 are disputed. The topic docs cite
+> text. 2,176 are current, 184 are superseded (kept so nobody re-learns them) and 22 are disputed. The topic docs cite
 > these ids; [Overturned Beliefs](overturned-beliefs.md) lists every belief that fell and what replaced it.
 
-Last verified: 2026-11-19, against lessons.jsonl (evidence dates 2026-06-27 to 2026-12-15 across all files).
+Last verified: 2026-11-19, against lessons.jsonl (evidence dates 2026-06-27 to 2026-12-16 across all files).
 
 Related: [How to use this KB](../00-start-here/01-how-to-use-this-kb.md) ·
 [Overturned Beliefs](overturned-beliefs.md) · [The Laws of Headless IDMC](../00-start-here/02-the-laws-of-headless-idmc.md) ·
@@ -49,20 +49,20 @@ Counts are the `### L-` headings in each file.
 | [01 Access & Auth](../01-login-and-orgs/lessons.md) | `AUTH` | 136 | 124 | 11 | 1 | 2026-06-27 to 2026-11-19 |
 | [02 Secure Agent](../02-secure-agent/lessons.md) | `AGENT` | 142 | 131 | 11 | 0 | 2026-06-27 to 2026-11-19 |
 | [03 Connections](../03-connections/lessons.md) | `CONN` | 152 | 137 | 12 | 3 | 2026-06-27 to 2026-11-19 |
-| [04 Mappings & Mapping Tasks (CDI)](../04-mappings/lessons.md) | `CDI` | 291 | 271 | 19 | 1 | 2026-06-27 to 2026-11-19 |
-| [05 Taskflows & Schedules](../05-taskflows-schedules/lessons.md) | `CDI` | 40 | 36 | 3 | 1 | 2026-07-04 to 2026-11-19 |
+| [04 Mappings & Mapping Tasks (CDI)](../04-mappings/lessons.md) | `CDI` | 293 | 273 | 19 | 1 | 2026-06-27 to 2026-12-16 |
+| [05 Taskflows & Schedules](../05-taskflows-schedules/lessons.md) | `CDI` | 42 | 38 | 3 | 1 | 2026-07-04 to 2026-12-16 |
 | [06 Mass Ingestion & CDC](../06-cdc-ingestion/lessons.md) | `DBMI` | 71 | 65 | 5 | 1 | 2026-07-04 to 2026-11-19 |
 | [07 Application Integration (CAI)](../07-app-integration/lessons.md) | `CAI` | 214 | 197 | 16 | 1 | 2026-07-01 to 2026-11-19 |
 | [08 Data Quality & Profiling](../08-data-quality/lessons.md) | `DQ` | 176 | 157 | 15 | 4 | 2026-06-27 to 2026-11-19 |
-| [09 Catalog & Governance (CDGC)](../09-catalog-lineage/lessons.md) | `CDGC` | 266 | 238 | 26 | 2 | 2026-06-27 to 2026-11-19 |
+| [09 Catalog & Governance (CDGC)](../09-catalog-lineage/lessons.md) | `CDGC` | 269 | 241 | 26 | 2 | 2026-06-27 to 2026-12-16 |
 | [10 MDM](../10-mdm/lessons.md) | `MDM` | 131 | 118 | 11 | 2 | 2026-07-04 to 2026-11-19 |
-| [11 CLAIRE & MCP](../11-mcp-claire/lessons.md) | `MCP` | 162 | 146 | 14 | 2 | 2026-07-04 to 2026-12-15 |
-| [12 Migration & Org Management](../12-deploy-migrate/lessons.md) | `CLEAN` (37), `MIG` (132) | 169 | 151 | 17 | 1 | 2026-07-04 to 2026-11-20 |
+| [11 CLAIRE & MCP](../11-mcp-claire/lessons.md) | `MCP` | 163 | 147 | 14 | 2 | 2026-07-04 to 2026-12-16 |
+| [12 Migration & Org Management](../12-deploy-migrate/lessons.md) | `CLEAN` (37), `MIG` (133) | 170 | 152 | 17 | 1 | 2026-07-04 to 2026-12-16 |
 | [13 IPU, Metering & Licensing](../13-ipu-cost/lessons.md) | `IPU` | 68 | 59 | 7 | 2 | 2026-06-28 to 2026-11-19 |
-| [14 Environment & Ops](../14-working-with-claude/lessons-environment-ops.md) | `ENV` | 145 | 142 (26 general) | 3 | 0 | 2026-07-04 to 2026-11-19 |
+| [14 Environment & Ops](../14-working-with-claude/lessons-environment-ops.md) | `ENV` | 146 | 143 (26 general) | 3 | 0 | 2026-07-04 to 2026-12-16 |
 | [14 UI Automation](../14-working-with-claude/lessons-ui-automation.md) | `UI` | 37 | 30 | 6 | 1 | 2026-07-06 to 2026-10-26 |
-| [14 Claude Working Methods](../14-working-with-claude/lessons.md) | `METHOD` | 171 | 163 (14 general) | 8 | 0 | 2026-07-04 to 2026-11-19 |
-| **Total** | 16 prefixes | **2,371** | **2,165** | **184** | **22** | 2026-06-27 to 2026-12-15 |
+| [14 Claude Working Methods](../14-working-with-claude/lessons.md) | `METHOD` | 172 | 164 (14 general) | 8 | 0 | 2026-07-04 to 2026-12-16 |
+| **Total** | 16 prefixes | **2,382** | **2,176** | **184** | **22** | 2026-06-27 to 2026-12-16 |
 
 The source of truth is [lessons.jsonl](lessons.jsonl), one JSON object per line, in this folder; the `knowledge/<job>/lessons*.md`
 files are the readable view. Each line has the fields `id`, `domain`, `kind`, `title`, `text`, `evidence`, `date`, `status` and `supersedes_id`
@@ -72,10 +72,10 @@ files are the readable view. Each line has the fields `id`, `domain`, `kind`, `t
 
 | Kind | Means | Count |
 |---|---|---|
-| `GOTCHA` | a trap: something that looks like one thing and is another | 819 |
-| `RECIPE` | a proven multi-step procedure | 324 |
-| `ROUTE` | an exact verb, host, path, headers and body with the success signal and read-back | 210 |
-| `PROCESS` | an end-to-end way of working | 159 |
+| `GOTCHA` | a trap: something that looks like one thing and is another | 826 |
+| `RECIPE` | a proven multi-step procedure | 326 |
+| `ROUTE` | an exact verb, host, path, headers and body with the success signal and read-back | 211 |
+| `PROCESS` | an end-to-end way of working | 160 |
 | `WALL` | something that is not headless, dated (many walls are superseded) | 142 |
 | `LAW` | a rule that holds across orgs and changes outcomes | 141 |
 | `OVERTURNED` | the newer lesson that replaced an older belief; its partner is a superseded lesson | 130 |

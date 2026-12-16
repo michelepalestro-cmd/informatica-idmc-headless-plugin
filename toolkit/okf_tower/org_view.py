@@ -56,13 +56,16 @@ def snapshot(ses) -> dict:
     org = {"name": w.get("orgName"), "user": w.get("user"), "pod": w.get("login_host"),
            "orgIdV2": w.get("orgIdV2"), "orgIdV3": w.get("orgIdV3")}
 
-    agents = []
+    agents, names = [], {}
     for a in _json(ses, "v2", "/api/v2/agent", []) or []:
+        names[a.get("id")] = a.get("name")
         agents.append({"name": a.get("name"), "active": a.get("active"), "ready": a.get("readyToRun"),
                        "platform": a.get("platform"), "version": a.get("agentVersion"),
                        "since": a.get("lastStatusChange")})
-    res = [{"name": r.get("name"), "shared": r.get("isShared"), "agents": len(r.get("agents") or [])}
-           for r in _json(ses, "v2", "/api/v2/runtimeEnvironment", []) or []]
+    res = []
+    for r in _json(ses, "v2", "/api/v2/runtimeEnvironment", []) or []:
+        names[r.get("id")] = r.get("name")
+        res.append({"name": r.get("name"), "shared": r.get("isShared"), "agents": len(r.get("agents") or [])})
 
     conns = collections.Counter()
     conn_rows = []
@@ -81,7 +84,7 @@ def snapshot(ses) -> dict:
             for o in objs:
                 parts = (o.get("path") or "").split("/")
                 assets.append({"project": parts[0], "folder": "/".join(parts[1:-1]), "name": parts[-1],
-                               "kind": label[:-1] if label.endswith("s") else label, "updated": o.get("updateTime")})
+                               "kind": label[:-2] if label.endswith("sses") else label[:-1] if label.endswith("s") else label, "updated": o.get("updateTime")})
         totals[label] = totals.get(label, 0) + len(objs)
         for o in objs:
             proj = (o.get("path") or "").split("/")[0]
@@ -113,7 +116,7 @@ def snapshot(ses) -> dict:
     return {"org": org, "agents": agents, "runtimes": res, "connections": conn_rows,
             "connection_types": conns.most_common(), "projects": proj_rows, "asset_totals": totals,
             "pipelines": assets, "runs": runs, "run_counts": dict(st), "runs_per_day": sorted(per_day.items()),
-            "running": running(ses), "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+            "running": running(ses, names), "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
 
 
 def get(force: bool = False) -> dict:
@@ -229,11 +232,13 @@ def metering(force=False):
     return {"data": d, "state": _meter["state"], "error": _meter["error"]}
 
 
-def running(ses):
+def running(ses, names=None):
+    names = names or {}
     out = []
     for x in _json(ses, "v2", "/api/v2/activity/activityMonitor?details=true", []) or []:
         out.append({"name": x.get("taskName") or x.get("objectName"), "type": x.get("type") or x.get("taskType"),
-                    "start": x.get("startTime"), "agent": x.get("agentName") or x.get("runtimeEnvironmentName"),
+                    "start": x.get("startTime"), "agent": x.get("agentName") or names.get(x.get("agentId"))
+                    or x.get("runtimeEnvironmentName") or names.get(x.get("runtimeEnvironmentId")),
                     "rows": x.get("rowsProcessed") or x.get("successTargetRows"),
                     "state": x.get("executionState") or x.get("state")})
     return out

@@ -3,6 +3,20 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
+## 2.7.0 (2026-12-16): Salesforce dirty-to-golden blueprint, end-to-end lineage, Control Tower fixes
+
+- New blueprint [`toolkit/demos/salesforce_dirty_to_golden`](../toolkit/demos/salesforce_dirty_to_golden/README.md) (`sfg_`):
+  Salesforce -> Secure Agent -> Salesforce with 4 CDI steps (account master, re-link, Contact DQ + golden contact, account
+  rollup), CDQ rule specs, CDGC lineage and glossary. The 4 mapgen specs are generic (`${VAR}` ids). `BUILD.md` lists 30 steps, each marked
+  MCP, REST, Salesforce API or manual. `idmc/sfg_folders.py` creates the run-order step folders and tidies them, and `verify/verify_mcp_claims.py`
+  re-checks every MCP claim read-only before a showing.
+- Control Tower: new Lineage page "End-to-end pipelines". `lineage_e2e.py` crawls the catalog one hop per asset, with retries, and
+  lists the assets whose lineage runs source -> IDMC -> target or report. Clicking one shows its full pipeline in columns.
+- Control Tower fixes: "Runs on" filled from agent and runtime ids; the sidebar pipeline count matches Overview; "CAI process" label;
+  Reference Catalog Source stubs left out of the source count; empty asset or term id gives a clear error; `#timeline` opens the
+  timeline; governance pages render without waiting for the org read.
+- 11 lessons: L-CDI-332..335, L-MIG-133, L-CDGC-278..280, L-MCP-164, L-METHOD-173, L-ENV-146.
+
 ## 2.2.0 (2026-12-15): capability registry, lookup, lesson search, validation
 
 From the engineering plan "Make the plugin agent-ready" (Phases P0 to P2; evals and optional retrieval not done):

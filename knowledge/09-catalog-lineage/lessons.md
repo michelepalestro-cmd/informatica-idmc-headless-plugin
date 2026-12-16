@@ -1,6 +1,6 @@
 # Lessons: Catalog & Governance (CDGC)
 
-266 lessons: 238 current, 2 disputed, 26 superseded; evidence dated 2026-06-27 to 2026-11-19. Domain docs: [knowledge/09-catalog-lineage](01-cdgc-apis-auth.md). Where each lesson came from (raw sources, org and app context) is kept in a provenance file outside this KB, not here.
+269 lessons: 241 current, 2 disputed, 26 superseded; evidence dated 2026-06-27 to 2026-12-16. Domain docs: [knowledge/09-catalog-lineage](01-cdgc-apis-auth.md). Where each lesson came from (raw sources, org and app context) is kept in a provenance file outside this KB, not here.
 
 Kinds: LAW, ROUTE, RECIPE, GOTCHA, ERROR, WALL, WORKAROUND, OVERTURNED (a current lesson that replaced an older belief), PROCESS, DECISION, PERF, SECURITY.
 
@@ -930,6 +930,18 @@ A provisioning plugin that publishes data products orders the work strictly: opt
 ### L-CDGC-277  Build a data contract (ODCS) from a catalog table: segments=all on the table, then each hierarchy column, reading the relational attributes
 **Kind:** RECIPE · **Reported:** 2026-11-19 · **Evidence:** Public third-party code read 2026-11-19 (confidence high: code plus its tests, change notes or live-check notes, or vendor documentation bundled in the repository); not probed here
 `GET https://cdgc.<domain>.informaticacloud.com/data360/search/v1/assets/<tableId>?scheme=internal&segments=all` (Bearer JWT from identity-service jwt/Token, client_id idmc_api). Check `systemAttributes['core.classType']` is `com.infa.odin.models.relational.Table` or `.View`; table name is selfAttributes `core.name`, schema `com.infa.odin.models.relational.Owner`, row count `...NumberOfRows`, technology `core.resourceType` (SqlServer, Oracle, PostgreSQL, Snowflake, BigQuery, Databricks, ...), catalog source `core.resourceName`. Column ids are `hierarchy[].core.identity`; fetch each the same way and read selfAttributes `core.Position` (sort key), `com.infa.odin.models.relational.Datatype`, `DatatypeLength`, `DatatypeScale`, `Nullable` (string 'true'/'false'), `PrimaryKeyColumn` (string), and summary `core.name` / `core.description`. The IBM tool fetches columns with 10 parallel threads; on busy orgs data360 answers 429, so cap concurrency and back off.
+
+### L-CDGC-278  Find which assets have end-to-end lineage: crawl one hop per asset, then walk the graph
+**Kind:** RECIPE · **Proven:** 2026-12-16 · **Evidence:** 760 assets crawled, 1,190 edges, 512 assets on a full pipeline, 355 reaching a Tableau report (one org)
+The asset read gives distance-1 hops only (L-CDGC-181), so answering 'which tables can show a pipeline from source to report' needs a crawl: read every dataset-level asset once (tables, views, external tables, Salesforce objects, files, mappings, mapping tasks, Tableau data sources / sheets / dashboards / workbooks; skip columns), add each inbound and outbound hop as an edge, and keep names, kinds and locations. Then: roots = data assets with no inbound edge; IDMC steps = mappings and mapping tasks; ends = data assets with no outbound edge plus every report asset (Tableau assets link to each other in both directions, so none ever looks terminal). An IDMC step is end-to-end when a root is upstream of it and an end downstream; an asset is on a full pipeline when such a step is in its upstream or downstream set. Present one row per asset (starts at, through IDMC, ends at, named by workbook rather than sheet) and, on click, its upstream plus downstream subgraph laid out by distance from the roots. Enumerating every path instead gave thousands of near-duplicates. About 760 assets took 2-3 minutes with 4 threads; cache the result for a day.
+
+### L-CDGC-279  Parallel catalog asset reads get throttled and silently drop lineage: retry, slow down, count failures
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** Same org, same day: 265 edges with 8 threads and no retry, 1,190 edges with retries and 0 failed reads
+Eight parallel threads reading `data360/search/v1/assets/<id>?segments=all` made many reads fail. A crawler that skips failed reads lost 60% of the graph without any error (265 edges against 1,190 on a good run), and the end-to-end answer changed from 355 report-reaching assets to none. Retry each read with backoff (0, 2, 5, 10 s), use 4 threads, then re-read the still-failed assets one at a time, record their names, and show the count to the user. Compare the edge count with the last good run before trusting a smaller graph.
+
+### L-CDGC-280  Catalog-source searches include 'Reference Catalog Source' stubs: filter them before counting sources
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** 47 core.Resource rows, 27 Reference Catalog Source stubs, 20 real sources (one org)
+A search on `core.Resource` returns, besides the sources you created, one auto-made entry per stitched connection or referenced endpoint (`core.resourceType` = `Reference Catalog Source`, no scan date, names like `<source>_<CONNECTION NAME>`). In one org they were 27 of 47. Drop that resource type when you list or count catalog sources, and keep them only when you are explaining a stitch.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

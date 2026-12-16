@@ -1,0 +1,888 @@
+{
+ "name": "m_sfg_3_contact_dq",
+ "taskName": "mt_sfg_3_contact_dq",
+ "description": "Salesforce Contact -> fix e-mail, phone, state, names -> CDQ rule specs + cleanse -> DQ score -> match (e-mail, else name + account) -> survivorship -> golden record id -> Salesforce",
+ "layout": {
+  "auto": true,
+  "dx": 200,
+  "dy": 110,
+  "x0": 40,
+  "y0": 40
+ },
+ "assets": [
+  {
+   "guid": "${RULE_EMAIL_GUID}",
+   "name": "SFG - Email format valid",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/${PROJECT}/5 - DQ rules and cleanse"
+  },
+  {
+   "guid": "${RULE_PHONE_GUID}",
+   "name": "SFG - Phone format valid",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/${PROJECT}/5 - DQ rules and cleanse"
+  },
+  {
+   "guid": "${RULE_STATE_GUID}",
+   "name": "SFG - US state valid",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/${PROJECT}/5 - DQ rules and cleanse"
+  },
+  {
+   "guid": "${RULE_REQUIRED_GUID}",
+   "name": "SFG - Required value present",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/${PROJECT}/5 - DQ rules and cleanse"
+  },
+  {
+   "guid": "${CLEANSE_MATCHTEXT_GUID}",
+   "name": "SFG - Standardize text for matching",
+   "type": "CLEANSE",
+   "path": "/Explore/${PROJECT}/5 - DQ rules and cleanse"
+  }
+ ],
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_CONTACT",
+   "conn": "SF",
+   "object": "Contact",
+   "sfObject": true,
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email",
+     0
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone",
+     0
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Title",
+     "STRING",
+     128,
+     "string",
+     0
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "MailingStreet",
+     "STRING",
+     255,
+     "textarea",
+     0
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "MailingPostalCode",
+     "STRING",
+     20,
+     "string",
+     0
+    ],
+    [
+     "Golden_Contact_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_FIX_VALUES",
+   "fields": [
+    {
+     "name": "v_e1",
+     "type": "STRING",
+     "prec": 120,
+     "kind": "VARIABLE",
+     "expr": "REG_REPLACE(REG_REPLACE(LOWER(REG_REPLACE(Email,'\\s','')),',','.'),'@+','@')"
+    },
+    {
+     "name": "v_e2",
+     "type": "STRING",
+     "prec": 120,
+     "kind": "VARIABLE",
+     "expr": "REG_REPLACE(REG_REPLACE(REG_REPLACE(REG_REPLACE(REG_REPLACE(v_e1,'@(gmial|gmai|gamil|gnail)[.]','@gmail.'),'@(yaho|yahooo)[.]','@yahoo.'),'@(hotmial|hotmal)[.]','@hotmail.'),'@(outlok|outloo)[.]','@outlook.'),'[.](con|cmo|comm|om)$','.com')"
+    },
+    {
+     "name": "v__email_f",
+     "type": "STRING",
+     "prec": 80,
+     "expr": "SUBSTR(v_e2,1,80)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "email_f",
+     "type": "STRING",
+     "prec": 80,
+     "expr": "v__email_f"
+    },
+    {
+     "name": "v_d",
+     "type": "STRING",
+     "prec": 40,
+     "kind": "VARIABLE",
+     "expr": "IIF(LENGTH(REG_REPLACE(Phone,'[^0-9]',''))=11 AND SUBSTR(REG_REPLACE(Phone,'[^0-9]',''),1,1)='1', SUBSTR(REG_REPLACE(Phone,'[^0-9]',''),2,10), REG_REPLACE(Phone,'[^0-9]',''))"
+    },
+    {
+     "name": "v__phone_f",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "IIF(LENGTH(v_d)=10, '(' || SUBSTR(v_d,1,3) || ') ' || SUBSTR(v_d,4,3) || '-' || SUBSTR(v_d,7,4), LTRIM(RTRIM(Phone)))",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "phone_f",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "v__phone_f"
+    },
+    {
+     "name": "phone_rule",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "IIF(LENGTH(v_d)=10, '1' || v_d, Phone)"
+    },
+    {
+     "name": "v_us",
+     "type": "INTEGER",
+     "kind": "VARIABLE",
+     "expr": "IIF(ISNULL(MailingCountry) OR IN(UPPER(LTRIM(RTRIM(MailingCountry))),'US','USA','UNITED STATES','U.S.'),1,0)"
+    },
+    {
+     "name": "v_st",
+     "type": "STRING",
+     "prec": 80,
+     "kind": "VARIABLE",
+     "expr": "REG_REPLACE(UPPER(LTRIM(RTRIM(REG_REPLACE(MailingState,'[.]','')))),' +',' ')"
+    },
+    {
+     "name": "v__state_f",
+     "type": "STRING",
+     "prec": 80,
+     "expr": "IIF(v_us=1 AND NOT ISNULL(MailingState), DECODE(v_st, 'AL','Alabama', 'AK','Alaska', 'AZ','Arizona', 'AR','Arkansas', 'CA','California', 'CO','Colorado', 'CT','Connecticut', 'DE','Delaware', 'FL','Florida', 'GA','Georgia', 'HI','Hawaii', 'ID','Idaho', 'IL','Illinois', 'IN','Indiana', 'IA','Iowa', 'KS','Kansas', 'KY','Kentucky', 'LA','Louisiana', 'ME','Maine', 'MD','Maryland', 'MA','Massachusetts', 'MI','Michigan', 'MN','Minnesota', 'MS','Mississippi', 'MO','Missouri', 'MT','Montana', 'NE','Nebraska', 'NV','Nevada', 'NH','New Hampshire', 'NJ','New Jersey', 'NM','New Mexico', 'NY','New York', 'NC','North Carolina', 'ND','North Dakota', 'OH','Ohio', 'OK','Oklahoma', 'OR','Oregon', 'PA','Pennsylvania', 'RI','Rhode Island', 'SC','South Carolina', 'SD','South Dakota', 'TN','Tennessee', 'TX','Texas', 'UT','Utah', 'VT','Vermont', 'VA','Virginia', 'WA','Washington', 'WV','West Virginia', 'WI','Wisconsin', 'WY','Wyoming', 'DC','District of Columbia', 'ALABAMA','Alabama', 'ALASKA','Alaska', 'ARIZONA','Arizona', 'ARKANSAS','Arkansas', 'CALIFORNIA','California', 'COLORADO','Colorado', 'CONNECTICUT','Connecticut', 'DELAWARE','Delaware', 'FLORIDA','Florida', 'GEORGIA','Georgia', 'HAWAII','Hawaii', 'IDAHO','Idaho', 'ILLINOIS','Illinois', 'INDIANA','Indiana', 'IOWA','Iowa', 'KANSAS','Kansas', 'KENTUCKY','Kentucky', 'LOUISIANA','Louisiana', 'MAINE','Maine', 'MARYLAND','Maryland', 'MASSACHUSETTS','Massachusetts', 'MICHIGAN','Michigan', 'MINNESOTA','Minnesota', 'MISSISSIPPI','Mississippi', 'MISSOURI','Missouri', 'MONTANA','Montana', 'NEBRASKA','Nebraska', 'NEVADA','Nevada', 'NEW HAMPSHIRE','New Hampshire', 'NEW JERSEY','New Jersey', 'NEW MEXICO','New Mexico', 'NEW YORK','New York', 'NORTH CAROLINA','North Carolina', 'NORTH DAKOTA','North Dakota', 'OHIO','Ohio', 'OKLAHOMA','Oklahoma', 'OREGON','Oregon', 'PENNSYLVANIA','Pennsylvania', 'RHODE ISLAND','Rhode Island', 'SOUTH CAROLINA','South Carolina', 'SOUTH DAKOTA','South Dakota', 'TENNESSEE','Tennessee', 'TEXAS','Texas', 'UTAH','Utah', 'VERMONT','Vermont', 'VIRGINIA','Virginia', 'WASHINGTON','Washington', 'WEST VIRGINIA','West Virginia', 'WISCONSIN','Wisconsin', 'WYOMING','Wyoming', 'DISTRICT OF COLUMBIA','District of Columbia', 'TEX','Texas', 'CALIF','California', 'CALI','California', 'FLA','Florida', MailingState), MailingState)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "state_f",
+     "type": "STRING",
+     "prec": 80,
+     "expr": "v__state_f"
+    },
+    {
+     "name": "v__first_f",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "SUBSTR(IIF(REG_REPLACE(LTRIM(RTRIM(FirstName)),' +',' ')=UPPER(REG_REPLACE(LTRIM(RTRIM(FirstName)),' +',' ')) OR REG_REPLACE(LTRIM(RTRIM(FirstName)),' +',' ')=LOWER(REG_REPLACE(LTRIM(RTRIM(FirstName)),' +',' ')), INITCAP(REG_REPLACE(LTRIM(RTRIM(FirstName)),' +',' ')), REG_REPLACE(LTRIM(RTRIM(FirstName)),' +',' ')),1,40)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "first_f",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "v__first_f"
+    },
+    {
+     "name": "v__last_f",
+     "type": "STRING",
+     "prec": 80,
+     "expr": "SUBSTR(IIF(REG_REPLACE(LTRIM(RTRIM(LastName)),' +',' ')=UPPER(REG_REPLACE(LTRIM(RTRIM(LastName)),' +',' ')) OR REG_REPLACE(LTRIM(RTRIM(LastName)),' +',' ')=LOWER(REG_REPLACE(LTRIM(RTRIM(LastName)),' +',' ')), INITCAP(REG_REPLACE(LTRIM(RTRIM(LastName)),' +',' ')), REG_REPLACE(LTRIM(RTRIM(LastName)),' +',' ')),1,80)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "last_f",
+     "type": "STRING",
+     "prec": 80,
+     "expr": "v__last_f"
+    },
+    {
+     "name": "v_fx",
+     "type": "STRING",
+     "prec": 255,
+     "kind": "VARIABLE",
+     "expr": "IIF(NOT ISNULL(Email) AND v__email_f<>Email, 'E-mail fixed; ', '') || IIF(NOT ISNULL(Phone) AND v__phone_f<>Phone, 'Phone formatted; ', '') || IIF(NOT ISNULL(MailingState) AND v__state_f<>MailingState, 'State standardized; ', '') || IIF((NOT ISNULL(FirstName) AND v__first_f<>FirstName) OR (NOT ISNULL(LastName) AND v__last_f<>LastName), 'Name cased; ', '')"
+    },
+    {
+     "name": "dq_fixes",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "IIF(v_fx='', 'None', SUBSTR(v_fx,1,LENGTH(v_fx)-2))"
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_EMAIL_VALID",
+   "asset": "${RULE_EMAIL_GUID}",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255,
+     0
+    ]
+   ],
+   "map": {
+    "Text": "email_f"
+   },
+   "outputs": [
+    [
+     "Output",
+     "STRING",
+     50
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_EMAIL_VALID",
+   "fields": [
+    {
+     "name": "dq_email",
+     "type": "STRING",
+     "prec": 50,
+     "expr": "Output"
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_PHONE_VALID",
+   "asset": "${RULE_PHONE_GUID}",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255,
+     0
+    ]
+   ],
+   "map": {
+    "Text": "phone_rule"
+   },
+   "outputs": [
+    [
+     "Output",
+     "STRING",
+     50
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_PHONE_VALID",
+   "fields": [
+    {
+     "name": "dq_phone",
+     "type": "STRING",
+     "prec": 50,
+     "expr": "Output"
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_STATE_VALID",
+   "asset": "${RULE_STATE_GUID}",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255,
+     0
+    ]
+   ],
+   "map": {
+    "Text": "state_f"
+   },
+   "outputs": [
+    [
+     "Output",
+     "STRING",
+     50
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_STATE_VALID",
+   "fields": [
+    {
+     "name": "dq_state",
+     "type": "STRING",
+     "prec": 50,
+     "expr": "Output"
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_LASTNAME_REQ",
+   "asset": "${RULE_REQUIRED_GUID}",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255,
+     0
+    ]
+   ],
+   "map": {
+    "Text": "last_f"
+   },
+   "outputs": [
+    [
+     "Output",
+     "STRING",
+     50
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_LASTNAME_REQ",
+   "fields": [
+    {
+     "name": "dq_lastname",
+     "type": "STRING",
+     "prec": 50,
+     "expr": "Output"
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_EMAIL_REQ",
+   "asset": "${RULE_REQUIRED_GUID}",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255,
+     0
+    ]
+   ],
+   "map": {
+    "Text": "email_f"
+   },
+   "outputs": [
+    [
+     "Output",
+     "STRING",
+     50
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_EMAIL_REQ",
+   "fields": [
+    {
+     "name": "dq_email_req",
+     "type": "STRING",
+     "prec": 50,
+     "expr": "Output"
+    }
+   ]
+  },
+  {
+   "type": "cleanse",
+   "name": "CLN_TITLE",
+   "asset": "${CLEANSE_MATCHTEXT_GUID}",
+   "fields": [
+    [
+     "Title",
+     "STRING",
+     128
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_DQ_SCORE",
+   "fields": [
+    {
+     "name": "v_state",
+     "type": "STRING",
+     "prec": 20,
+     "expr": "IIF(ISNULL(MailingCountry) OR IN(UPPER(LTRIM(RTRIM(MailingCountry))),'US','USA','UNITED STATES'), dq_state, 'VALID')",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "v_email",
+     "type": "STRING",
+     "prec": 20,
+     "kind": "VARIABLE",
+     "expr": "IIF(dq_email='VALID' AND dq_email_req='VALID','VALID','INVALID')"
+    },
+    {
+     "name": "v_phone",
+     "type": "STRING",
+     "prec": 20,
+     "kind": "VARIABLE",
+     "expr": "IIF(dq_phone='VALID' AND NOT ISNULL(phone_f) AND LTRIM(RTRIM(phone_f))<>'','VALID','INVALID')"
+    },
+    {
+     "name": "dq_score",
+     "type": "NUMERIC",
+     "prec": 3,
+     "scale": 0,
+     "expr": "(IIF(v_email='VALID',1,0)+IIF(v_phone='VALID',1,0)+IIF(v_state='VALID',1,0)+IIF(dq_lastname='VALID',1,0)+IIF(dq_email_req='VALID',1,0))*20"
+    },
+    {
+     "name": "dq_status",
+     "type": "STRING",
+     "prec": 20,
+     "expr": "DECODE(TRUE, (IIF(v_email='VALID',1,0)+IIF(v_phone='VALID',1,0)+IIF(v_state='VALID',1,0)+IIF(dq_lastname='VALID',1,0)+IIF(dq_email_req='VALID',1,0))=5,'VALID', (IIF(v_email='VALID',1,0)+IIF(v_phone='VALID',1,0)+IIF(v_state='VALID',1,0)+IIF(dq_lastname='VALID',1,0)+IIF(dq_email_req='VALID',1,0))>=3,'REVIEW','INVALID')"
+    },
+    {
+     "name": "title_std",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "SUBSTR(Title_CLN_TITLE,1,100)"
+    }
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_MATCH_GROUP",
+   "fields": [
+    {
+     "name": "v_email_ok",
+     "type": "INTEGER",
+     "expr": "IIF(REG_MATCH(LOWER(LTRIM(RTRIM(email_f))), '^[a-z0-9._%+-]+@[a-z0-9-]+([.][a-z0-9-]+)*[.][a-z]{2,}$'),1,0)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "v_last",
+     "type": "STRING",
+     "prec": 80,
+     "kind": "VARIABLE",
+     "expr": "REG_REPLACE(LOWER(last_f),'[^a-z]','')"
+    },
+    {
+     "name": "v_name",
+     "type": "STRING",
+     "prec": 130,
+     "expr": "LOWER(LTRIM(RTRIM(first_f)) || ' ' || LTRIM(RTRIM(last_f)))",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "v_tier",
+     "type": "INTEGER",
+     "expr": "IIF(NOT ISNULL(first_f) AND NOT ISNULL(AccountId), 2, IIF(v_email_ok=1, 1, 0))",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "cluster_key",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "SUBSTR(DECODE(v_tier, 1, 'E:' || LOWER(LTRIM(RTRIM(email_f))) || '|' || v_last, 2, 'P:' || v_name || '|' || AccountId, 'C:' || Id),1,255)"
+    },
+    {
+     "name": "match_rule",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "DECODE(v_tier, 1, 'Same e-mail + same last name', 2, 'Same name + same account', 'Unique (no match key)')"
+    },
+    {
+     "name": "has_addr",
+     "type": "INTEGER",
+     "expr": "IIF(ISNULL(MailingStreet) OR LTRIM(RTRIM(MailingStreet))='',0,1)+IIF(ISNULL(MailingCity) OR LTRIM(RTRIM(MailingCity))='',0,1)+IIF(ISNULL(state_f) OR LTRIM(RTRIM(state_f))='',0,1)+IIF(ISNULL(MailingPostalCode) OR LTRIM(RTRIM(MailingPostalCode))='',0,1)"
+    },
+    {
+     "name": "was_surv",
+     "type": "INTEGER",
+     "expr": "IIF(NOT ISNULL(Golden_Contact_Id__c) AND Golden_Contact_Id__c = Id, 1, 0)"
+    }
+   ]
+  },
+  {
+   "type": "sorter",
+   "name": "SRT_SURVIVORSHIP",
+   "keys": [
+    "cluster_key",
+    "-was_surv",
+    "-dq_score",
+    "-has_addr",
+    "Id"
+   ]
+  },
+  {
+   "type": "aggregator",
+   "name": "AGG_GOLDEN_RECORD",
+   "groupBy": [
+    "cluster_key"
+   ],
+   "fields": [
+    {
+     "name": "g_key",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "FIRST(cluster_key)"
+    },
+    {
+     "name": "g_surv",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "FIRST(Id)"
+    },
+    {
+     "name": "g_n",
+     "type": "INTEGER",
+     "expr": "COUNT(Id)"
+    }
+   ]
+  },
+  {
+   "type": "sorter",
+   "name": "SRT_GOLDEN",
+   "keys": [
+    "g_key"
+   ]
+  },
+  {
+   "type": "joiner",
+   "name": "JNR_MEMBERS_TO_GOLDEN",
+   "cond": [
+    [
+     "g_key",
+     "cluster_key"
+    ]
+   ],
+   "join": "NORMAL",
+   "sorted": true
+  },
+  {
+   "type": "expression",
+   "name": "EXP_XREF",
+   "fields": [
+    {
+     "name": "is_golden",
+     "type": "INTEGER",
+     "expr": "IIF(Id = g_surv, 1, 0)"
+    },
+    {
+     "name": "golden_id",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "g_surv"
+    },
+    {
+     "name": "dup_count",
+     "type": "INTEGER",
+     "expr": "g_n"
+    }
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_CONTACT_DQ",
+   "conn": "SF",
+   "object": "Contact",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0,
+     {
+      "nullable": false,
+      "createable": false,
+      "updateable": false,
+      "sfIdLookup": true,
+      "unique": true
+     }
+    ],
+    [
+     "DQ_Status__c",
+     "STRING",
+     20,
+     "string",
+     0
+    ],
+    [
+     "DQ_Score__c",
+     "NUMERIC",
+     3,
+     "double",
+     0
+    ],
+    [
+     "Title_Std__c",
+     "STRING",
+     100,
+     "string",
+     0
+    ],
+    [
+     "Person_Key__c",
+     "STRING",
+     255,
+     "string",
+     0
+    ],
+    [
+     "Golden_Contact_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Is_Golden__c",
+     "INTEGER",
+     10,
+     "boolean",
+     0
+    ],
+    [
+     "Duplicate_Count__c",
+     "NUMERIC",
+     4,
+     "double",
+     0
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email",
+     0
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone",
+     0
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "DQ_Fixes__c",
+     "STRING",
+     255,
+     "string",
+     0
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_CONTACT",
+   "EXP_FIX_VALUES"
+  ],
+  [
+   "EXP_FIX_VALUES",
+   "RS_EMAIL_VALID"
+  ],
+  [
+   "RS_EMAIL_VALID",
+   "EXP_EMAIL_VALID"
+  ],
+  [
+   "EXP_EMAIL_VALID",
+   "RS_PHONE_VALID",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_PHONE_VALID",
+   "EXP_PHONE_VALID"
+  ],
+  [
+   "EXP_PHONE_VALID",
+   "RS_STATE_VALID",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_STATE_VALID",
+   "EXP_STATE_VALID"
+  ],
+  [
+   "EXP_STATE_VALID",
+   "RS_LASTNAME_REQ",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_LASTNAME_REQ",
+   "EXP_LASTNAME_REQ"
+  ],
+  [
+   "EXP_LASTNAME_REQ",
+   "RS_EMAIL_REQ",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_EMAIL_REQ",
+   "EXP_EMAIL_REQ"
+  ],
+  [
+   "EXP_EMAIL_REQ",
+   "CLN_TITLE",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "CLN_TITLE",
+   "EXP_DQ_SCORE"
+  ],
+  [
+   "EXP_DQ_SCORE",
+   "EXP_MATCH_GROUP"
+  ],
+  [
+   "EXP_MATCH_GROUP",
+   "SRT_SURVIVORSHIP"
+  ],
+  [
+   "SRT_SURVIVORSHIP",
+   "AGG_GOLDEN_RECORD"
+  ],
+  [
+   "AGG_GOLDEN_RECORD",
+   "SRT_GOLDEN",
+   {
+    "g_key": "g_key",
+    "g_surv": "g_surv",
+    "g_n": "g_n"
+   }
+  ],
+  [
+   "SRT_SURVIVORSHIP",
+   "JNR_MEMBERS_TO_GOLDEN.Detail"
+  ],
+  [
+   "JNR_MEMBERS_TO_GOLDEN",
+   "EXP_XREF"
+  ],
+  [
+   "EXP_XREF",
+   "TGT_CONTACT_DQ",
+   {
+    "Id": "Id",
+    "dq_status": "DQ_Status__c",
+    "dq_score": "DQ_Score__c",
+    "title_std": "Title_Std__c",
+    "cluster_key": "Person_Key__c",
+    "golden_id": "Golden_Contact_Id__c",
+    "is_golden": "Is_Golden__c",
+    "dup_count": "Duplicate_Count__c",
+    "email_f": "Email",
+    "phone_f": "Phone",
+    "state_f": "MailingState",
+    "first_f": "FirstName",
+    "last_f": "LastName",
+    "dq_fixes": "DQ_Fixes__c"
+   }
+  ],
+  [
+   "SRT_GOLDEN",
+   "JNR_MEMBERS_TO_GOLDEN.Master"
+  ]
+ ],
+ "folder": {
+  "name": "3 - Contact DQ and golden contacts",
+  "guid": "${FOLDER_3_GUID}"
+ }
+}

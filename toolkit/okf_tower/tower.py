@@ -108,6 +108,12 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, CV.resolve(one("loc")))
             if sub == "term":
                 return self._send(200, CV.term_assets(one("id")))
+            if sub == "e2e":
+                import lineage_e2e as LE
+                return self._send(200, LE.get(force=one("refresh") == "1"))
+            if sub == "chain":
+                import lineage_e2e as LE
+                return self._send(200, LE.chain(one("loc")))
             if sub == "index":
                 return self._send(200, {"state": CV._idx["state"], "count": len(CV._idx["items"]), "error": CV._idx["error"]})
         if p == "/api/events":

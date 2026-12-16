@@ -109,6 +109,8 @@ input[type=search]:focus,select:focus{outline:2px solid rgb(var(--primary));outl
 .lnode.up{border-right:4px solid rgb(var(--primary))}.lnode.down{border-left:4px solid rgb(var(--primary))}
 .lnode.me{background:rgb(var(--side));color:#fff;border-color:rgb(var(--side));cursor:default}
 .lnode.me .k,.lnode.me .pth{color:rgb(var(--side-label))}.lnode.me .nm{font-family:var(--display);font-size:20px}
+button.chip{cursor:pointer;background:#fff;font:inherit}.chip.on{background:rgb(var(--primary));color:#fff;border-color:rgb(var(--primary))}
+.pill{background:rgb(var(--line))}.pill.ok,.pill.warn,.pill.bad,.pill.run{}
 a.chip{text-decoration:none;color:rgb(var(--primary))}a.chip:hover{border-color:rgb(var(--primary))}
 .tip{position:fixed;pointer-events:none;background:rgb(var(--side));color:#fff;font-size:14px;padding:6px 10px;
  border-radius:6px;display:none;z-index:9}
@@ -165,7 +167,7 @@ const GOV={catalog:1,dictionary:1,lineage:1,dq:1};
 
 function counts(){if(!D||D.error)return{};const rc=D.run_counts||{};
  return{runs:(rc.fail||0)?["bad",rc.fail]:["",D.runs.length],running:["",(D.running||[]).length],
-  pipelines:["",(D.pipelines||[]).length],projects:["",D.projects.length],
+  pipelines:["",(D.pipelines||[]).filter(x=>/mapping task|taskflow/i.test(x.kind||"")).length],projects:["",D.projects.length],
   agents:D.agents.some(a=>!a.active||!a.ready)?["bad","!"]:["",D.agents.length],connections:["",D.connections.length],
   ...(CAT&&!CAT.error?{dictionary:["",CAT.terms.length],dq:CAT.dq.some(x=>x.score!=null&&x.score<80)?["bad",CAT.dq.filter(x=>x.score!=null&&x.score<80).length]:["",CAT.dq.length],
    catalog:["",num(CAT.total_assets)]}:{})}}
@@ -310,15 +312,46 @@ function vDict(){const q=UI.dq.toLowerCase();if(ARG&&!UI.open){UI.open=ARG;if(!T
 function node(n,side){return`<div class="lnode ${side}" onclick="${n.id?`location.hash='lineage/${n.id}'`:`resolveGo('${encodeURIComponent(n.loc||"")}')`}" title="${esc(n.path)}">
  <div class="k">${esc(n.kind)}${n.source?` · ${esc(n.source)}`:""}</div><div class="nm">${esc(n.name)}</div></div>`}
 async function resolveGo(loc){const r=await J("/api/catalog/resolve?loc="+loc);if(r.id)location.hash="lineage/"+r.id;else alert("That asset is not in the catalog's search index yet.")}
-function vLineage(){if(!ARG){$("#main").innerHTML=`<p class="lead">Pick any table, field, Salesforce object, mapping or report to see where its data comes from and where it goes.</p>
-  <div class="card"><h2>Choose an asset</h2>${idxNote()}<div class="tools"><input type="search" id="lq" placeholder="Search, e.g. Contact, Account or a mapping name" value="${esc(UI.lq)}"></div><div id="lout"></div></div>`;
-  const g=()=>runSearch(UI.lq,"","#lout");$("#lq").oninput=e=>{UI.lq=e.target.value;deb(g)};$("#lq").focus();g();return}
+let E2E=null,CH={};UI.ek="data";UI.el="all";
+async function loadE2E(force){const r=await J("/api/catalog/e2e"+(force?"?refresh=1":""));E2E=r;if(VIEW==="lineage"&&!ARG)vLineage();
+ if(r.state==="building")setTimeout(()=>loadE2E(false),5000)}
+const STG={data:"Data",idmc:"IDMC",report:"Report"};
+const DK=["Tables","Views","External tables","Salesforce objects","Files","DataSet"];
+function e2eTable(){const e=E2E;if(!e){loadE2E(false);return`<div class="empty">Reading which assets have end-to-end lineage...</div>`}
+ if(e.error&&!e.assets)return`<div class="msg">${esc(e.error)}</div>`;
+ if(!e.assets)return`<div class="empty">Scanning the catalog's lineage, one asset at a time (${num(Math.min(e.done,e.total||0))} of ${num(e.total||0)}). This takes about 3 minutes, once a day.</div>`;
+ const q=UI.lq.toLowerCase(),A=e.assets.filter(a=>(UI.ek==="all"||(UI.ek==="data"?DK.includes(a.kind):UI.ek==="idmc"?a.stage==="idmc":a.stage==="report"))
+   &&(UI.el==="all"||a.level===UI.el)&&(!q||`${a.name} ${a.path} ${a.source} ${a.starts} ${a.ends} ${a.idmc}`.toLowerCase().includes(q)));
+ const all=e.assets,rep=all.filter(a=>a.level==="report").length;
+ const chip=(k,v,l)=>`<button class="chip ${UI[k]===v?"on":""}" onclick="UI.${k}='${v}';vLineage()">${l}</button>`;
+ const lst=x=>x.length?esc(x.slice(0,3).join(", "))+(x.length>3?` <span class="m" style="color:rgb(var(--fg2))">+${x.length-3}</span>`:""):"";
+ return`<p class="sub">${num(all.length)} assets sit on a full pipeline: from a source nothing feeds, through IDMC, to an end. ${num(rep)} reach a Tableau report. Scanned ${ago(e.read_at)}${e.failed&&e.failed.length?`; ${e.failed.length} assets could not be read`:""}.</p>
+ <div class="tools"><input type="search" id="lq" placeholder="Filter by name, source, IDMC task or report" value="${esc(UI.lq)}">
+  ${chip("el","all","Any end")}${chip("el","report","Source to report")}${chip("el","target","Source to target")}
+  <span style="width:12px"></span>${chip("ek","data","Tables and objects")}${chip("ek","idmc","IDMC tasks")}${chip("ek","report","Reports")}${chip("ek","all","All")}</div>
+ ${A.length?`<table><thead><tr><th>Asset</th><th>Type</th><th>Goes all the way to</th><th>Starts at</th><th>Through IDMC</th><th>Ends at</th></tr></thead><tbody>
+ ${A.slice(0,300).map(a=>`<tr style="cursor:pointer" onclick="location.hash='lineage/'+encodeURIComponent('${a.id||""}')"><td><b>${esc(a.name)}</b><div class="m" style="color:rgb(var(--fg2))">${esc(a.source||"")}</div></td>
+  <td class="m">${esc(a.kind)}</td><td>${a.level==="report"?`<span class="pill ok">Report</span>`:`<span class="pill">Target table</span>`}</td>
+  <td>${lst(a.starts)}</td><td>${lst(a.idmc)}</td><td>${lst(a.ends)}</td></tr>`).join("")}</tbody></table>
+  ${A.length>300?`<p class="sub">Showing 300 of ${num(A.length)}. Filter to narrow it.</p>`:""}`:`<div class="empty">No asset matches.</div>`}
+ <p class="sub" style="margin-top:12px"><a href="javascript:loadE2E(true)">Scan again now</a></p>`}
+function chainHtml(loc){const c=CH[loc];if(!c){J("/api/catalog/chain?loc="+encodeURIComponent(loc)).then(r=>{CH[loc]=r;if(VIEW==="lineage")vLineage()});return`<div class="empty">Reading the full pipeline...</div>`}
+ if(c.error)return`<div class="empty">${esc(c.error)}</div>`;if(c.nodes.length<2)return`<div class="empty">This asset is not on a pipeline in the catalog.</div>`;
+ const cols={};c.nodes.forEach(n=>(cols[n.col]=cols[n.col]||[]).push(n));const ks=Object.keys(cols).map(Number).sort((a,b)=>a-b);
+ return`<div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:8px">${ks.map((k,ix)=>`<div style="min-width:210px;max-width:240px"><div class="lh">${ix===0?"Starts at":ix===ks.length-1?"Ends at":"Step "+ix}</div>
+  ${cols[k].sort((a,b)=>(a.stage>b.stage)-(a.stage<b.stage)||(a.name||"").localeCompare(b.name||"")).map(n=>`<div class="lnode ${n.loc===loc?"me":""}" style="border-left:4px solid rgb(var(--${n.stage==="idmc"?"warn":n.stage==="report"?"ok":"fg2"}))" ${n.id?`onclick="location.hash='lineage/${n.id}'"`:""} title="${esc(n.path||"")}">
+   <div class="k">${esc(STG[n.stage])} · ${esc(n.kind||"")}</div><div class="nm">${esc(n.name)}</div>${n.source?`<div class="pth">${esc(n.source)}</div>`:""}</div>`).join("")}</div>`).join("")}</div>`}
+function vLineage(){if(!ARG){$("#main").innerHTML=`<p class="lead">Assets whose lineage runs the whole way: where the data starts, the IDMC tasks that move it, and the table or report it ends in. Click one to see its full pipeline.</p>
+  <div class="card"><h2>End-to-end pipelines</h2><div id="e2e">${e2eTable()}</div></div>`;
+  const el=$("#lq");if(el){el.oninput=e=>{UI.lq=e.target.value;deb(()=>{const p=el.selectionStart;vLineage();const n=$("#lq");n.focus();n.setSelectionRange(p,p)})};}return}
  const a=AS[ARG];if(!a){$("#main").innerHTML=`<div class="empty">Reading lineage...</div>`;J("/api/catalog/asset?id="+encodeURIComponent(ARG)).then(r=>{AS[ARG]=r;if(VIEW==="lineage")vLineage()});return}
  if(a.error){$("#main").innerHTML=`<div class="msg">${esc(a.error)}</div>`;return}
  if(LH[LH.length-1]!==ARG){const i=LH.indexOf(ARG);if(i>=0)LH=LH.slice(0,i+1);else LH.push(ARG)}
  const kids=Object.entries(a.related||{}).filter(([k])=>!/domain|Organization/i.test(k));
  $("#main").innerHTML=`<div class="tools" style="align-items:center"><a class="btn" href="#lineage" style="text-decoration:none">Pick another asset</a>
   <span class="m" style="color:rgb(var(--fg2))">${LH.map(id=>AS[id]?`<a href="#lineage/${id}">${esc(AS[id].name)}</a>`:"").filter(Boolean).join(" › ")}</span></div>
+ <div class="card"><h2>Full pipeline</h2><p class="sub">Every asset this one's data passes through, from the start to the end. Grey = data, amber = IDMC, green = report.</p>${chainHtml(a.loc)}</div>
+ <h2 style="margin:18px 0 8px">One step either side</h2>
  <div class="lin"><div class="lcol"><div class="lh">Comes from (${a.upstream.length})</div>${a.upstream.map(n=>node(n,"up")).join("")||`<div class="empty">Nothing upstream in the catalog.</div>`}</div>
   <div class="lcol mid"><div class="lh">This asset</div><div class="lnode me"><div class="k">${esc(a.kind)}${a.source?` · ${esc(a.source)}`:""}</div><div class="nm">${esc(a.name)}</div>
    <div class="pth">${esc(a.path)}</div>${a.desc?`<div class="pth" style="color:rgb(var(--fg))">${esc(a.desc)}</div>`:""}</div></div>
@@ -336,7 +369,7 @@ function vDQ(){const rows=CAT.dq;const low=rows.filter(x=>x.score!=null&&x.score
   ["Rules",d=>num(d.rules),"n"],["Was",d=>d.old==null?"–":num(d.old,1)+"%","n"],["Updated",d=>ago(d.modified),"m"]],"No data quality scores in the catalog.")}</div>`}
 const TITLES={catalog:"Catalog",dictionary:"Data dictionary",lineage:"Lineage",dq:"Data quality",overview:"Overview",runs:"Job runs",running:"Running now",pipelines:"Pipelines",projects:"Projects",agents:"Secure Agents",connections:"Connections",ipu:"IPU usage"};
 function go(v){location.hash=v}
-function draw(keepFocus){if(!R[VIEW]&&!GOV[VIEW])VIEW="overview";$("#title").textContent=TITLES[VIEW];nav();
+function draw(keepFocus){if(VIEW==="timeline"){location.href="/pipeline";return}if(!R[VIEW]&&!GOV[VIEW])VIEW="overview";$("#title").textContent=TITLES[VIEW];nav();
  if(GOV[VIEW]){gov();return}
  if(!D)return;
  if(D.error){$("#main").innerHTML=`<div class="msg"><b>Cannot read your org.</b><br>${esc(D.error)}</div>`;return}
@@ -353,5 +386,5 @@ addEventListener("hashchange",()=>{VIEW=H()[0];ARG=decodeURIComponent(H().slice(
 document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]"),tip=$("#tip");
  if(t){tip.textContent=t.dataset.tip;tip.style.display="block";tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY-34+"px"}else tip.style.display="none"});
 $("#refresh").onclick=()=>{if(GOV[VIEW]){CAT=null;AS={};TERMS={};loadCat(true)}else load(true)};
-nav();load(false);setInterval(()=>load(false),60000);
+draw();load(false);setInterval(()=>load(false),60000);
 </script></body></html>

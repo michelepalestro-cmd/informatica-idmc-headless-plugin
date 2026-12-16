@@ -1,7 +1,7 @@
 # Informatica IDMC Headless Plugin for Claude Code
 
 [![tests](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml/badge.svg)](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml)
-[![version](https://img.shields.io/badge/version-2.6.0-blue)](.github/CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.7.0-blue)](.github/CHANGELOG.md)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## Install
@@ -36,7 +36,7 @@ plain words; Claude builds, runs, checks and fixes the work in your IDMC org wit
 website. It works both ways IDMC can be reached: the **REST APIs** and **Informatica's managed MCP servers**, and it
 picks the right one per task ([MCP or API?](#informaticas-mcp-servers)).
 
-Its purpose is to let anyone set up IDMC without the trial and error: it carries **2,371 field lessons** from real
+Its purpose is to let anyone set up IDMC without the trial and error: it carries **2,382 field lessons** from real
 builds (what works, what does not, the error that fooled everyone and its fix), so Claude starts from what is already
 known instead of rediscovering it.
 

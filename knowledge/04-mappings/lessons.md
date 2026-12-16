@@ -1,5 +1,5 @@
 # Lessons: Mappings & Mapping Tasks (CDI)
-291 lessons: 271 current, 1 disputed, 19 superseded; evidence dated 2026-06-27 to 2026-11-19. Topic docs: [knowledge/04-mappings](.).
+293 lessons: 273 current, 1 disputed, 19 superseded; evidence dated 2026-06-27 to 2026-12-16. Topic docs: [knowledge/04-mappings](.).
 
 ## Current
 
@@ -1240,6 +1240,14 @@ mttask `parameters[]` and the mapping's `parameters[]` can list Source and Targe
 ### L-CDI-331  PostgreSQL truncate before load works only through the writer attribute TruncateTable = YES
 **Kind:** GOTCHA · **Proven:** 2026-10-03 · **Evidence:** Generated mapping run on a scratch PostgreSQL schema: session log TRUNCATE line, table emptied before load (2026-10-03, toolkit/mapgen/docs/PROBES.md)
 On a PostgreSQL target the writer ignores the mapping's `WriteOptions.truncate`; the writer attribute `TruncateTable` (display name "Truncate target") set to `YES` truncates, and the session log shows `TRUNCATE "<schema>"."<table>"`. The value must be `YES`: `true` is rejected and falls back to NO. The mapping generator writes it for `truncate: true` (lint warns TGT_PG_TRUNCATE). This explains the earlier conflicting reports about PostgreSQL truncate (L-CDI-194, L-CONN-032), which concerned the flag, not the writer attribute. A truncating posting table is still a wipe risk (L-CDI-169).
+
+### L-CDI-332  Reorganize a project into run-order step folders headless, keeping ids, task links and history
+**Kind:** RECIPE · **Proven:** 2026-12-16 · **Evidence:** 16 assets moved into 6 step folders, 9 descriptions PATCHed (204), taskflow read back unchanged (one org)
+To make a pipeline readable in Explore: (1) read the taskflow's `tasks[]` (`GET /api/v2/workflow/<id>`) for the run order; (2) create one folder per step with `POST /public/core/v3/projects/<projectId>/folders {name, description}`, named `0 - <taskflow>`, `1 - <step>` ... and a last folder for shared DQ rule specs and cleanses, so the UI sorts them in run order; (3) move each mapping together with its mapping task into its step folder with FRS `MoveEntities` (L-CDI-016; check every `value[].resultValue` is XFER_200, L-MIG-079); (4) give the mapping and its task ONE description, `Step N of M. <source> -> <what> -> <target>`, with `PATCH /frs/v1/Documents('<v3 id>') {"description": ...}` (204 for mappings, mapping tasks and linear taskflows; v3 objects and the MCP mapping-details read show it at once); (5) delete the emptied folders (L-MIG-133); (6) read back the taskflow: same task ids, same order, stop-on-error unchanged. Do not rename assets in the same pass: names are what scripts, run sheets and catalog lineage use, and a rename needs a catalog rescan. Write a dry-run-by-default script with `--execute --expect-org` and save every asset's old path and description first as the undo record.
+
+### L-CDI-333  After moving mappings, retarget the generator profile and give each spec its own folder
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** 4 specs linted 0 errors; guard regex allowed the step folders and blocked the old folder and other projects
+A mapgen profile names one default `folder` and its write guard (`guards.protectedFolders`) usually allows only that folder. After a reorganization the next `mapgen deploy` is either refused by the guard or, if the old folder still exists, imports a second copy there. Add `"folder": {"name": "<step folder>", "guid": "<folder id>"}` to each mapping spec (a spec's folder overrides the profile's key by key), point the profile default at the first step folder, and widen the guard with one pattern for the step folders only (for example `^(?!<project>/[0-9] - )`). Test the pattern against an allowed folder, the old folder and another project, and run `mapgen lint` on every spec.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

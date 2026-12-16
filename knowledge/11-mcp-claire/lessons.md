@@ -1,5 +1,5 @@
 # Lessons: CLAIRE & MCP
-162 lessons: 146 current, 2 disputed, 14 superseded; evidence dated 2026-07-04 to 2026-12-15.
+163 lessons: 147 current, 2 disputed, 14 superseded; evidence dated 2026-07-04 to 2026-12-16.
 
 Topic docs: [Managed MCP Servers](01-managed-mcp-servers-catalog-access.md) · [MCP Auth & OAuth Clients](02-mcp-auth-oauth-clients.md) · [CLAIRE GPT - Prompting Rules & Patterns](03-claire-gpt-prompting-rules-patterns.md) · [Agent-Style MCP & Custom Shims](04-agent-style-mcp-async-orchestration-custom-shims.md) · [MCP vs REST](05-mcp-vs-rest-when-to-use-which.md) · [Ecosystem: plugins, registries, community tools](07-ecosystem-plugins-registries-community-tools.md) · [Overturned Beliefs](../lessons/overturned-beliefs.md)
 
@@ -598,6 +598,10 @@ test_connection_by_id and browse_objects on connections whose Secure Agent stopp
 ### L-MCP-163  OAuth 2.1 server safety checks that look like failures: a wrong PKCE verifier is invalid_grant, and replaying a used code revokes that code's refresh token
 **Kind:** GOTCHA · **Proven:** 2026-12-15 · **Evidence:** Proven 2026-12-15: wrong verifier 400, replay 400, refresh after replay 400 while refresh before replay 200, on one org; the UI text lists 'HTTP is only allowed for loopback addresses (127.0.0.1 or [:
 A wrong code_verifier answers 400 invalid_grant, a replayed authorization code answers 400, and after a replay the refresh token issued from that code also answers 400 invalid_grant (the RFC 6749 4.1.2 token-family revocation). Run the refresh grant BEFORE any replay test, and test a wrong verifier on a second code, otherwise a correct server looks broken. A request to the redirect URI carrying a code goes to whatever host is registered: use an https URI you control or http://127.0.0.1:<port> (the only http host allowed) and never point a test client at a third party's callback, because the code is delivered to it.
+
+### L-MCP-164  cdgcdataprofiling list_profiles and create_profile are advertised but answer 'Unknown tool'
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** 2026-12-15 and 2026-12-16 on one org, with a valid dataAssetId from the catalog
+`tools/list` on the `cdgcdataprofiling` server lists `list_profiles` (required `dataAssetId`) and `create_profile`, and schema validation runs (a missing argument gives -32602), but a valid call returns 'The tool's backend request failed: 400 Bad Request: {"error":"Unknown tool: list_profiles ...}'. This is the same pattern as L-MCP-153. Profile over the Data Profiling REST service, or for a quick 'before' picture run read-only aggregate counts in the source. Re-test the tool on each org before you tell a customer it is missing.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 
