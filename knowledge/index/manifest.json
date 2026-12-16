@@ -26,6 +26,11 @@
    "path": "commands/connect.md"
   },
   {
+   "description": "Open the Control Tower: a live local dashboard of what the agent is doing in IDMC and why",
+   "name": "control-tower",
+   "path": "commands/control-tower.md"
+  },
+  {
    "description": "Diagnose an IDMC error: lessons first, then triage in your org",
    "name": "fix-error",
    "path": "commands/fix-error.md"
@@ -41,9 +46,19 @@
    "path": "commands/ipu-report.md"
   },
   {
+   "description": "Demo: a CRM file on this PC -> local Secure Agent -> IDMC cleaning -> Salesforce, live in the Control Tower",
+   "name": "local-import-clean",
+   "path": "commands/local-import-clean.md"
+  },
+  {
    "description": "Plan, build, run and prove an IDMC pipeline on the systems you name",
    "name": "new-pipeline",
    "path": "commands/new-pipeline.md"
+  },
+  {
+   "description": "Look up IDMC lessons in the OKF knowledge bundle: trust tier, freshness, evidence",
+   "name": "okf",
+   "path": "commands/okf.md"
   },
   {
    "description": "Find why an IDMC pipeline is slow or costly and propose measured fixes (concurrency, fan-out, job budget, IPU)",
@@ -152,7 +167,7 @@
  ],
  "plugin": {
   "name": "informatica-idmc-headless",
-  "version": "2.2.0"
+  "version": "2.3.0"
  },
  "schema_version": 1,
  "skills": [

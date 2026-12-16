@@ -1,0 +1,1540 @@
+{
+ "name": "m_lic_20_import",
+ "taskName": "mt_lic_20_import",
+ "description": "[local import-and-clean play] Salesforce Contact (dirty) -> CDI cleaning C01-C08 -> CDQ cleanse (name key) + 10 rule-spec checks (before/after) -> match + survivorship -> golden id -> Salesforce: Contact (clean values + Golden ID + DQ score), duplicates tagged, Golden_Contact__c upserted; rejects to a file on this PC.",
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_SF_CONTACT",
+   "conn": "SF",
+   "object": "Contact",
+   "sfObject": true,
+   "filter": "Email LIKE '%.example'",
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "Title",
+     "STRING",
+     128,
+     "string",
+     0
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email",
+     0
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone",
+     0
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     40,
+     "string",
+     0
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string",
+     0
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     80,
+     "string",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_IN",
+   "fields": [
+    {
+     "name": "r_Id",
+     "type": "STRING",
+     "expr": "Id",
+     "prec": 18
+    },
+    {
+     "name": "r_AccountId",
+     "type": "STRING",
+     "expr": "AccountId",
+     "prec": 18
+    },
+    {
+     "name": "r_FirstName",
+     "type": "STRING",
+     "expr": "FirstName",
+     "prec": 40
+    },
+    {
+     "name": "r_LastName",
+     "type": "STRING",
+     "expr": "LastName",
+     "prec": 80
+    },
+    {
+     "name": "r_Title",
+     "type": "STRING",
+     "expr": "Title",
+     "prec": 128
+    },
+    {
+     "name": "r_Email",
+     "type": "STRING",
+     "expr": "Email",
+     "prec": 80
+    },
+    {
+     "name": "r_Phone",
+     "type": "STRING",
+     "expr": "Phone",
+     "prec": 40
+    },
+    {
+     "name": "r_MailingCity",
+     "type": "STRING",
+     "expr": "MailingCity",
+     "prec": 40
+    },
+    {
+     "name": "r_MailingState",
+     "type": "STRING",
+     "expr": "MailingState",
+     "prec": 80
+    },
+    {
+     "name": "r_MailingCountry",
+     "type": "STRING",
+     "expr": "MailingCountry",
+     "prec": 80
+    }
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_CLEAN",
+   "fields": [
+    {
+     "name": "v_n",
+     "type": "INTEGER",
+     "expr": "v_n + 1",
+     "kind": "VARIABLE",
+     "prec": 10
+    },
+    {
+     "name": "v_first",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(IIF(ISNULL(r_FirstName), '', r_FirstName), '\\s+', ' ')))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_last",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(IIF(ISNULL(r_LastName), '', r_LastName), '\\s+', ' ')))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_email",
+     "type": "STRING",
+     "expr": "LOWER(LTRIM(RTRIM(IIF(ISNULL(r_Email), '', r_Email))))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_email_ok",
+     "type": "INTEGER",
+     "expr": "IIF(REG_MATCH(v_email, '^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$'), 1, 0)",
+     "kind": "VARIABLE",
+     "prec": 10
+    },
+    {
+     "name": "v_digits",
+     "type": "STRING",
+     "expr": "REG_REPLACE(IIF(ISNULL(r_Phone), '', r_Phone), '[^0-9]', '')",
+     "kind": "VARIABLE",
+     "prec": 64
+    },
+    {
+     "name": "v_d10",
+     "type": "STRING",
+     "expr": "IIF(LENGTH(v_digits) = 11 AND SUBSTR(v_digits, 1, 1) = '1', SUBSTR(v_digits, 2), v_digits)",
+     "kind": "VARIABLE",
+     "prec": 64
+    },
+    {
+     "name": "v_phone_ok",
+     "type": "INTEGER",
+     "expr": "IIF(LENGTH(v_d10) = 10 OR LENGTH(v_digits) = 0, 1, 0)",
+     "kind": "VARIABLE",
+     "prec": 10
+    },
+    {
+     "name": "v_c",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(IIF(ISNULL(r_MailingCountry), '', r_MailingCountry), '\\s+', ' ')))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_ckey",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(UPPER(v_c), '[^A-Z ]', '')))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_country",
+     "type": "STRING",
+     "expr": "DECODE(v_ckey, 'US', 'United States', 'USA', 'United States', 'UNITED STATES', 'United States', 'UNITED STATES OF AMERICA', 'United States', 'AMERICA', 'United States', 'IN', 'India', 'IND', 'India', 'INDIA', 'India', 'BHARAT', 'India', 'UK', 'United Kingdom', 'GB', 'United Kingdom', 'GREAT BRITAIN', 'United Kingdom', 'ENGLAND', 'United Kingdom', 'UNITED KINGDOM', 'United Kingdom', 'PL', 'Poland', 'POLAND', 'Poland', 'POLSKA', 'Poland', 'IL', 'Israel', 'ISRAEL', 'Israel', 'IE', 'Ireland', 'IRELAND', 'Ireland', 'FR', 'France', 'FRANCE', 'France', 'DE', 'Germany', 'GERMANY', 'Germany', 'DEUTSCHLAND', 'Germany', 'AE', 'United Arab Emirates', 'UAE', 'United Arab Emirates', 'UNITED ARAB EMIRATES', 'United Arab Emirates', 'CA', 'Canada', 'CANADA', 'Canada', IIF(v_c = '', '', INITCAP(v_c)))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_s",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(IIF(ISNULL(r_MailingState), '', r_MailingState), '\\s+', ' ')))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_skey",
+     "type": "STRING",
+     "expr": "v_country || ':' || REG_REPLACE(UPPER(v_s), '[^A-Z]', '')",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_state",
+     "type": "STRING",
+     "expr": "DECODE(v_skey, 'United States:AL', 'Alabama', 'United States:AK', 'Alaska', 'United States:AZ', 'Arizona', 'United States:AR', 'Arkansas', 'United States:CA', 'California', 'United States:CO', 'Colorado', 'United States:CT', 'Connecticut', 'United States:DE', 'Delaware', 'United States:DC', 'District of Columbia', 'United States:FL', 'Florida', 'United States:GA', 'Georgia', 'United States:HI', 'Hawaii', 'United States:ID', 'Idaho', 'United States:IL', 'Illinois', 'United States:IN', 'Indiana', 'United States:IA', 'Iowa', 'United States:KS', 'Kansas', 'United States:KY', 'Kentucky', 'United States:LA', 'Louisiana', 'United States:ME', 'Maine', 'United States:MD', 'Maryland', 'United States:MA', 'Massachusetts', 'United States:MI', 'Michigan', 'United States:MN', 'Minnesota', 'United States:MS', 'Mississippi', 'United States:MO', 'Missouri', 'United States:MT', 'Montana', 'United States:NE', 'Nebraska', 'United States:NV', 'Nevada', 'United States:NH', 'New Hampshire', 'United States:NJ', 'New Jersey', 'United States:NM', 'New Mexico', 'United States:NY', 'New York', 'United States:NC', 'North Carolina', 'United States:ND', 'North Dakota', 'United States:OH', 'Ohio', 'United States:OK', 'Oklahoma', 'United States:OR', 'Oregon', 'United States:PA', 'Pennsylvania', 'United States:RI', 'Rhode Island', 'United States:SC', 'South Carolina', 'United States:SD', 'South Dakota', 'United States:TN', 'Tennessee', 'United States:TX', 'Texas', 'United States:UT', 'Utah', 'United States:VT', 'Vermont', 'United States:VA', 'Virginia', 'United States:WA', 'Washington', 'United States:WV', 'West Virginia', 'United States:WI', 'Wisconsin', 'United States:WY', 'Wyoming', 'India:KA', 'Karnataka', 'India:MH', 'Maharashtra', 'India:TN', 'Tamil Nadu', 'India:TS', 'Telangana', 'India:TG', 'Telangana', 'India:DL', 'Delhi', 'India:HR', 'Haryana', 'India:UP', 'Uttar Pradesh', 'India:GJ', 'Gujarat', 'India:KL', 'Kerala', IIF(v_s = '', '', INITCAP(v_s)))",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "v_id",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(IIF(ISNULL(r_Id), '', r_Id)))",
+     "kind": "VARIABLE",
+     "prec": 18
+    },
+    {
+     "name": "v_acct",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(IIF(ISNULL(r_AccountId), '', r_AccountId)))",
+     "kind": "VARIABLE",
+     "prec": 18
+    },
+    {
+     "name": "v_reason",
+     "type": "STRING",
+     "expr": "DECODE(TRUE, v_email_ok = 0, 'R02_EMAIL_INVALID', v_phone_ok = 0, 'R03_PHONE_UNUSABLE', v_last = '', 'R01_LASTNAME_MISSING', v_id = '' AND v_acct = '', 'R04_NEW_WITHOUT_ACCOUNT', '')",
+     "kind": "VARIABLE",
+     "prec": 255
+    },
+    {
+     "name": "row_no",
+     "type": "INTEGER",
+     "expr": "v_n",
+     "prec": 10
+    },
+    {
+     "name": "Id",
+     "type": "STRING",
+     "expr": "IIF(v_id = '', NULL, v_id)",
+     "prec": 18
+    },
+    {
+     "name": "AccountId",
+     "type": "STRING",
+     "expr": "IIF(v_acct = '', NULL, v_acct)",
+     "prec": 18
+    },
+    {
+     "name": "FirstName",
+     "type": "STRING",
+     "expr": "IIF(v_first = UPPER(v_first) OR v_first = LOWER(v_first), INITCAP(v_first), v_first)",
+     "prec": 40
+    },
+    {
+     "name": "LastName",
+     "type": "STRING",
+     "expr": "IIF(v_last = UPPER(v_last) OR v_last = LOWER(v_last), INITCAP(v_last), v_last)",
+     "prec": 80
+    },
+    {
+     "name": "Title",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(IIF(ISNULL(r_Title), '', r_Title), '\\s+', ' ')))",
+     "prec": 128
+    },
+    {
+     "name": "Email",
+     "type": "STRING",
+     "expr": "v_email",
+     "prec": 80
+    },
+    {
+     "name": "Phone",
+     "type": "STRING",
+     "expr": "IIF(LENGTH(v_d10) = 10, '+1-' || SUBSTR(v_d10, 1, 3) || '-' || SUBSTR(v_d10, 4, 3) || '-' || SUBSTR(v_d10, 7, 4), NULL)",
+     "prec": 40
+    },
+    {
+     "name": "MailingCity",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(IIF(ISNULL(r_MailingCity), '', r_MailingCity), '\\s+', ' ')))",
+     "prec": 40
+    },
+    {
+     "name": "MailingState",
+     "type": "STRING",
+     "expr": "v_state",
+     "prec": 80
+    },
+    {
+     "name": "MailingCountry",
+     "type": "STRING",
+     "expr": "v_country",
+     "prec": 80
+    },
+    {
+     "name": "email_key",
+     "type": "STRING",
+     "expr": "IIF(v_email = '', NULL, v_email)",
+     "prec": 80
+    },
+    {
+     "name": "reason",
+     "type": "STRING",
+     "expr": "v_reason",
+     "prec": 40
+    },
+    {
+     "name": "raw_FirstName",
+     "type": "STRING",
+     "expr": "r_FirstName",
+     "prec": 255
+    },
+    {
+     "name": "raw_LastName",
+     "type": "STRING",
+     "expr": "r_LastName",
+     "prec": 255
+    },
+    {
+     "name": "raw_Email",
+     "type": "STRING",
+     "expr": "r_Email",
+     "prec": 255
+    },
+    {
+     "name": "raw_Phone",
+     "type": "STRING",
+     "expr": "r_Phone",
+     "prec": 255
+    },
+    {
+     "name": "raw_MailingState",
+     "type": "STRING",
+     "expr": "r_MailingState",
+     "prec": 255
+    },
+    {
+     "name": "raw_MailingCountry",
+     "type": "STRING",
+     "expr": "r_MailingCountry",
+     "prec": 255
+    },
+    {
+     "name": "Text",
+     "type": "STRING",
+     "expr": "v_first || ' ' || v_last",
+     "prec": 255
+    }
+   ]
+  },
+  {
+   "type": "cleanse",
+   "name": "CLN_NAME",
+   "asset": "<run lic_dq.py>",
+   "fields": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_B_EMAIL",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "raw_Email"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_B_EMAIL",
+   "fields": [
+    {
+     "name": "b_email",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_B_PHONE",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "raw_Phone"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_B_PHONE",
+   "fields": [
+    {
+     "name": "b_phone",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_B_LAST",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "raw_LastName"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_B_LAST",
+   "fields": [
+    {
+     "name": "b_last",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_B_COUNTRY",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "raw_MailingCountry"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_B_COUNTRY",
+   "fields": [
+    {
+     "name": "b_country",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_B_STATE",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "raw_MailingState"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_B_STATE",
+   "fields": [
+    {
+     "name": "b_state",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_A_EMAIL",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "Email"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_A_EMAIL",
+   "fields": [
+    {
+     "name": "a_email",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_A_PHONE",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "Phone"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_A_PHONE",
+   "fields": [
+    {
+     "name": "a_phone",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_A_LAST",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "LastName"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_A_LAST",
+   "fields": [
+    {
+     "name": "a_last",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_A_COUNTRY",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "MailingCountry"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_A_COUNTRY",
+   "fields": [
+    {
+     "name": "a_country",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "rulespec",
+   "name": "RS_A_STATE",
+   "asset": "<run lic_dq.py>",
+   "inputs": [
+    [
+     "Text",
+     "STRING",
+     255
+    ]
+   ],
+   "map": {
+    "Text": "MailingState"
+   }
+  },
+  {
+   "type": "expression",
+   "name": "EXP_A_STATE",
+   "fields": [
+    {
+     "name": "a_state",
+     "type": "STRING",
+     "expr": "Output",
+     "prec": 10
+    }
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_GOLDEN_KEYS",
+   "fields": [
+    {
+     "name": "v_iss",
+     "type": "STRING",
+     "expr": "IIF(b_email = 'INVALID', '; e-mail', '') || IIF(b_phone = 'INVALID', '; phone', '') || IIF(b_last = 'INVALID', '; last name', '') || IIF(b_country = 'INVALID', '; country', '') || IIF(b_state = 'INVALID', '; state', '')",
+     "prec": 255,
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "v_name_key",
+     "type": "STRING",
+     "expr": "LTRIM(RTRIM(REG_REPLACE(Text_CLN_NAME, '[^A-Z ]', '')))",
+     "prec": 255,
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "dq_score",
+     "type": "NUMERIC",
+     "expr": "ROUND(100 * (IIF(a_email = 'VALID', 1, 0) + IIF(a_phone = 'VALID', 1, 0) + IIF(a_last = 'VALID', 1, 0) + IIF(a_country = 'VALID', 1, 0) + IIF(a_state = 'VALID', 1, 0)) / 5)",
+     "prec": 3,
+     "scale": 0
+    },
+    {
+     "name": "dq_found",
+     "type": "STRING",
+     "expr": "IIF(LENGTH(v_iss) > 0, 'Fixed: ' || SUBSTR(v_iss, 3), 'No issues')",
+     "prec": 255
+    },
+    {
+     "name": "completeness",
+     "type": "INTEGER",
+     "expr": "IIF(ISNULL(FirstName) OR FirstName = '', 0, 1) + IIF(ISNULL(LastName) OR LastName = '', 0, 1) + IIF(ISNULL(Email) OR Email = '', 0, 1) + IIF(ISNULL(Phone) OR Phone = '', 0, 1) + IIF(ISNULL(MailingCity) OR MailingCity = '', 0, 1) + IIF(ISNULL(MailingState) OR MailingState = '', 0, 1) + IIF(ISNULL(MailingCountry) OR MailingCountry = '', 0, 1)",
+     "prec": 10
+    },
+    {
+     "name": "match_rule",
+     "type": "STRING",
+     "expr": "IIF(ISNULL(email_key), 'Same name + account', 'Same e-mail')",
+     "prec": 40
+    },
+    {
+     "name": "match_key",
+     "type": "STRING",
+     "expr": "IIF(ISNULL(email_key), 'N:' || v_name_key || '|' || IIF(ISNULL(AccountId), '', AccountId), 'E:' || email_key)",
+     "prec": 200
+    },
+    {
+     "name": "golden_id",
+     "type": "STRING",
+     "expr": "'G-' || UPPER(SUBSTR(MD5(IIF(ISNULL(email_key), 'N:' || v_name_key || '|' || IIF(ISNULL(AccountId), '', AccountId), 'E:' || email_key)), 1, 10))",
+     "prec": 20
+    }
+   ]
+  },
+  {
+   "type": "sorter",
+   "name": "SRT_SURVIVORSHIP",
+   "keys": [
+    "match_key",
+    "-row_no",
+    "-completeness"
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_DEDUP",
+   "fields": [
+    {
+     "name": "v_is_dup",
+     "type": "INTEGER",
+     "expr": "IIF(match_key = v_prev_key, 1, 0)",
+     "prec": 10,
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "v_prev_key",
+     "type": "STRING",
+     "expr": "match_key",
+     "prec": 200,
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "is_dup",
+     "type": "INTEGER",
+     "expr": "v_is_dup",
+     "prec": 10
+    },
+    {
+     "name": "reject_reason",
+     "type": "STRING",
+     "expr": "IIF(v_is_dup = 1, 'M01_MERGED_INTO_' || golden_id, reason)",
+     "prec": 60
+    },
+    {
+     "name": "Golden_ID__c",
+     "type": "STRING",
+     "expr": "golden_id",
+     "prec": 20
+    },
+    {
+     "name": "DQ_Score__c",
+     "type": "NUMERIC",
+     "expr": "dq_score",
+     "prec": 3,
+     "scale": 0
+    },
+    {
+     "name": "DQ_Issues__c",
+     "type": "STRING",
+     "expr": "IIF(v_is_dup = 1, 'Duplicate of golden record ' || golden_id || '; ' || dq_found, dq_found)",
+     "prec": 255
+    },
+    {
+     "name": "Golden_Survivor__c",
+     "type": "STRING",
+     "expr": "IIF(v_is_dup = 1, 'false', 'true')",
+     "prec": 5
+    },
+    {
+     "name": "Name",
+     "type": "STRING",
+     "expr": "SUBSTR(FirstName || ' ' || LastName, 1, 80)",
+     "prec": 80
+    },
+    {
+     "name": "First_Name__c",
+     "type": "STRING",
+     "expr": "FirstName",
+     "prec": 40
+    },
+    {
+     "name": "Last_Name__c",
+     "type": "STRING",
+     "expr": "LastName",
+     "prec": 80
+    },
+    {
+     "name": "Email__c",
+     "type": "STRING",
+     "expr": "Email",
+     "prec": 80
+    },
+    {
+     "name": "Phone__c",
+     "type": "STRING",
+     "expr": "Phone",
+     "prec": 40
+    },
+    {
+     "name": "City__c",
+     "type": "STRING",
+     "expr": "MailingCity",
+     "prec": 40
+    },
+    {
+     "name": "State__c",
+     "type": "STRING",
+     "expr": "MailingState",
+     "prec": 80
+    },
+    {
+     "name": "Country__c",
+     "type": "STRING",
+     "expr": "MailingCountry",
+     "prec": 80
+    },
+    {
+     "name": "Account_Id__c",
+     "type": "STRING",
+     "expr": "AccountId",
+     "prec": 18
+    },
+    {
+     "name": "Survivor_Contact_Id__c",
+     "type": "STRING",
+     "expr": "Id",
+     "prec": 18
+    },
+    {
+     "name": "Match_Rule__c",
+     "type": "STRING",
+     "expr": "match_rule",
+     "prec": 40
+    }
+   ]
+  },
+  {
+   "type": "router",
+   "name": "RTR_ROUTE",
+   "groups": [
+    [
+     "UPDATE",
+     "is_dup = 0 AND reason = '' AND NOT ISNULL(Id)"
+    ],
+    [
+     "INSERT",
+     "is_dup = 0 AND reason = '' AND ISNULL(Id)"
+    ],
+    [
+     "MERGED",
+     "is_dup = 1 AND NOT ISNULL(Id)"
+    ],
+    [
+     "GOLDEN",
+     "is_dup = 0 AND reason = ''"
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_SF_UPDATE",
+   "conn": "SF",
+   "object": "Contact",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id"
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Title",
+     "STRING",
+     128,
+     "string"
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email"
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone"
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Golden_ID__c",
+     "STRING",
+     20,
+     "string"
+    ],
+    [
+     "DQ_Score__c",
+     "NUMERIC",
+     3,
+     "double",
+     0
+    ],
+    [
+     "DQ_Issues__c",
+     "STRING",
+     255,
+     "string"
+    ],
+    [
+     "Golden_Survivor__c",
+     "STRING",
+     5,
+     "boolean"
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_SF_INSERT",
+   "conn": "SF",
+   "object": "Contact",
+   "op": "Insert",
+   "fields": [
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference"
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Title",
+     "STRING",
+     128,
+     "string"
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email"
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone"
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Golden_ID__c",
+     "STRING",
+     20,
+     "string"
+    ],
+    [
+     "DQ_Score__c",
+     "NUMERIC",
+     3,
+     "double",
+     0
+    ],
+    [
+     "DQ_Issues__c",
+     "STRING",
+     255,
+     "string"
+    ],
+    [
+     "Golden_Survivor__c",
+     "STRING",
+     5,
+     "boolean"
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_SF_TAG_DUPLICATE",
+   "conn": "SF",
+   "object": "Contact",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id"
+    ],
+    [
+     "Golden_ID__c",
+     "STRING",
+     20,
+     "string"
+    ],
+    [
+     "DQ_Score__c",
+     "NUMERIC",
+     3,
+     "double",
+     0
+    ],
+    [
+     "DQ_Issues__c",
+     "STRING",
+     255,
+     "string"
+    ],
+    [
+     "Golden_Survivor__c",
+     "STRING",
+     5,
+     "boolean"
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_SF_GOLDEN",
+   "conn": "SF",
+   "object": "Golden_Contact__c",
+   "op": "Upsert",
+   "updateColumns": [
+    "Golden_ID__c"
+   ],
+   "fields": [
+    [
+     "Golden_ID__c",
+     "STRING",
+     20,
+     "string"
+    ],
+    [
+     "Name",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "First_Name__c",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "Last_Name__c",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Email__c",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Phone__c",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "City__c",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "State__c",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Country__c",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Account_Id__c",
+     "STRING",
+     18,
+     "string"
+    ],
+    [
+     "Survivor_Contact_Id__c",
+     "STRING",
+     18,
+     "string"
+    ],
+    [
+     "Match_Rule__c",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "DQ_Score__c",
+     "NUMERIC",
+     3,
+     "double",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_REJECTS",
+   "conn": "FF",
+   "object": "lic_rejects.csv",
+   "createTarget": true,
+   "fields": [
+    [
+     "row_no",
+     "STRING",
+     255
+    ],
+    [
+     "reject_reason",
+     "STRING",
+     255
+    ],
+    [
+     "Id",
+     "STRING",
+     255
+    ],
+    [
+     "Golden_ID__c",
+     "STRING",
+     255
+    ],
+    [
+     "raw_FirstName",
+     "STRING",
+     255
+    ],
+    [
+     "raw_LastName",
+     "STRING",
+     255
+    ],
+    [
+     "raw_Email",
+     "STRING",
+     255
+    ],
+    [
+     "raw_Phone",
+     "STRING",
+     255
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_SF_CONTACT",
+   "EXP_IN"
+  ],
+  [
+   "EXP_IN",
+   "EXP_CLEAN",
+   [
+    "r_Id",
+    "r_AccountId",
+    "r_FirstName",
+    "r_LastName",
+    "r_Title",
+    "r_Email",
+    "r_Phone",
+    "r_MailingCity",
+    "r_MailingState",
+    "r_MailingCountry"
+   ]
+  ],
+  [
+   "EXP_CLEAN",
+   "CLN_NAME"
+  ],
+  [
+   "CLN_NAME",
+   "RS_B_EMAIL"
+  ],
+  [
+   "RS_B_EMAIL",
+   "EXP_B_EMAIL"
+  ],
+  [
+   "EXP_B_EMAIL",
+   "RS_B_PHONE",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_B_PHONE",
+   "EXP_B_PHONE"
+  ],
+  [
+   "EXP_B_PHONE",
+   "RS_B_LAST",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_B_LAST",
+   "EXP_B_LAST"
+  ],
+  [
+   "EXP_B_LAST",
+   "RS_B_COUNTRY",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_B_COUNTRY",
+   "EXP_B_COUNTRY"
+  ],
+  [
+   "EXP_B_COUNTRY",
+   "RS_B_STATE",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_B_STATE",
+   "EXP_B_STATE"
+  ],
+  [
+   "EXP_B_STATE",
+   "RS_A_EMAIL",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_A_EMAIL",
+   "EXP_A_EMAIL"
+  ],
+  [
+   "EXP_A_EMAIL",
+   "RS_A_PHONE",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_A_PHONE",
+   "EXP_A_PHONE"
+  ],
+  [
+   "EXP_A_PHONE",
+   "RS_A_LAST",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_A_LAST",
+   "EXP_A_LAST"
+  ],
+  [
+   "EXP_A_LAST",
+   "RS_A_COUNTRY",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_A_COUNTRY",
+   "EXP_A_COUNTRY"
+  ],
+  [
+   "EXP_A_COUNTRY",
+   "RS_A_STATE",
+   {
+    "exclude": [
+     "Output"
+    ]
+   }
+  ],
+  [
+   "RS_A_STATE",
+   "EXP_A_STATE"
+  ],
+  [
+   "EXP_A_STATE",
+   "EXP_GOLDEN_KEYS"
+  ],
+  [
+   "EXP_GOLDEN_KEYS",
+   "SRT_SURVIVORSHIP"
+  ],
+  [
+   "SRT_SURVIVORSHIP",
+   "EXP_DEDUP"
+  ],
+  [
+   "EXP_DEDUP",
+   "RTR_ROUTE"
+  ],
+  [
+   "RTR_ROUTE.UPDATE",
+   "TGT_SF_UPDATE",
+   [
+    "Id",
+    "FirstName",
+    "LastName",
+    "Title",
+    "Email",
+    "Phone",
+    "MailingCity",
+    "MailingState",
+    "MailingCountry",
+    "Golden_ID__c",
+    "DQ_Score__c",
+    "DQ_Issues__c",
+    "Golden_Survivor__c"
+   ]
+  ],
+  [
+   "RTR_ROUTE.INSERT",
+   "TGT_SF_INSERT",
+   [
+    "AccountId",
+    "FirstName",
+    "LastName",
+    "Title",
+    "Email",
+    "Phone",
+    "MailingCity",
+    "MailingState",
+    "MailingCountry",
+    "Golden_ID__c",
+    "DQ_Score__c",
+    "DQ_Issues__c",
+    "Golden_Survivor__c"
+   ]
+  ],
+  [
+   "RTR_ROUTE.MERGED",
+   "TGT_SF_TAG_DUPLICATE",
+   [
+    "Id",
+    "Golden_ID__c",
+    "DQ_Score__c",
+    "DQ_Issues__c",
+    "Golden_Survivor__c"
+   ]
+  ],
+  [
+   "RTR_ROUTE.GOLDEN",
+   "TGT_SF_GOLDEN",
+   [
+    "Golden_ID__c",
+    "Name",
+    "First_Name__c",
+    "Last_Name__c",
+    "Email__c",
+    "Phone__c",
+    "City__c",
+    "State__c",
+    "Country__c",
+    "Account_Id__c",
+    "Survivor_Contact_Id__c",
+    "Match_Rule__c",
+    "DQ_Score__c"
+   ]
+  ],
+  [
+   "RTR_ROUTE.DEFAULT1",
+   "TGT_REJECTS",
+   [
+    "row_no",
+    "reject_reason",
+    "Id",
+    "Golden_ID__c",
+    "raw_FirstName",
+    "raw_LastName",
+    "raw_Email",
+    "raw_Phone"
+   ]
+  ]
+ ],
+ "assets": [
+  {
+   "guid": "<run lic_dq.py>",
+   "name": "LIC - Standardize name for matching",
+   "type": "CLEANSE",
+   "path": "/Explore/Local Import Clean/CRM Play"
+  },
+  {
+   "guid": "<run lic_dq.py>",
+   "name": "LIC - Email format valid",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/Local Import Clean/CRM Play"
+  },
+  {
+   "guid": "<run lic_dq.py>",
+   "name": "LIC - Phone usable",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/Local Import Clean/CRM Play"
+  },
+  {
+   "guid": "<run lic_dq.py>",
+   "name": "LIC - Last name present",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/Local Import Clean/CRM Play"
+  },
+  {
+   "guid": "<run lic_dq.py>",
+   "name": "LIC - Country is standard",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/Local Import Clean/CRM Play"
+  },
+  {
+   "guid": "<run lic_dq.py>",
+   "name": "LIC - State is a full name",
+   "type": "RULE_SPECIFICATION",
+   "path": "/Explore/Local Import Clean/CRM Play"
+  }
+ ]
+}

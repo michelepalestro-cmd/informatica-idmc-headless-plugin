@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>IDMC MP Control Tower</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#14213d;--mute:#56607a;--line:#dfe4ee;--blue:#0b5cad;--blue2:#e8f1fb;
+--ok:#1a7f4b;--okb:#e6f5ec;--warn:#a35d00;--warnb:#fff3df;--fail:#b3261e;--failb:#fde8e6;--run:#0b5cad;--runb:#e8f1fb;
+--human:#5b3cc4;--humanb:#efeafd}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#0d2340;color:#fff;padding:14px 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:600;letter-spacing:.2px}
+.goal{font-size:16px;opacity:.95;flex:1;min-width:280px}
+.live{display:flex;align-items:center;gap:8px;font-size:14px}.dot{width:10px;height:10px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 0 #3ddc84;animation:p 1.6s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(61,220,132,.7)}70%{box-shadow:0 0 0 10px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+select{font:inherit;font-size:14px;padding:4px 8px;border-radius:6px;border:0}
+.kpis{display:flex;gap:12px;padding:14px 22px 0;flex-wrap:wrap}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:150px}
+.kpi b{display:block;font-size:26px;line-height:1.1}.kpi span{font-size:14px;color:var(--mute)}
+main{display:grid;grid-template-columns:280px minmax(0,1fr) 420px;gap:14px;padding:14px 22px 22px;align-items:start}
+@media(max-width:1300px){main{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h2{font-size:15px;text-transform:uppercase;letter-spacing:.6px;color:var(--mute);margin:0 0 10px}
+.plan li{margin:6px 0;font-size:15px}.plan li.done{color:var(--ok)}.plan li.done::marker{content:"✓  "}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 4px;background:#eef1f6}
+.bar i{display:block;height:100%}.legend{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 12px}
+.legend em{font-style:normal;display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+#timeline{display:flex;flex-direction:column;gap:10px}
+.ev{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:10px 14px}
+.ev.ok{border-left-color:var(--ok)}.ev.warn{border-left-color:var(--warn)}.ev.fail{border-left-color:var(--fail)}.ev.running{border-left-color:var(--run)}
+.ev.tool{background:#fbfcfe;padding:7px 14px}.ev.tool .t{font-size:15px;font-weight:500}
+.ev .top{display:flex;gap:10px;align-items:baseline}.ev .time{font-size:13px;color:var(--mute);min-width:62px}
+.ev .k{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute);min-width:56px}
+.ev .t{font-weight:600;flex:1}.why{margin:6px 0 0 128px;color:#26324d}.why::before{content:"Why: ";font-weight:600;color:var(--blue)}
+.call,.proof{margin:5px 0 0 128px;font:14px/1.4 Consolas,monospace;background:#f1f4f9;border-radius:6px;padding:4px 8px;word-break:break-all}
+.proof{background:var(--okb)}.proof::before{content:"Proof  ";font-family:"Segoe UI",Arial;font-weight:600;color:var(--ok)}
+.chips{margin:6px 0 0 128px;display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;border:1px solid var(--line);border-radius:14px;padding:2px 10px;cursor:pointer;background:#fff}
+.chip:hover{border-color:var(--blue)}.chip.fresh{background:var(--okb)}.chip.stale{background:var(--warnb);border-color:#f0c27a}
+.chip.human{background:var(--humanb);border-color:#cbbdf5}.chip.unverified{background:#f3f4f7}.chip.dep{background:var(--failb);text-decoration:line-through}
+.badge{font-size:13px;border-radius:5px;padding:1px 7px;font-weight:600}.b-ok{background:var(--okb);color:var(--ok)}.b-warn{background:var(--warnb);color:var(--warn)}
+.b-fail{background:var(--failb);color:var(--fail)}.b-running{background:var(--runb);color:var(--run)}
+table.dt{border-collapse:collapse;margin:8px 0 0 128px;font-size:14px}table.dt td,table.dt th{border:1px solid var(--line);padding:3px 8px;text-align:left}
+table.dt th{background:#f1f4f9}td.bad{background:var(--failb)}td.good{background:var(--okb)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 0 128px}.ba h4{margin:0 0 4px;font-size:14px}.ba table.dt{margin:0}
+#why h3{margin:0 0 4px;font-size:17px}#why .meta{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+#why .body{font-size:15px;white-space:pre-wrap;background:#f8fafd;border-radius:8px;padding:10px;max-height:300px;overflow:auto}
+#why button{font:inherit;font-size:14px;background:var(--human);color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;margin-top:10px}
+#why .hist{font-size:14px;color:var(--mute);margin-top:8px}
+svg{width:100%;height:330px;background:#fbfcfe;border-radius:8px}svg text{font-size:13px;fill:var(--ink)}
+.empty{color:var(--mute);font-size:15px}
+.filter{font-size:14px;color:var(--mute);margin-bottom:8px}.filter label{margin-right:12px}
+#story{padding:18px 22px 0}
+.stages{display:grid;grid-template-columns:repeat(7,1fr);gap:0;align-items:stretch}
+.stg{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px 16px 14px;margin-right:26px;cursor:pointer}
+.stg:last-child{margin-right:0}.stg:not(:last-child)::after{content:"➜";position:absolute;right:-24px;top:42%;font-size:22px;color:#9aa6bd}
+.stg .n{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#e9edf4;color:var(--mute);align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.stg h3{display:inline;margin:0 0 0 10px;font-size:20px;vertical-align:middle}
+.stg .where{margin:10px 0 8px;font-size:15px;color:var(--mute);min-height:40px}
+.stg .metric{font-size:22px;font-weight:700;min-height:30px}
+.stg.ok{border-color:var(--ok)}.stg.ok .n{background:var(--ok);color:#fff}
+.stg.running{border-color:var(--run);box-shadow:0 0 0 4px var(--runb)}.stg.running .n{background:var(--run);color:#fff;animation:p 1.6s infinite}
+.stg.fail{border-color:var(--fail)}.stg.fail .n{background:var(--fail);color:#fff}
+.stg.sel{outline:3px solid #0d2340;outline-offset:2px}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px}
+.detail h2{margin:0;font-size:22px}.detail .w{font-size:16px;color:var(--mute);margin:4px 0 10px}.detail .line{font-size:18px;margin-bottom:12px}
+.detail table.dt{margin:0;font-size:15px}.detail table.dt td,.detail table.dt th{padding:6px 12px}
+.detail td.c-Your-file,.detail td.c-Clean{font-family:Consolas,monospace}
+.detail td.c-Your-file{background:var(--failb)}.detail td.c-Clean{background:var(--okb)}
+.arch{display:grid;grid-template-columns:2.2fr 1fr 1fr;gap:18px;margin-bottom:16px}
+.zone{border:2px dashed #c5cddd;border-radius:14px;padding:12px 14px;background:#fff}
+.zone>b{display:block;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.zone .row{display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1;min-width:120px;border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;font-weight:600;background:#f8fafd;transition:.3s}
+.box small{display:block;font-weight:400;font-size:14px;color:var(--mute);margin-top:2px}
+.box.on{border-color:var(--run);background:var(--runb);box-shadow:0 0 0 3px #cfe2f7}
+.flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:6px 0 16px}
+.fn{border:2px solid #0b5cad;border-radius:10px;padding:8px 12px;background:#fff;font-size:15px;min-width:120px}
+.fn i{display:block;font-style:normal;font-size:13px;color:var(--mute)}.fa{font-size:20px;color:#9aa6bd;padding:0 8px}
+.fbr{display:flex;flex-direction:column;gap:6px}.fn.t{border-color:var(--ok)}
+.detail td.c-Before-\(Salesforce\),.detail td.c-Your-file{background:var(--failb);font-family:Consolas,monospace}
+.detail td.c-After-\(Salesforce\){background:var(--okb);font-family:Consolas,monospace}
+.skpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:16px 0}
+.skpi{background:#0d2340;color:#fff;border-radius:12px;padding:12px 16px}.skpi b{display:block;font-size:28px}.skpi span{font-size:14px;opacity:.85}
+.gate{display:none;background:#fff8e6;border:2px solid #e19a2a;border-radius:14px;padding:16px 20px;margin:14px 0;align-items:center;gap:18px}
+.gate.show{display:flex}.gate h3{margin:0;font-size:20px}.gate p{margin:4px 0 0;font-size:16px;color:#5a4a20}
+.gate button{font:inherit;font-size:17px;font-weight:600;border:0;border-radius:8px;padding:10px 22px;cursor:pointer}
+.gate .ok{background:var(--ok);color:#fff}.gate .no{background:#fff;color:var(--fail);border:2px solid var(--fail)}
+.cols2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:16px;margin-top:16px}.cols2 .detail{margin-top:0}
+.side{display:flex;flex-direction:column;gap:16px}
+.sc{display:grid;grid-template-columns:150px 1fr 52px;gap:6px 10px;align-items:center;font-size:15px}
+.sc .bb{position:relative;height:22px;background:#eef1f6;border-radius:6px;overflow:hidden}
+.sc .b0{position:absolute;left:0;top:0;bottom:0;background:#f1b3ad}.sc .b1{position:absolute;left:0;top:5px;bottom:5px;background:var(--ok);border-radius:4px}
+.big{font-size:34px;font-weight:700}.gr{list-style:none;padding:0;margin:0}.gr li{font-size:16px;margin:8px 0}
+.gr li::before{content:"●";margin-right:8px}.gr li.ok::before{color:var(--ok)}.gr li.warn::before{color:#e19a2a}.gr li.off::before{color:#b8bfcc}.gr li.fail::before{color:var(--fail)}
+.wf{display:grid;grid-template-columns:150px 1fr 60px;gap:6px 10px;align-items:center;font-size:15px}
+.wf .tr{position:relative;height:18px;background:#f1f4f9;border-radius:5px}.wf .bar{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--blue)}
+.wf .bar.running{background:repeating-linear-gradient(45deg,#0b5cad,#0b5cad 8px,#3d86d3 8px,#3d86d3 16px)}
+#techbtn{font:inherit;font-size:14px;background:#24406b;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+body.story main,body.story .kpis{display:none}body:not(.story) #story{display:none}
+</style>
+</head>
+<body class="story">
+<header>
+  <h1>IDMC MP Control Tower</h1>
+  <div class="goal" id="goal">Waiting for the agent…</div>
+  <select id="runs"></select>
+  <button id="techbtn">Technical view</button>
+  <div class="live"><span class="dot"></span><span id="livetxt">Live</span></div>
+</header>
+<section id="story">
+<div class="arch">
+ <div class="zone"><b>Your PC</b><div class="row">
+  <div class="box" id="a-file">Local folder<small>before snapshot + DQ rejects</small></div>
+  <div class="box" id="a-agent">Secure Agent<small>runs the mapping here</small></div>
+  <div class="box" id="a-claude">Claude + mapgen<small>generates the mapping</small></div></div></div>
+ <div class="zone"><b>IDMC cloud</b><div class="row"><div class="box" id="a-idmc">CDI + CDQ<small>mapping, rule specs, cleanse</small></div></div></div>
+ <div class="zone"><b>Salesforce</b><div class="row"><div class="box" id="a-sf">Contacts<small>clean values + Golden ID</small></div><div class="box" id="a-gold">Golden_Contact__c<small>one per real person</small></div></div></div>
+</div>
+<div class="gate" id="gate"></div>
+<div class="stages" id="stages"></div>
+<div class="skpis" id="skpis"></div>
+<div class="cols2"><div><div class="detail" id="detail"></div><div class="detail" id="changes" style="display:none"></div></div>
+ <div class="side"><div class="detail" id="score"></div><div class="detail" id="guard"></div><div class="detail" id="wf"></div></div></div>
+</section>
+<div class="kpis">
+  <div class="kpi"><b id="k-steps">0</b><span>Steps done</span></div>
+  <div class="kpi"><b id="k-calls">0</b><span>IDMC calls</span></div>
+  <div class="kpi"><b id="k-lessons">0</b><span>Lessons used</span></div>
+  <div class="kpi"><b id="k-stale">0</b><span>Stale lessons flagged</span></div>
+  <div class="kpi"><b id="k-verified">0</b><span>Lessons re-verified</span></div>
+  <div class="kpi"><b id="k-fail">0</b><span>Errors</span></div>
+</div>
+<main>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="panel"><h2>Plan</h2><ol class="plan" id="plan"><li class="empty">No plan yet</li></ol></div>
+    <div class="panel"><h2>Knowledge (OKF bundle)</h2><div id="okf" class="empty">Loading…</div></div>
+  </div>
+  <div class="panel"><h2>What the agent is doing</h2>
+    <div class="filter"><label><input type="checkbox" id="showtools" checked> Show every tool call</label></div>
+    <div id="timeline"><div class="empty">No events yet. The agent writes them with ct.py.</div></div></div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="panel" id="why"><h2>Why: the lesson behind the step</h2><div class="empty">Click a lesson chip to see its evidence, trust and freshness.</div></div>
+    <div class="panel"><h2>Lessons used, and what they link to</h2><svg id="graph"></svg>
+      <div class="legend"><span><em style="background:#1a7f4b"></em>fresh</span><span><em style="background:#e19a2a"></em>stale</span>
+      <span><em style="background:#5b3cc4"></em>human-reviewed</span><span><em style="background:#a6adbb"></em>unverified</span><span><em style="background:#b3261e"></em>retired</span></div></div>
+  </div>
+</main>
+<script>
+const $=s=>document.querySelector(s);let ALL=[],POS=0,RUN=null,CARDS={};
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+async function card(id){if(!CARDS[id]){const r=await fetch("/api/lesson/"+id);CARDS[id]=r.ok?await r.json():{id,missing:true}}return CARDS[id]}
+function chipCls(c){if(!c||c.missing)return"unverified";if(c.status!=="stable")return"dep";if(c.trust==="human-reviewed")return"human";
+ if(c.freshness==="stale")return"stale";if(c.trust==="unverified")return"unverified";return"fresh"}
+function runs(){const last={};for(const e of ALL)if(e.run&&e.run!=="live-changes")last[e.run]=e.t;return Object.keys(last).sort((x,y)=>last[y]-last[x])}
+function cur(){return ALL.filter(e=>e.run===RUN)}
+function table(rows,cols,mark){if(!rows||!rows.length)return"";cols=cols||Object.keys(rows[0]);
+ return`<table class="dt"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${rows.map((r,i)=>`<tr>${cols.map(c=>`<td class="${mark?mark(i,c):""}">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</table>`}
+const fmtv=v=>v==null||v===""?"(blank)":(v!==String(v).trim()||/\s\s/.test(v)?JSON.stringify(v):v);
+function dataHtml(d){if(!d)return"";let h="";
+ if(d.before&&d.after){const cols=d.cols||Object.keys(d.before[0]||{});const rows=[];
+  d.before.forEach((b,i)=>{const a=d.after[i]||{};const who=(a.FirstName||"")+" "+(a.LastName||"");
+   cols.forEach(c=>{if((b[c]??"")!==(a[c]??""))rows.push(`<tr><td>${esc(who)}</td><td>${esc(c)}</td><td class="bad">${esc(fmtv(b[c]))}</td><td class="good">${esc(fmtv(a[c]))}</td></tr>`)})});
+  h+=`<table class="dt"><tr><th>Contact</th><th>Field</th><th>Your file</th><th>Now in Salesforce</th></tr>${rows.join("")}</table>`}
+ if(d.table)h+=table(d.table,d.cols);return h}
+let SEL=null;
+function flowHtml(f){const n=x=>`<div class="fn ${x.type==="Target"?"t":""}"><i>${esc(x.type)}</i>${esc(x.label)}</div>`;
+ const main=f.filter(x=>x.type!=="Target"),tg=f.filter(x=>x.type==="Target");
+ return`<div class="flow">${main.map(n).join('<span class="fa">➜</span>')}<span class="fa">➜</span><div class="fbr">${tg.map(n).join("")}</div></div>`}
+function changes(ev){const c=ALL.filter(e=>e.kind==="change").slice(-6).reverse();const el=$("#changes");
+ if(!c.length){el.style.display="none";return}el.style.display="";
+ el.innerHTML=`<h2>Live changes</h2><div class="w">Your edits on this PC and saves in IDMC, as they happen</div>`+c.map(e=>`<div class="line" style="margin-top:12px"><b>${e.ts.slice(11,19)}</b> · ${esc(e.title)}${e.by?" · by "+esc(e.by):""}</div>${e.data?dataHtml(e.data):""}`).join("")}
+function gate(ev){const dec=new Set(ev.filter(e=>e.kind==="decision").map(e=>e.ref));const p=ev.filter(e=>e.kind==="approval"&&!dec.has(e.id)).pop();const g=$("#gate");
+ if(!p){g.classList.remove("show");return}g.classList.add("show");
+ g.innerHTML=`<div style="flex:1"><h3>⏸ Waiting for your approval: ${esc(p.title)}</h3><p>${esc(p.detail||"")} · ${esc(p.risk||"")}</p></div>
+ <button class="ok" onclick="decide('${p.id}','approve')">Approve</button><button class="no" onclick="decide('${p.id}','reject')">Reject</button>`}
+async function decide(ref,decision){await fetch("/api/decide",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ref,decision})})}
+function panels(ev,st){
+ const t0=ev.length?ev[0].t:0,t1=ev.length?ev[ev.length-1].t:0,el=Math.round(t1-t0);
+ const jobs=ev.filter(e=>e.kind==="step"&&/ finished$/.test(e.title)).length;
+ const lessons=new Set(ev.flatMap(e=>e.lessons||[]));const stale=ev.filter(e=>e.kind==="lesson"&&e.freshness==="stale").length;
+ const appr=ev.filter(e=>e.kind==="decision"&&e.decision==="approve"&&String(e.by).startsWith("human:")).length;
+ const m=n=>(st[n]&&st[n].metric)||"–";
+ $("#skpis").innerHTML=[[`${Math.floor(el/60)}m ${el%60}s`,"Elapsed"],[jobs,"IDMC jobs run"],[m(2),"Ingested"],[m(5),"Pushed back"],[appr,"Human approvals"],[`${lessons.size} · ${stale} stale`,"Lessons used"]]
+  .map(([v,l])=>`<div class="skpi"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
+ const b=(st[2]&&st[2].score)||null,a=(st[6]&&st[6].score)||null;
+ if(b){const avg=x=>x?Math.round(x.reduce((s,y)=>s+y.pct,0)/x.length):null;
+  $("#score").innerHTML=`<h2>Data quality score</h2><div class="w">Before (from Salesforce) → after (read back)</div>
+  <div class="big">${avg(b)}% <span style="color:#9aa6bd">→</span> <span style="color:var(--ok)">${a?avg(a)+"%":"…"}</span></div>
+  <div class="sc" style="margin-top:10px">${b.map((x,i)=>{const y=a&&a[i];return`<div>${esc(x.dim)}</div><div class="bb"><div class="b0" style="width:${x.pct}%"></div>${y?`<div class="b1" style="width:${y.pct}%"></div>`:""}</div><div><b>${y?y.pct:x.pct}%</b></div>`}).join("")}</div>`}
+ else $("#score").innerHTML=`<h2>Data quality score</h2><div class="w">Appears when the data is ingested</div>`;
+ const has=f=>ev.some(f);const org=ev.find(e=>/Proved the org/.test(e.title));
+ const items=[[org?(org.status==="ok"?"ok":"fail"):"off","Org proven before any write"],
+  [has(e=>e.kind==="approval")?(has(e=>e.kind==="decision"&&e.decision==="reject")?"fail":"ok"):"off","Every write approved by a person"],
+  ["ok","Secrets masked in every log line"],[stale?"warn":"ok",stale?`${stale} stale lesson(s) flagged for re-check`:"No stale lessons relied on"],
+  [st[6]?(st[6].status==="ok"?"ok":st[6].status==="running"?"off":"fail"):"off","Salesforce read back and compared"]];
+ $("#guard").innerHTML=`<h2>Guardrails</h2><ul class="gr">${items.map(([c,t])=>`<li class="${c}">${esc(t)}</li>`).join("")}</ul>`;
+ const spans=[];for(let n=1;n<=7;n++){const es=ev.filter(e=>e.kind==="story"&&e.stage===n);if(!es.length)continue;const last=es[es.length-1];
+  spans.push({n,s:es[0].t,e:last.status==="running"?(Date.now()/1000):last.t,run:last.status==="running"})}
+ const T0=spans.length?Math.min(...spans.map(x=>x.s)):0,T1=spans.length?Math.max(...spans.map(x=>x.e)):1,W=Math.max(T1-T0,1);
+ const nm={1:"Dirty CRM",2:"Ingest",3:"Generate mapping",4:"Transform + DQ",5:"Push back",6:"Prove",7:"Golden record"};
+ $("#wf").innerHTML=`<h2>Timeline</h2><div class="wf">${spans.map(x=>`<div>${x.n}. ${nm[x.n]}</div><div class="tr"><div class="bar ${x.run?"running":""}" style="left:${100*(x.s-T0)/W}%;width:${Math.max(1.5,100*(x.e-x.s)/W)}%"></div></div><div>${Math.max(0,Math.round(x.e-x.s))}s</div>`).join("")||'<div class="w">Starts with the first step</div>'}</div>`}
+function story(ev){changes(ev);gate(ev);const st={};for(const e of ev)if(e.kind==="story")st[e.stage]=e;
+ const names={1:["Dirty CRM","Salesforce"],2:["Ingest","Salesforce  ->  agent on your PC"],3:["Generate the mapping","Claude + mapgen on your PC  ->  IDMC"],4:["Transform + DQ","CDI mapping on the agent on your PC"],5:["Push back","Agent on your PC  ->  Salesforce"],6:["Prove","Salesforce read back: before and after"],7:["Golden record","CDQ match + survivorship -> Salesforce"]};
+ const N=[7,6,5,4,3,2,1];const cur=N.find(n=>st[n]&&st[n].status==="running")||N.find(n=>st[n])||1;const sel=SEL||cur;
+ const on={1:["a-sf"],2:["a-sf","a-agent","a-file"],3:["a-claude","a-idmc"],4:["a-agent","a-idmc"],5:["a-agent","a-sf","a-file"],6:["a-sf","a-agent","a-claude"],7:["a-idmc","a-agent","a-gold"]}[sel]||[];
+ document.querySelectorAll(".box").forEach(b=>b.classList.toggle("on",on.includes(b.id)));
+ $("#stages").innerHTML=[1,2,3,4,5,6,7].map(n=>{const e=st[n]||{};return`<div class="stg ${e.status||""} ${n===sel?"sel":""}" data-n="${n}"><span class="n">${n}</span><h3>${names[n][0]}</h3>
+  <div class="where">${esc(names[n][1])}</div><div class="metric">${esc(e.status==="running"?"working…":e.metric||"")}</div></div>`}).join("");
+ panels(ev,st);
+ document.querySelectorAll(".stg").forEach(c=>c.onclick=()=>{SEL=+c.dataset.n;story(ev)});
+ const e=st[sel];const cols=e&&(e.cols||(e.rows&&e.rows[0]&&Object.keys(e.rows[0])));
+ $("#detail").innerHTML=`<h2>${sel}. ${names[sel][0]}</h2><div class="w">Where: ${esc(names[sel][1])}</div>
+ <div class="line">${esc(e?e.line:"Not started yet")}</div>${e&&e.flow?flowHtml(e.flow):""}${e&&e.rows&&e.rows.length?`<table class="dt"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${e.rows.map(r=>`<tr>${cols.map(c=>`<td class="c-${c.replace(/ /g,"-")}">${esc(fmtv(r[c]))}</td>`).join("")}</tr>`).join("")}</table>`:""}`}
+async function render(){
+ const rs=runs();if(!RUN||!rs.includes(RUN))RUN=rs[0]||null;
+ $("#runs").innerHTML=rs.map(r=>`<option ${r===RUN?"selected":""}>${r}</option>`).join("");
+ const ev=cur();story(ev);const g=ev.find(e=>e.kind==="goal");$("#goal").textContent=g?g.title:"Waiting for the agent…";
+ const done=ev.find(e=>e.kind==="done");$("#livetxt").textContent=done?"Finished":"Live";
+ const plan=[...ev].reverse().find(e=>e.kind==="plan");const steps=ev.filter(e=>e.kind==="step");
+ if(plan){$("#plan").innerHTML=plan.steps.map((s,i)=>{const hit=steps.some(st=>st.status==="ok"&&st.title.toLowerCase().includes(s.toLowerCase().split(/[:(]/)[0].trim().slice(0,18)));
+   return`<li class="${hit?"done":""}">${esc(s)}</li>`}).join("")}
+ const lessons=[...new Set(ev.flatMap(e=>e.lessons||[]))];
+ const show=$("#showtools").checked;const tl=ev.filter(e=>show||e.kind!=="tool");
+ $("#k-steps").textContent=steps.filter(s=>s.status==="ok").length;
+ $("#k-calls").textContent=ev.filter(e=>e.cat==="idmc"||(e.call||"").match(/\/api\/v2|\/v3\//)).length;
+ $("#k-lessons").textContent=lessons.length;$("#k-verified").textContent=ev.filter(e=>e.kind==="verify").length;
+ $("#k-fail").textContent=ev.filter(e=>e.status==="fail").length;
+ const cs=await Promise.all(lessons.map(card));$("#k-stale").textContent=cs.filter(c=>c.freshness==="stale"&&c.status==="stable").length;
+ const h=[];for(const e of tl.slice().reverse()){
+  const chips=(e.lessons||[]).map(id=>{const c=CARDS[id];return`<span class="chip ${chipCls(c)}" data-id="${id}" title="${esc(c&&c.title)}">${id}${c&&c.freshness==="stale"?" · stale":""}</span>`}).join("");
+  const st=e.status?`<span class="badge b-${e.status}">${e.status}</span>`:"";
+  h.push(`<div class="ev ${e.status||""} ${e.kind==="tool"?"tool":""}"><div class="top"><span class="time">${e.ts.slice(11,19)}</span><span class="k">${e.kind}</span><span class="t">${esc(e.title)}</span>${st}</div>
+   ${e.why?`<div class="why">${esc(e.why)}</div>`:""}${e.call?`<div class="call">${esc(e.call)}</div>`:""}${e.proof?`<div class="proof">${esc(e.proof)}</div>`:""}
+   ${e.kind==="plan"?`<div class="why">${e.steps.length} steps</div>`:""}${chips?`<div class="chips">${chips}</div>`:""}${dataHtml(e.data)}</div>`)}
+ $("#timeline").innerHTML=h.join("")||'<div class="empty">No events yet.</div>';
+ document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>why(c.dataset.id));graph(lessons)}
+async function why(id){const c=await card(id);if(c.missing){$("#why").innerHTML=`<h2>Why</h2><div class="empty">${id} is not in the bundle.</div>`;return}
+ const tb={"human-reviewed":"b-ok","machine-confirmed":"b-running",unverified:"b-warn"}[c.trust];const fb=c.freshness==="fresh"?"b-ok":c.freshness==="stale"?"b-warn":"b-running";
+ const hist=(c.verified||[]).map(v=>`${esc(v.by)} on ${esc(String(v.at).slice(0,10))}`).join(" · ");
+ $("#why").innerHTML=`<h2>Why: the lesson behind the step</h2><h3>${id} ${esc(c.title)}</h3>
+ <div class="meta"><span class="badge ${tb}">trust: ${c.trust}</span><span class="badge ${fb}">${c.freshness}${c.stale_after?" · review by "+String(c.stale_after).slice(0,10):""}</span>
+ <span class="badge ${c.status==="stable"?"b-ok":"b-fail"}">${c.status}</span>${(c.tags||[]).map(t=>`<span class="badge b-running">${esc(t)}</span>`).join("")}</div>
+ <div class="body">${esc(c.body)}</div><div class="hist">Verified: ${hist||"never"}<br>OKF file: okf/${esc(c.path)}</div>
+ <button id="confirm">I reviewed this lesson (human sign-off)</button>`;
+ $("#confirm").onclick=async()=>{const r=await fetch("/api/confirm",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+  if(r.ok){CARDS[id]=await r.json();why(id);okf()}}}
+async function graph(ids){const svg=$("#graph");if(!ids.length){svg.innerHTML="";return}
+ const g=await (await fetch("/api/graph?ids="+ids.join(","))).json();const W=svg.clientWidth||420,H=330;
+ const col=n=>n.status!=="stable"?"#b3261e":n.trust==="human-reviewed"?"#5b3cc4":n.freshness==="stale"?"#e19a2a":n.trust==="unverified"?"#a6adbb":"#1a7f4b";
+ const N=g.nodes.map((n,i)=>({...n,x:W/2+Math.cos(i*2.4)*(60+i*6),y:H/2+Math.sin(i*2.4)*(50+i*5),vx:0,vy:0}));const idx=Object.fromEntries(N.map((n,i)=>[n.id,i]));
+ const E=g.edges.filter(e=>e[0]in idx&&e[1]in idx);for(let it=0;it<260;it++){for(const a of N)for(const b of N){if(a===b)continue;const dx=a.x-b.x,dy=a.y-b.y,d=Math.max(Math.hypot(dx,dy),1),f=1800/(d*d);a.vx+=dx/d*f;a.vy+=dy/d*f}
+  for(const[s,t]of E){const a=N[idx[s]],b=N[idx[t]],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,f=(d-90)*.02;a.vx+=dx/d*f;a.vy+=dy/d*f;b.vx-=dx/d*f;b.vy-=dy/d*f}
+  for(const n of N){n.vx+=(W/2-n.x)*.005;n.vy+=(H/2-n.y)*.005;n.x=Math.min(W-30,Math.max(30,n.x+n.vx*.5));n.y=Math.min(H-16,Math.max(16,n.y+n.vy*.5));n.vx*=.6;n.vy*=.6}}
+ svg.innerHTML=E.map(([s,t])=>{const a=N[idx[s]],b=N[idx[t]];return`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#c5cddd"/>`}).join("")+
+ N.map(n=>`<g style="cursor:pointer" onclick="why('${n.id}')"><circle cx="${n.x}" cy="${n.y}" r="${n.cited?11:7}" fill="${col(n)}" stroke="#fff" stroke-width="2"><title>${esc(n.id+" "+n.title)}</title></circle>
+ ${n.cited?`<text x="${n.x+13}" y="${n.y+4}">${n.id}</text>`:""}</g>`).join("")}
+async function okf(){const s=await (await fetch("/api/okf")).json();const t=s.trust||{},f=s.freshness||{},tot=s.concepts||1;
+ const seg=(v,c)=>`<i style="width:${100*(v||0)/tot}%;background:${c}"></i>`;
+ $("#okf").className="";$("#okf").innerHTML=`<div><b style="font-size:22px">${tot.toLocaleString()}</b> lessons · OKF v${esc(s.okf_version)}</div>
+ <div style="margin-top:8px;font-size:14px;color:var(--mute)">Trust</div><div class="bar">${seg(t["human-reviewed"],"#5b3cc4")}${seg(t["machine-confirmed"],"#0b5cad")}${seg(t.unverified,"#a6adbb")}</div>
+ <div class="legend"><span><em style="background:#5b3cc4"></em>human ${t["human-reviewed"]||0}</span><span><em style="background:#0b5cad"></em>machine ${t["machine-confirmed"]||0}</span><span><em style="background:#a6adbb"></em>unverified ${t.unverified||0}</span></div>
+ <div style="margin-top:10px;font-size:14px;color:var(--mute)">Freshness</div><div class="bar">${seg(f.fresh,"#1a7f4b")}${seg(f.stale,"#e19a2a")}${seg(f["no-review-date"],"#a6adbb")}</div>
+ <div class="legend"><span><em style="background:#1a7f4b"></em>fresh ${f.fresh||0}</span><span><em style="background:#e19a2a"></em>stale ${f.stale||0}</span><span><em style="background:#a6adbb"></em>no date ${f["no-review-date"]||0}</span></div>
+ <div style="margin-top:10px;font-size:14px;color:var(--mute)">Retired ${s.status?.deprecated||0} · draft or disputed ${s.status?.draft||0}</div>`}
+$("#runs").onchange=e=>{RUN=e.target.value;SEL=null;render()};
+$("#techbtn").onclick=()=>{document.body.classList.toggle("story");$("#techbtn").textContent=document.body.classList.contains("story")?"Technical view":"Story view"};$("#showtools").onchange=render;
+async function start(){const r=await (await fetch("/api/events")).json();ALL=r.events;POS=r.pos;await render();okf();
+ if(location.search.includes("static"))return;
+ const es=new EventSource("/api/stream?since="+POS);es.onmessage=async m=>{const d=JSON.parse(m.data);
+  if(d.pos<POS){ALL=[]};POS=d.pos;const newRun=d.events.find(e=>e.kind==="goal");ALL.push(...d.events);if(newRun)RUN=newRun.run;
+  for(const e of d.events)if(e.kind==="verify")for(const id of e.lessons||[])delete CARDS[id];
+  await render();if(d.events.some(e=>e.kind==="verify"))okf()};
+ es.onerror=()=>$("#livetxt").textContent="Reconnecting…"}
+start();
+</script>
+</body>
+</html>

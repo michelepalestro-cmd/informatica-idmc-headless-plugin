@@ -1,7 +1,7 @@
 # Informatica IDMC Headless Plugin for Claude Code
 
 [![tests](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml/badge.svg)](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml)
-[![version](https://img.shields.io/badge/version-2.2.0-blue)](.github/CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.3.0-blue)](.github/CHANGELOG.md)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## Install
@@ -82,6 +82,12 @@ Behind the skills:
   rebuildable demo blueprints such as [customer mastering from a CSV](toolkit/demos/customer_master_csv/README.md).
 - **An MCP bridge** that turns your org's managed MCP servers into Claude's own tools after `/informatica-idmc-headless:connect-mcp`,
   read-only unless you choose otherwise.
+- **A Control Tower** (`/informatica-idmc-headless:control-tower`): a local dashboard at 127.0.0.1 that shows each
+  IDMC step the agent takes and the lesson behind it. The lessons also ship as an
+  [OKF v0.3 bundle](knowledge/okf/index.md) (`/informatica-idmc-headless:okf`) with trust tier and freshness.
+- **A fully local demo** (`/informatica-idmc-headless:local-import-clean`): a CRM file on your PC goes through a local
+  Secure Agent and IDMC cleaning, then into Salesforce with a golden record
+  ([blueprint](toolkit/demos/local_import_clean_crm/README.md)).
 - **Safety by default:** your login stays on your computer, every write is a dry run until you name the org it may
   change, and the plugin talks only to Informatica and the systems you connect.
 
