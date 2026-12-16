@@ -6,6 +6,8 @@ Use the informatica-idmc-headless skill. Goal: the user sees the agent's work li
 
 1. Start the dashboard in the background (it binds 127.0.0.1 only and needs no install):
    `python "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/tower.py" --open` (default port 8765; if it is taken, pass `--port 8770`). Tell the user the address.
+   The **Your IDMC org** page (`/org`) is a live, read-only dashboard of the signed-in org: Secure Agents, runtimes,
+   connections, projects with asset counts, and the last 40 job runs. It uses the login file and refreshes every 60 s.
 2. If no run is open, start one for the user's current goal: `python "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/ct.py" goal "<goal>"`. While a run is open the
    plugin's hooks also record every IDMC, Salesforce and mapgen command you run (secrets masked).
 3. Explain the page in three lines: the timeline (what and why, with proof), the lesson chips (OKF trust tier and
