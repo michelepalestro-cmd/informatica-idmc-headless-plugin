@@ -74,6 +74,11 @@ class H(BaseHTTPRequestHandler):
         p = u.path
         if p in ("/", "/index.html"):
             return self._send(200, PAGE.read_bytes(), "text/html")
+        if p in ("/org", "/org.html"):
+            return self._send(200, (PAGE.parent / "org.html").read_bytes(), "text/html")
+        if p == "/api/org":
+            import org_view
+            return self._send(200, org_view.get(force=q.get("refresh", ["0"])[0] == "1"))
         if p == "/api/events":
             ev, pos = read_events(int(q.get("since", ["0"])[0]))
             return self._send(200, {"events": ev, "pos": pos})
