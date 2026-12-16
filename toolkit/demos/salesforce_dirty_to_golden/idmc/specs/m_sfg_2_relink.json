@@ -1,0 +1,533 @@
+{
+ "name": "m_sfg_2_relink",
+ "taskName": "mt_sfg_2_relink",
+ "description": "Salesforce Contact + Opportunity -> join the golden account (by account, else by e-mail domain) -> move onto the master account, master account id + link status; deal checks -> Contact, Opportunity",
+ "layout": {
+  "auto": true,
+  "dx": 200,
+  "dy": 110,
+  "x0": 40,
+  "y0": 40
+ },
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_ACCOUNT_XREF",
+   "conn": "SF",
+   "object": "Account",
+   "sfObject": true,
+   "filter": "Golden_Account_Id__c != null",
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "Golden_Account_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Account_Domain__c",
+     "STRING",
+     100,
+     "string",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_ACC_BY_ID",
+   "fields": [
+    {
+     "name": "a_id",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "Id"
+    },
+    {
+     "name": "a_golden",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "Golden_Account_Id__c"
+    },
+    {
+     "name": "a_dom",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "Account_Domain__c"
+    }
+   ]
+  },
+  {
+   "type": "source",
+   "name": "SRC_ACCOUNT_BY_DOMAIN",
+   "conn": "SF",
+   "object": "Account",
+   "sfObject": true,
+   "filter": "Is_Golden_Account__c = 1 AND Account_Domain__c != null",
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "Golden_Account_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Account_Domain__c",
+     "STRING",
+     100,
+     "string",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_ACC_BY_DOMAIN",
+   "fields": [
+    {
+     "name": "d_id",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "Id"
+    },
+    {
+     "name": "d_golden",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "Golden_Account_Id__c"
+    },
+    {
+     "name": "d_dom",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "Account_Domain__c"
+    }
+   ]
+  },
+  {
+   "type": "source",
+   "name": "SRC_CONTACT",
+   "conn": "SF",
+   "object": "Contact",
+   "sfObject": true,
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_CONTACT_DOMAIN",
+   "fields": [
+    {
+     "name": "v_em",
+     "type": "STRING",
+     "prec": 120,
+     "kind": "VARIABLE",
+     "expr": "REG_REPLACE(REG_REPLACE(LOWER(REG_REPLACE(Email,'\\s','')),',','.'),'@+','@')"
+    },
+    {
+     "name": "v_dom",
+     "type": "STRING",
+     "prec": 100,
+     "kind": "VARIABLE",
+     "expr": "SUBSTR(v_em, INSTR(v_em,'@')+1)"
+    },
+    {
+     "name": "c_dom",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "IIF(ISNULL(v_em) OR INSTR(v_em,'@')=0 OR IN(v_dom,'gmail.com','yahoo.com','outlook.com','hotmail.com','aol.com','icloud.com','live.com','msn.com','proton.me'), '-none-', v_dom)"
+    }
+   ]
+  },
+  {
+   "type": "joiner",
+   "name": "JNR_CONTACT_ACCOUNT",
+   "cond": [
+    [
+     "a_id",
+     "AccountId"
+    ]
+   ],
+   "join": "MASTER_OUTER"
+  },
+  {
+   "type": "joiner",
+   "name": "JNR_CONTACT_DOMAIN",
+   "cond": [
+    [
+     "d_dom",
+     "c_dom"
+    ]
+   ],
+   "join": "MASTER_OUTER"
+  },
+  {
+   "type": "expression",
+   "name": "EXP_CONTACT_LINK",
+   "fields": [
+    {
+     "name": "v__new_acct",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "IIF(NOT ISNULL(a_golden), a_golden, IIF(ISNULL(AccountId), d_golden, AccountId))",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "new_acct",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "v__new_acct"
+    },
+    {
+     "name": "link_status",
+     "type": "STRING",
+     "prec": 60,
+     "expr": "DECODE(TRUE, NOT ISNULL(a_golden) AND a_golden<>AccountId, 'Moved to master account', NOT ISNULL(a_golden), 'On master account', ISNULL(AccountId) AND NOT ISNULL(d_golden), 'Linked by e-mail domain', ISNULL(AccountId), 'No account', 'On master account')"
+    },
+    {
+     "name": "master_id",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "v__new_acct"
+    }
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_CONTACT_LINK",
+   "conn": "SF",
+   "object": "Contact",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0,
+     {
+      "nullable": false,
+      "createable": false,
+      "updateable": false,
+      "sfIdLookup": true,
+      "unique": true
+     }
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "Master_Account_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Link_Status__c",
+     "STRING",
+     60,
+     "string",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "source",
+   "name": "SRC_OPPORTUNITY",
+   "conn": "SF",
+   "object": "Opportunity",
+   "sfObject": true,
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "Amount",
+     "NUMERIC",
+     18,
+     "currency",
+     2
+    ],
+    [
+     "StageName",
+     "STRING",
+     255,
+     "picklist",
+     0
+    ],
+    [
+     "Close_Date_Past__c",
+     "NUMERIC",
+     1,
+     "double",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "joiner",
+   "name": "JNR_DEAL_ACCOUNT",
+   "cond": [
+    [
+     "a_id",
+     "AccountId"
+    ]
+   ],
+   "join": "MASTER_OUTER"
+  },
+  {
+   "type": "expression",
+   "name": "EXP_DEAL_CHECK",
+   "fields": [
+    {
+     "name": "v__deal_acct",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "IIF(NOT ISNULL(a_golden), a_golden, AccountId)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "deal_acct",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "v__deal_acct"
+    },
+    {
+     "name": "deal_link",
+     "type": "STRING",
+     "prec": 60,
+     "expr": "DECODE(TRUE, ISNULL(AccountId), 'No account', NOT ISNULL(a_golden) AND a_golden<>AccountId, 'Moved to master account', 'On master account')"
+    },
+    {
+     "name": "v_issues",
+     "type": "STRING",
+     "prec": 255,
+     "kind": "VARIABLE",
+     "expr": "IIF(ISNULL(Amount) OR Amount<=0, 'Missing amount; ', '') || IIF(Close_Date_Past__c=1, 'Close date in the past; ', '') || IIF(ISNULL(AccountId), 'No account; ', '')"
+    },
+    {
+     "name": "deal_issues",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "IIF(v_issues='', 'None', SUBSTR(v_issues,1,LENGTH(v_issues)-2))"
+    },
+    {
+     "name": "deal_status",
+     "type": "STRING",
+     "prec": 20,
+     "expr": "IIF(v_issues='', 'VALID', 'REVIEW')"
+    },
+    {
+     "name": "deal_master",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "v__deal_acct"
+    }
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_DEAL",
+   "conn": "SF",
+   "object": "Opportunity",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0,
+     {
+      "nullable": false,
+      "createable": false,
+      "updateable": false,
+      "sfIdLookup": true,
+      "unique": true
+     }
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "Master_Account_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Link_Status__c",
+     "STRING",
+     60,
+     "string",
+     0
+    ],
+    [
+     "Deal_Issues__c",
+     "STRING",
+     255,
+     "string",
+     0
+    ],
+    [
+     "Deal_DQ_Status__c",
+     "STRING",
+     20,
+     "string",
+     0
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_ACCOUNT_XREF",
+   "EXP_ACC_BY_ID"
+  ],
+  [
+   "SRC_ACCOUNT_BY_DOMAIN",
+   "EXP_ACC_BY_DOMAIN"
+  ],
+  [
+   "SRC_CONTACT",
+   "EXP_CONTACT_DOMAIN"
+  ],
+  [
+   "EXP_ACC_BY_ID",
+   "JNR_CONTACT_ACCOUNT.Master",
+   {
+    "a_id": "a_id",
+    "a_golden": "a_golden",
+    "a_dom": "a_dom"
+   }
+  ],
+  [
+   "EXP_CONTACT_DOMAIN",
+   "JNR_CONTACT_ACCOUNT.Detail"
+  ],
+  [
+   "EXP_ACC_BY_DOMAIN",
+   "JNR_CONTACT_DOMAIN.Master",
+   {
+    "d_id": "d_id",
+    "d_golden": "d_golden",
+    "d_dom": "d_dom"
+   }
+  ],
+  [
+   "JNR_CONTACT_ACCOUNT",
+   "JNR_CONTACT_DOMAIN.Detail"
+  ],
+  [
+   "JNR_CONTACT_DOMAIN",
+   "EXP_CONTACT_LINK"
+  ],
+  [
+   "EXP_CONTACT_LINK",
+   "TGT_CONTACT_LINK",
+   {
+    "Id": "Id",
+    "new_acct": "AccountId",
+    "link_status": "Link_Status__c",
+    "master_id": "Master_Account_Id__c"
+   }
+  ],
+  [
+   "EXP_ACC_BY_ID",
+   "JNR_DEAL_ACCOUNT.Master",
+   {
+    "a_id": "a_id",
+    "a_golden": "a_golden",
+    "a_dom": "a_dom"
+   }
+  ],
+  [
+   "SRC_OPPORTUNITY",
+   "JNR_DEAL_ACCOUNT.Detail"
+  ],
+  [
+   "JNR_DEAL_ACCOUNT",
+   "EXP_DEAL_CHECK"
+  ],
+  [
+   "EXP_DEAL_CHECK",
+   "TGT_DEAL",
+   {
+    "Id": "Id",
+    "deal_acct": "AccountId",
+    "deal_link": "Link_Status__c",
+    "deal_issues": "Deal_Issues__c",
+    "deal_status": "Deal_DQ_Status__c",
+    "deal_master": "Master_Account_Id__c"
+   }
+  ]
+ ],
+ "folder": {
+  "name": "2 - Re-link contacts and deals",
+  "guid": "${FOLDER_2_GUID}"
+ }
+}

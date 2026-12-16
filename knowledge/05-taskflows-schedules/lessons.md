@@ -1,5 +1,5 @@
 # Lessons: Taskflows & Schedules
-40 lessons: 36 current, 1 disputed, 3 superseded; evidence dated 2026-07-04 to 2026-11-19. Topic docs: [knowledge/04-mappings](../04-mappings).
+42 lessons: 38 current, 1 disputed, 3 superseded; evidence dated 2026-07-04 to 2026-12-16. Topic docs: [knowledge/04-mappings](../04-mappings).
 
 ## Current
 
@@ -167,6 +167,14 @@ The CLI treats these states as running: AWAITING_AUTO_RESTART, CHILD_SUSPENDED, 
 ### L-CDI-309  v3 schedule PATCH needs a schedules[] wrapper with id and scheduleFederatedId, which likely explains V3API_007 on a bare {status:disabled}
 **Kind:** GOTCHA · **Reported:** 2026-11-19 · **Evidence:** Public third-party code read 2026-11-19 (confidence medium: code only); not probed here
 The CLI updates a schedule with `PATCH /public/core/v3/schedule/<id>` and the body `{"schedules":[{"id":"<id>","scheduleFederatedId":"<fedId from GET /schedule/<id>>","status":"disabled", ...changed fields}]}`. The KB records `400 V3API_007` for a bare `{"status":"disabled"}` body. Create is `POST /public/core/v3/schedule` with `name` and `startTime`, plus optional `interval`, `frequency`, `status`, `endTime`, `rangeStartTime`, `rangeEndTime`, `timeZoneId`, `weekDay`, `dayOfMonth`, `weekOfMonth`, `dayOfWeek` and `sun`..`sat`. List filters use `q=status=="enabled";interval=="<i>";updateTime>="<ts>"`. Retest the disable with the wrapper. Refines L-CDI-076.
+
+### L-CDI-334  A schedule can be 'enabled' and still never fire: check what is bound to it and who started each run
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** Schedule read enabled over MCP and REST; taskflow scheduleId empty; every run in the log REST_API_V2 by a user; the first due time passed with no run
+`ts_get_schedule_details` (MCP) and `GET /api/v2/schedule/<id>` report `status: enabled` for a schedule that no task or taskflow references. Only the binding makes it run: read `scheduleId` on the taskflow (`GET /api/v2/workflow/<id>`) and on each task detail (the list omits it, L-CDI-008). Then confirm in the activity log: runs started by the scheduler differ from runs started on demand (`startedBy` and `runContextType`, for example `REST_API_V2` for API and MCP starts). Never document 'runs nightly' from the schedule read alone. Binding is a write that makes the pipeline write to its targets every night, so it needs the owner's go-ahead (L-CDI-075 for the bind call).
+
+### L-CDI-335  activityMonitor gives agent and runtime ids, not names: map them yourself
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** Live read: agentName None with agentId and runtimeEnvironmentId set; the map filled the column
+`GET /api/v2/activity/activityMonitor?details=true` returns running jobs with `agentId` and `runtimeEnvironmentId` but `agentName` null and no runtime name, so a 'Runs on' column built from names stays empty. Build an id -> name map from `GET /api/v2/agent` (`id`, `name`) and `GET /api/v2/runtimeEnvironment` (`id`, `name`) in the same read and look both ids up. A job that stays RUNNING for hours with few rows is worth a look in Monitor.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

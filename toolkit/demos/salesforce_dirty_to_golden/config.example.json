@@ -1,0 +1,16 @@
+{
+  "orgIdV3": "<orgIdV3 of the org you build in>",
+  "project": "SFG Demo",
+  "runtimeEnvironment": "<your Secure Agent group name>",
+  "salesforceConnection": "<your Salesforce connection name>",
+  "taskflow": "tf_sfg_nightly_clean",
+  "schedule": "sch_sfg_nightly",
+  "folders": {
+    "0": "0 - Nightly taskflow (runs steps 1-4)",
+    "1": "1 - Account master",
+    "2": "2 - Re-link contacts and deals",
+    "3": "3 - Contact DQ and golden contacts",
+    "4": "4 - Account rollup",
+    "5": "5 - DQ rules and cleanse"
+  }
+}

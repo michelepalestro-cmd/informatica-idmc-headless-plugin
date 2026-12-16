@@ -1,5 +1,5 @@
 # Lessons: Claude Working Methods
-171 lessons: 163 current (14 of the current ones are general, not IDMC-specific), 0 disputed, 8 superseded; evidence dated 2026-07-04 to 2026-11-19.
+172 lessons: 164 current (14 of the current ones are general, not IDMC-specific), 0 disputed, 8 superseded; evidence dated 2026-07-04 to 2026-12-16.
 IDs are stable; generic docs cite them as (ID, date). Provenance for every ID is kept outside this KB.
 
 Related: [How Claude reaches and drives IDMC](01-how-claude-reaches-and-drives-idmc.md) · [Evidence discipline](02-evidence-discipline.md) · [Multi-agent coordination](03-multi-agent-coordination.md) · [Secrets hygiene](06-secrets-hygiene.md) · [Environment & Ops lessons](lessons-environment-ops.md) · [UI Automation lessons](lessons-ui-automation.md)
@@ -601,6 +601,10 @@ In one Claude-built IDMC CLI, more than a dozen fixes were shapes taken from doc
 ### L-METHOD-172  Document CAI assets token-efficiently: script-extract the XML, give the model only long XQuery expressions
 **Kind:** PATTERN · **Reported:** 2026-11-19 · **Evidence:** Public third-party code read 2026-11-19 (confidence medium: code or a guide); not probed here
 Documenting a process or taskflow is mostly mechanical (interface tables, step graph, invoked services and subflows, short field copies). A stdlib parser turns the export into a full facts.json for a renderer and a small brief.json for the model containing only name, description, step titles, dependencies and the assignment expressions longer than 3 lines (often an 80-90% context reduction). The model writes only an overview and one-line intent summaries per long expression; a template renders Markdown with a mermaid flowchart from the link graph. Staleness: compare the doc's last-modified line to ModificationDate in the XML and re-summarize only changed long expressions. Branch labels come from the enclosing container title, so fault and success paths under one decision need hand labels.
+
+### L-METHOD-173  Keep a 'how Claude built it' walkthrough true: re-verify every MCP and REST claim live before showing it
+**Kind:** PROCESS · **Proven:** 2026-12-16 · **Evidence:** Applied to a 28-step walkthrough: found 2 missing pipeline steps, an out-of-order setup step, stale folder names and a false 'schedule bound' claim; 8 MCP reads PASS live
+Before a walkthrough of a build is shown: (1) put the setup steps in real order (install the agent, enable its services, then check its health); (2) list every step the pipeline actually runs (read the taskflow's `tasks[]`) and make sure each has a build step; (3) re-run every read-only MCP call it claims (agent health, runtimes, connection by name and test, object metadata, DQ asset search, mapping details, schedule details) with one script that never calls run_* or create_* tools, and save the results; (4) for each 'MCP not available' claim, check that the tool is listed and still answers Unknown tool when called with arguments that pass its schema; (5) cite run steps from saved evidence instead of re-running writes; (6) label steps that are not IDMC (for example loading demo rows straight into the CRM through its own API); (7) replace claims of state (bound, enabled, next run) with what a read-back shows. Log the result next to the demo.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

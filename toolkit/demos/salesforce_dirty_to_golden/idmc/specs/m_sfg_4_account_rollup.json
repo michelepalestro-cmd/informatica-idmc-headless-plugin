@@ -1,0 +1,272 @@
+{
+ "name": "m_sfg_4_account_rollup",
+ "taskName": "mt_sfg_4_account_rollup",
+ "description": "Salesforce Opportunity + golden Contacts -> per-account rollup (deal count, open pipeline, won, lost; $0 when none) -> Salesforce Account (update).",
+ "layout": {
+  "auto": true,
+  "dx": 200,
+  "dy": 110,
+  "x0": 40,
+  "y0": 40
+ },
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_OPPORTUNITY",
+   "conn": "SF",
+   "object": "Opportunity",
+   "sfObject": true,
+   "filter": "AccountId != null",
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ],
+    [
+     "Amount",
+     "NUMERIC",
+     18,
+     "currency",
+     2
+    ],
+    [
+     "StageName",
+     "STRING",
+     255,
+     "picklist",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "aggregator",
+   "name": "AGG_OPP_BY_ACCOUNT",
+   "groupBy": [
+    "AccountId"
+   ],
+   "fields": [
+    {
+     "name": "deal_count",
+     "type": "NUMERIC",
+     "prec": 18,
+     "scale": 0,
+     "expr": "COUNT(Id)"
+    },
+    {
+     "name": "open_pipeline",
+     "type": "NUMERIC",
+     "prec": 18,
+     "scale": 2,
+     "expr": "SUM(IIF(StageName != 'Closed Won' AND StageName != 'Closed Lost', Amount, 0))"
+    },
+    {
+     "name": "won_amount",
+     "type": "NUMERIC",
+     "prec": 18,
+     "scale": 2,
+     "expr": "SUM(IIF(StageName = 'Closed Won', Amount, 0))"
+    },
+    {
+     "name": "lost_amount",
+     "type": "NUMERIC",
+     "prec": 18,
+     "scale": 2,
+     "expr": "SUM(IIF(StageName = 'Closed Lost', Amount, 0))"
+    }
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_STAMP_OPP",
+   "fields": [
+    {
+     "name": "enriched_at",
+     "type": "TIMESTAMP",
+     "expr": "SESSSTARTTIME"
+    }
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_ACCOUNT_DEALS",
+   "conn": "SF",
+   "object": "Account",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0,
+     {
+      "nullable": false,
+      "createable": false,
+      "updateable": false,
+      "sfIdLookup": true,
+      "unique": true
+     }
+    ],
+    [
+     "Deal_Count__c",
+     "NUMERIC",
+     18,
+     "double",
+     0
+    ],
+    [
+     "Open_Pipeline__c",
+     "NUMERIC",
+     18,
+     "currency",
+     2
+    ],
+    [
+     "Won_Amount__c",
+     "NUMERIC",
+     18,
+     "currency",
+     2
+    ],
+    [
+     "Lost_Amount__c",
+     "NUMERIC",
+     18,
+     "currency",
+     2
+    ],
+    [
+     "Last_Enriched__c",
+     "TIMESTAMP",
+     24,
+     "datetime",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "source",
+   "name": "SRC_CONTACT",
+   "conn": "SF",
+   "object": "Contact",
+   "sfObject": true,
+   "filter": "AccountId != null AND Is_Golden__c = true",
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "aggregator",
+   "name": "AGG_CONTACT_BY_ACCOUNT",
+   "groupBy": [
+    "AccountId"
+   ],
+   "fields": [
+    {
+     "name": "contact_count",
+     "type": "NUMERIC",
+     "prec": 18,
+     "scale": 0,
+     "expr": "COUNT(Id)"
+    }
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_ACCOUNT_CONTACTS",
+   "conn": "SF",
+   "object": "Account",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0,
+     {
+      "nullable": false,
+      "createable": false,
+      "updateable": false,
+      "sfIdLookup": true,
+      "unique": true
+     }
+    ],
+    [
+     "Contact_Count__c",
+     "NUMERIC",
+     18,
+     "double",
+     0
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_OPPORTUNITY",
+   "AGG_OPP_BY_ACCOUNT"
+  ],
+  [
+   "AGG_OPP_BY_ACCOUNT",
+   "EXP_STAMP_OPP"
+  ],
+  [
+   "EXP_STAMP_OPP",
+   "TGT_ACCOUNT_DEALS",
+   {
+    "AccountId": "Id",
+    "deal_count": "Deal_Count__c",
+    "open_pipeline": "Open_Pipeline__c",
+    "won_amount": "Won_Amount__c",
+    "enriched_at": "Last_Enriched__c",
+    "lost_amount": "Lost_Amount__c"
+   }
+  ],
+  [
+   "SRC_CONTACT",
+   "AGG_CONTACT_BY_ACCOUNT"
+  ],
+  [
+   "AGG_CONTACT_BY_ACCOUNT",
+   "TGT_ACCOUNT_CONTACTS",
+   {
+    "AccountId": "Id",
+    "contact_count": "Contact_Count__c"
+   }
+  ]
+ ],
+ "folder": {
+  "name": "4 - Account rollup",
+  "guid": "${FOLDER_4_GUID}"
+ }
+}

@@ -1,5 +1,5 @@
 # Lessons: Migration & Org Management
-169 lessons: 151 current, 1 disputed, 17 superseded; evidence dated 2026-07-04 to 2026-11-20. Every lesson is generic; its sources are mapped outside the generic zone.
+170 lessons: 152 current, 1 disputed, 17 superseded; evidence dated 2026-07-04 to 2026-12-16. Every lesson is generic; its sources are mapped outside the generic zone.
 Related: [Export & Import](01-export-import-v3-migration-api.md) · [Editing Packages Safely](02-editing-packages-safely.md) · [Migration-Clone Authoring](03-migration-clone-authoring.md) · [Org-to-Org Migration Runbook](04-org-to-org-migration-runbook.md) · [Cutover & Rollback](05-cutover-rollback.md) · [Headless Deletes & Org Cleanup](06-headless-deletes-org-cleanup.md)
 
 ## Current
@@ -611,6 +611,10 @@ The owner of a file listener association is whoever last picked the listener as 
 ### L-MIG-132  On an import poll timeout or an interrupted call, never start a second import: read the job back first
 **Kind:** PROCESS · **Proven:** 2026-11-20 · **Evidence:** Rule drawn from the async import job (L-MIG-011) and from interrupted calls that had already run (L-CLEAN-017); the toolkit enforces it (2026-11-20)
 An import is an asynchronous job (L-MIG-011): when the poll times out, the client is killed or the start call fails without a clear answer, the job may still be running or may already have committed. Read it back with `GET /public/core/v3/import/<jobId>` (and `?expand=objects`, `/log`) until it leaves IN_PROGRESS, QUEUED or NOT_STARTED, and act on that state. Treat anything but SUCCESSFUL as not promoted. Starting a second import of the same package doubles the work and, with OVERWRITE, can replace objects the first job already landed. `idmc_export_import.py` exits 1 and prints the `status <jobId>` command for every outcome but SUCCESSFUL.
+
+### L-MIG-133  Delete an empty folder with DELETE /frs/v1/Folders('<id>'); the Documents entity set answers FRS_284
+**Kind:** ROUTE · **Proven:** 2026-12-16 · **Evidence:** Two empty folders deleted, 204 each, after the Documents form returned FRS_284 (one org)
+After moving every asset out of a folder, `DELETE https://<pod>.<domain>.informaticacloud.com/frs/v1/Folders('<folderId>')` with header `IDS-SESSION-ID: <v2 session>` answers 204 and the folder is gone from the v3 objects list. The same id sent to `/frs/v1/Documents('<id>')` answers 400 `FRS_284` 'invalid entity set Documents for the asset', and v3 `DELETE /public/core/v3/objects/<id>` did not delete it. List the folder's assets first (every type, including profiles, which cannot be moved: L-DQ-029) and delete only when it is empty.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

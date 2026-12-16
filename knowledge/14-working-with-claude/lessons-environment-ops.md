@@ -1,5 +1,5 @@
 # Lessons: Environment & Ops
-145 lessons: 142 current (26 of the current ones are general, not IDMC-specific), 0 disputed, 3 superseded; evidence dated 2026-07-04 to 2026-11-19.
+146 lessons: 143 current (26 of the current ones are general, not IDMC-specific), 0 disputed, 3 superseded; evidence dated 2026-07-04 to 2026-12-16.
 IDs are stable; generic docs cite them as (ID, date). Provenance for every ID is kept outside this KB.
 
 Related: [Environment traps](05-environment-traps-windows-git-bash-az-gcloud-docker.md) · [How Claude reaches and drives IDMC](01-how-claude-reaches-and-drives-idmc.md) · [Secrets hygiene](06-secrets-hygiene.md) · [Claude Working Methods lessons](lessons.md) · [UI Automation lessons](lessons-ui-automation.md)
@@ -469,6 +469,10 @@ One codebase serves prod and dev. An env variable selects the environment, and e
 ### L-ENV-145  Mutable columns in a replacing table's sort key fork entities when corrected, and a load-time version lets a worse re-ingest win
 **Kind:** GOTCHA · **Proven:** 2026-07-19 · **Evidence:** a production warehouse feeding a golden table, 2026-07
 On a ClickHouse ReplacingMergeTree golden table whose ORDER BY included mutable attributes (locality, normalized address), correcting one of them did not update the row: it inserted a second live row under a new sort key, with no error, and a 'plain count = FINAL count' check still passed because two different sort keys are not versions of each other. Separately, a version column set to the load time made a re-ingest of poorer data win the merge and replace better rows (a coordinate fill rate fell from 98.0 % to 97.4 %). Keep only immutable identity in the sort key, change identity as a new id plus an alias, gate on one row per entity id at FINAL, and version rows by data quality or source rank rather than load time. This matters for IDMC targets too: an upsert of a changed key column writes a fork.
+
+### L-ENV-146  A local Control Tower serves new pages with old routes until it is restarted
+**Kind:** GOTCHA · **Proven:** 2026-12-16 · **Evidence:** Dictionary tab empty; /api/catalog/summary 404; server started 1 h before the route was added; restart fixed it
+The tower reads its HTML from disk on every request but loads its Python routes once at start-up. After the code changes, the browser shows the new page (new tabs and views) while the API calls those views make return 404 `{"error": "no such path"}`, so a tab looks empty. Compare the server process start time with the files' modified times; restart the server after any Python change.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

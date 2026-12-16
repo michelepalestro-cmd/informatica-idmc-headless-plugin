@@ -84,10 +84,10 @@
  "generated_by": "toolkit/tools/build_toolkit_index.py",
  "hashes": {
   "capabilities.json": "ef75ae33acd80e5c",
-  "lessons.jsonl": "51bf48ec5dd968b1",
+  "lessons.jsonl": "27ea09a1612d91dd",
   "toolkit.json": "d5d33e27c790dbf0"
  },
- "lesson_count": 2371,
+ "lesson_count": 2383,
  "operations": [
   {
    "domain": "core",
@@ -167,7 +167,7 @@
  ],
  "plugin": {
   "name": "informatica-idmc-headless",
-  "version": "2.6.0"
+  "version": "2.7.0"
  },
  "schema_version": 1,
  "skills": [

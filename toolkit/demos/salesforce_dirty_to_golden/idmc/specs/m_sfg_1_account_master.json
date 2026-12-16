@@ -1,0 +1,371 @@
+{
+ "name": "m_sfg_1_account_master",
+ "taskName": "mt_sfg_1_account_master",
+ "description": "Salesforce Account -> standardize name and web domain -> match key (normalized name) -> survivorship (has website, has phone, oldest Id) -> golden account id, duplicate count -> Account",
+ "layout": {
+  "auto": true,
+  "dx": 200,
+  "dy": 110,
+  "x0": 40,
+  "y0": 40
+ },
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_ACCOUNT",
+   "conn": "SF",
+   "object": "Account",
+   "sfObject": true,
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0
+    ],
+    [
+     "Name",
+     "STRING",
+     255,
+     "string",
+     0
+    ],
+    [
+     "Website",
+     "STRING",
+     255,
+     "url",
+     0
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone",
+     0
+    ]
+   ]
+  },
+  {
+   "type": "expression",
+   "name": "EXP_ACCOUNT_KEY",
+   "fields": [
+    {
+     "name": "v_n",
+     "type": "STRING",
+     "prec": 255,
+     "kind": "VARIABLE",
+     "expr": "' ' || REG_REPLACE(REG_REPLACE(LOWER(LTRIM(RTRIM(Name))),'[(][^)]*[)]',' '),'[^a-z0-9]+',' ') || ' '"
+    },
+    {
+     "name": "v_n2",
+     "type": "STRING",
+     "prec": 255,
+     "kind": "VARIABLE",
+     "expr": "REG_REPLACE(REG_REPLACE(v_n,' (the|inc|incorporated|llc|l l c|corp|corporation|co|company|ltd|limited|group|holdings) ',' '),' (the|inc|incorporated|llc|corp|corporation|co|company|ltd|limited) ',' ')"
+    },
+    {
+     "name": "v__norm_name",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "REG_REPLACE(v_n2,' ','')",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "norm_name",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "v__norm_name"
+    },
+    {
+     "name": "v__acct_domain",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "SUBSTR(REG_REPLACE(REG_REPLACE(REG_REPLACE(LOWER(LTRIM(RTRIM(Website))),'^https?://',''),'^www[.]',''),'[/?#].*$',''),1,100)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "acct_domain",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "v__acct_domain"
+    },
+    {
+     "name": "acct_key",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "IIF(ISNULL(v__norm_name) OR v__norm_name='', 'ID:' || Id, 'N:' || v__norm_name)"
+    },
+    {
+     "name": "name_std",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "REG_REPLACE(IIF(LENGTH(LTRIM(RTRIM(Name)))>4, IIF(REG_REPLACE(LTRIM(RTRIM(Name)),' +',' ')=UPPER(REG_REPLACE(LTRIM(RTRIM(Name)),' +',' ')) OR REG_REPLACE(LTRIM(RTRIM(Name)),' +',' ')=LOWER(REG_REPLACE(LTRIM(RTRIM(Name)),' +',' ')), INITCAP(REG_REPLACE(LTRIM(RTRIM(Name)),' +',' ')), REG_REPLACE(LTRIM(RTRIM(Name)),' +',' ')), LTRIM(RTRIM(Name))),'Llc','LLC')"
+    },
+    {
+     "name": "has_web",
+     "type": "INTEGER",
+     "expr": "IIF(ISNULL(v__acct_domain) OR v__acct_domain='',0,1)"
+    },
+    {
+     "name": "has_phone",
+     "type": "INTEGER",
+     "expr": "IIF(ISNULL(Phone) OR LTRIM(RTRIM(Phone))='',0,1)"
+    },
+    {
+     "name": "v__pd",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "REG_REPLACE(Phone,'[^0-9]','')",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "v__pd10",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "IIF(LENGTH(v__pd)=11 AND SUBSTR(v__pd,1,1)='1', SUBSTR(v__pd,2,10), v__pd)",
+     "kind": "VARIABLE"
+    },
+    {
+     "name": "phone_std",
+     "type": "STRING",
+     "prec": 40,
+     "expr": "IIF(LENGTH(v__pd10)=10, '(' || SUBSTR(v__pd10,1,3) || ') ' || SUBSTR(v__pd10,4,3) || '-' || SUBSTR(v__pd10,7,4), Phone)"
+    },
+    {
+     "name": "web_std",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "IIF(ISNULL(v__acct_domain) OR v__acct_domain='', Website, 'www.' || v__acct_domain)"
+    }
+   ]
+  },
+  {
+   "type": "sorter",
+   "name": "SRT_ACCOUNT_SURVIVOR",
+   "keys": [
+    "acct_key",
+    "-has_web",
+    "-has_phone",
+    "Id"
+   ]
+  },
+  {
+   "type": "aggregator",
+   "name": "AGG_GOLDEN_ACCOUNT",
+   "groupBy": [
+    "acct_key"
+   ],
+   "fields": [
+    {
+     "name": "g_key",
+     "type": "STRING",
+     "prec": 255,
+     "expr": "FIRST(acct_key)"
+    },
+    {
+     "name": "g_surv",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "FIRST(Id)"
+    },
+    {
+     "name": "g_dom",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "MAX(acct_domain)"
+    },
+    {
+     "name": "g_n",
+     "type": "INTEGER",
+     "expr": "COUNT(Id)"
+    }
+   ]
+  },
+  {
+   "type": "sorter",
+   "name": "SRT_GOLDEN_ACCOUNT",
+   "keys": [
+    "g_key"
+   ]
+  },
+  {
+   "type": "joiner",
+   "name": "JNR_ACCOUNT_TO_GOLDEN",
+   "cond": [
+    [
+     "g_key",
+     "acct_key"
+    ]
+   ],
+   "join": "NORMAL",
+   "sorted": true
+  },
+  {
+   "type": "expression",
+   "name": "EXP_ACCOUNT_XREF",
+   "fields": [
+    {
+     "name": "is_golden",
+     "type": "INTEGER",
+     "expr": "IIF(Id = g_surv, 1, 0)"
+    },
+    {
+     "name": "golden_id",
+     "type": "STRING",
+     "prec": 18,
+     "expr": "g_surv"
+    },
+    {
+     "name": "dom_out",
+     "type": "STRING",
+     "prec": 100,
+     "expr": "IIF(ISNULL(acct_domain) OR acct_domain='', g_dom, acct_domain)"
+    },
+    {
+     "name": "dup_count",
+     "type": "INTEGER",
+     "expr": "g_n"
+    }
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_ACCOUNT_MASTER",
+   "conn": "SF",
+   "object": "Account",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id",
+     0,
+     {
+      "nullable": false,
+      "createable": false,
+      "updateable": false,
+      "sfIdLookup": true,
+      "unique": true
+     }
+    ],
+    [
+     "Name",
+     "STRING",
+     255,
+     "string",
+     0
+    ],
+    [
+     "Account_Key__c",
+     "STRING",
+     255,
+     "string",
+     0
+    ],
+    [
+     "Account_Domain__c",
+     "STRING",
+     100,
+     "string",
+     0
+    ],
+    [
+     "Golden_Account_Id__c",
+     "STRING",
+     18,
+     "string",
+     0
+    ],
+    [
+     "Is_Golden_Account__c",
+     "NUMERIC",
+     4,
+     "double",
+     0
+    ],
+    [
+     "Account_Dup_Count__c",
+     "NUMERIC",
+     4,
+     "double",
+     0
+    ],
+    [
+     "Website",
+     "STRING",
+     255,
+     "url",
+     0
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone",
+     0
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_ACCOUNT",
+   "EXP_ACCOUNT_KEY"
+  ],
+  [
+   "EXP_ACCOUNT_KEY",
+   "SRT_ACCOUNT_SURVIVOR"
+  ],
+  [
+   "SRT_ACCOUNT_SURVIVOR",
+   "AGG_GOLDEN_ACCOUNT"
+  ],
+  [
+   "AGG_GOLDEN_ACCOUNT",
+   "SRT_GOLDEN_ACCOUNT",
+   {
+    "g_key": "g_key",
+    "g_surv": "g_surv",
+    "g_dom": "g_dom",
+    "g_n": "g_n"
+   }
+  ],
+  [
+   "SRT_GOLDEN_ACCOUNT",
+   "JNR_ACCOUNT_TO_GOLDEN.Master"
+  ],
+  [
+   "SRT_ACCOUNT_SURVIVOR",
+   "JNR_ACCOUNT_TO_GOLDEN.Detail"
+  ],
+  [
+   "JNR_ACCOUNT_TO_GOLDEN",
+   "EXP_ACCOUNT_XREF"
+  ],
+  [
+   "EXP_ACCOUNT_XREF",
+   "TGT_ACCOUNT_MASTER",
+   {
+    "Id": "Id",
+    "name_std": "Name",
+    "acct_key": "Account_Key__c",
+    "dom_out": "Account_Domain__c",
+    "golden_id": "Golden_Account_Id__c",
+    "is_golden": "Is_Golden_Account__c",
+    "dup_count": "Account_Dup_Count__c",
+    "web_std": "Website",
+    "phone_std": "Phone"
+   }
+  ]
+ ],
+ "folder": {
+  "name": "1 - Account master",
+  "guid": "${FOLDER_1_GUID}"
+ }
+}

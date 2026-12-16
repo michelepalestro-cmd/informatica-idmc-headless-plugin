@@ -2,7 +2,7 @@
 
 # Field lessons: error signatures and their causes
 
-334 current KB lessons that name an error code, an HTTP status or an error message, out of 2371 lessons.
+337 current KB lessons that name an error code, an HTTP status or an error message, out of 2383 lessons.
 Each row points at its lesson id in `knowledge/lessons/lessons.jsonl`, where the full text and the evidence are.
 
 **Grep this file for your error string first**; then open the lesson. The evidence is dated: re-probe in your
@@ -169,6 +169,7 @@ own org before you rely on it, and your org's live answer wins.
 | `V3API_007` | L-CDI-309 v3 schedule PATCH needs a schedules[] wrapper with id and scheduleFederatedId, which likely explains V3API_007 on a bare {status:disabled} | The CLI updates a schedule with `PATCH /public/core/v3/schedule/<id>` and the body `{"schedules":[{"id":"<id>","scheduleFederatedId":"<fedId from GET /schedule/<id>>","status":"disabled", ...changed fields}]}`. The KB records `40… |
 | `500` | L-CDI-313 Rule-based errorMsg triage table mined from production failures | Substring rules on the activityLog `errorMsg`: 'was stopped by user' (not an error: a manual stop), 'another instance of the task is currently running' (the previous run overran its slot), 'is not recognized' (Snowflake type mism… |
 | `500` | L-CDI-328 v2 detail by federated id works only for mapping tasks: mttask/frs/<id>; dsstask/<frsId> and workflow/<frsId> give 500 | `GET <serverUrl>/api/v2/mttask/frs/<v3 object id>` returns the mapping task (documented; the bare `mttask/<frsId>` also answered but is not guaranteed). The same trick fails for other types: `GET /api/v2/dsstask/<frsId>` and `/ap… |
+| `XFER_200` | L-CDI-332 Reorganize a project into run-order step folders headless, keeping ids, task links and history | To make a pipeline readable in Explore: (1) read the taskflow's `tasks[]` (`GET /api/v2/workflow/<id>`) for the run order; (2) create one folder per step with `POST /public/core/v3/projects/<projectId>/folders {name, description}… |
 
 ## Mass Ingestion & CDC
 
@@ -360,6 +361,7 @@ own org before you rely on it, and your org's live answer wins.
 | `MigrationSvc_073` | L-MIG-123 Commit export trees with line-ending conversion off | Use a `.gitattributes` with `* -text`, `*.xml text eol=lf`, `*.json text eol=lf`, and `binary` for `*.bin`, `*.zip`, `*.png` and `*.jpg`. Automatic CRLF conversion rewrites the CAI XML, the IMF JSON in `bin/@<n>.bin` and the side… |
 | `V3API_007`, `400` | L-MIG-124 v3 export: includeDependencies belongs on each object; at the request root it answers 400 V3API_007 | `POST /public/core/v3/export` with a top-level `includeDependencies` field next to `name` and `objects` answers 400 `V3API_007` 'Bad Request. Please check your request.' (envoy upstream time 3 ms, so it is a schema reject). Put t… |
 | `V3API_ObjectsListError_04`, `400` | L-MIG-131 v3 objects q grammar: lowercase and/or only (AND gives 400 V3API_ObjectsListError_04); name and path are not filterable; offset/page are ignored | On `GET <baseApiUrl>/public/core/v3/objects`, `q=location=="<project>/<folder>" and type=="MTT"` works but the same with uppercase `AND` answers 400 V3API_ObjectsListError_04 'Query parse error'. `name=="<x>"` and `path=="<x>"` a… |
+| `FRS_284`, `400` | L-MIG-133 Delete an empty folder with DELETE /frs/v1/Folders('<id>'); the Documents entity set answers FRS_284 | After moving every asset out of a folder, `DELETE https://<pod>.<domain>.informaticacloud.com/frs/v1/Folders('<folderId>')` with header `IDS-SESSION-ID: <v2 session>` answers 204 and the folder is gone from the v3 objects list. T… |
 
 ## Org cleanup
 
@@ -401,6 +403,7 @@ own org before you rely on it, and your org's live answer wins.
 | `422` | L-ENV-096 A Snowflake resource monitor that suspends at its quota stops every IDMC, catalog and BI job on the warehouse | When a resource monitor with a suspend trigger reaches its credit quota, every client of the warehouse fails at once: the SQL API answers 422 with code 090073 "Warehouse '<wh>' cannot be resumed because resource monitor '<monitor… |
 | `APP_105060` | L-ENV-100 Hosted Agent outage runbook: confirm, inventory, rebind tasks and connections with full-body backups, leave the exceptions, unblock the chain, undo when the runtime is back | 1) Confirm it is the platform runtime: every hosted connection fails its test with APP_105060 on the hosted agent group, and hosted runs fail in seconds with 'no active Secure Agent in group Informatica Cloud Hosted Agent'. Open… |
 | `403` | L-ENV-138 A BigQuery service key without bigquery.jobs.list/listAll cannot read INFORMATION_SCHEMA.JOBS_BY_PROJECT or JOBS_BY_USER, so it cannot measure the quota it is spending | When checking how much of a project's daily query quota IDMC tasks and dashboard refreshes used, both `region-us.INFORMATION_SCHEMA.JOBS_BY_PROJECT` and `JOBS_BY_USER` returned 403 accessDenied for the pipeline's key (needs bigqu… |
+| `404` | L-ENV-146 A local Control Tower serves new pages with old routes until it is restarted | The tower reads its HTML from disk on every request but loads its Python routes once at start-up. After the code changes, the browser shows the new page (new tabs and views) while the API calls those views make return 404 `{"erro… |
 
 ## Claude working methods
 

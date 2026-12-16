@@ -134,6 +134,8 @@ def _build_summary():
     kinds = [{"cls": k, "label": v[0], "group": v[1], "count": c.get(k, 0)} for k, v in KINDS.items()]
     srcs = []
     for x in _search("core.Resource")[0]:
+        if x.get("core.resourceType") == "Reference Catalog Source":   # auto-made lineage stubs, not real sources
+            continue
         srcs.append({"name": x.get("core.name"), "type": x.get("core.resourceType"),
                      "scanned": x.get("core.lastScannedOn") or _ms(x.get("core.lastFullScanOn")),
                      "by": x.get("core.lastScannedBy"), "desc": (x.get("core.description") or "")[:240],
@@ -163,6 +165,9 @@ def _build_summary():
                    "rules": x.get("com.infa.ccgf.models.governance.ruleCount"), "asset_loc": asset_loc,
                    "asset": _path(asset_loc), "modified": _ms(x.get("core.modifiedOn"))})
     dq.sort(key=lambda d: (d["score"] if d["score"] is not None else 999))
+    for k in kinds:
+        if k["cls"] == "core.Resource":
+            k["count"] = len(srcs)
     return {"kinds": kinds, "sources": srcs, "domains": sorted(doms.values(), key=lambda d: d["name"] or ""),
             "terms": terms, "dq": dq, "total_assets": sum(c.values()),
             "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
@@ -233,6 +238,8 @@ def resolve(loc):
 
 
 def asset(identity):
+    if not identity:
+        return {"error": "no asset id given"}
     def f():
         r = _session().get("d360", f"/data360/search/v1/assets/{identity}?scheme=internal&segments=all")
         a = r.json({}) if r.ok else None
@@ -273,6 +280,8 @@ def asset(identity):
 
 
 def term_assets(identity):
+    if not identity:
+        return {"error": "no term id given"}
     """Assets a business term is linked to (its neighborhood minus the domain)."""
     d = asset(identity)
     if "error" in d:
