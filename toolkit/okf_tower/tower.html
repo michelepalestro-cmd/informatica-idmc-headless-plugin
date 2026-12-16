@@ -103,12 +103,12 @@ svg{width:100%;height:330px;background:#fbfcfe;border-radius:8px}svg text{font-s
 body.story main,body.story .kpis{display:none}body:not(.story) #story{display:none}
 </style>
 </head>
-<body class="story">
+<body>
 <header>
-  <h1>IDMC MP Control Tower</h1>
+  <h1>Pipeline runs</h1>
   <div class="goal" id="goal">Waiting for the agent…</div>
   <select id="runs"></select>
-  <a class="orglink" href="/org">Your IDMC org</a>
+  <a class="orglink" href="/">Org Control Tower</a>
   <button id="techbtn">Technical view</button>
   <div class="live"><span class="dot"></span><span id="livetxt">Live</span></div>
 </header>
@@ -137,7 +137,7 @@ body.story main,body.story .kpis{display:none}body:not(.story) #story{display:no
 </div>
 <main>
   <div style="display:flex;flex-direction:column;gap:14px">
-    <div class="panel"><h2>Plan</h2><ol class="plan" id="plan"><li class="empty">No plan yet</li></ol></div>
+    <div class="panel" id="planp"><h2>Plan</h2><ol class="plan" id="plan"><li class="empty">No plan yet</li></ol></div>
     <div class="panel"><h2>Knowledge (OKF bundle)</h2><div id="okf" class="empty">Loading…</div></div>
   </div>
   <div class="panel"><h2>What the agent is doing</h2>
@@ -156,8 +156,8 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 async function card(id){if(!CARDS[id]){const r=await fetch("/api/lesson/"+id);CARDS[id]=r.ok?await r.json():{id,missing:true}}return CARDS[id]}
 function chipCls(c){if(!c||c.missing)return"unverified";if(c.status!=="stable")return"dep";if(c.trust==="human-reviewed")return"human";
  if(c.freshness==="stale")return"stale";if(c.trust==="unverified")return"unverified";return"fresh"}
-function runs(){const last={};for(const e of ALL)if(e.run&&e.run!=="live-changes")last[e.run]=e.t;return Object.keys(last).sort((x,y)=>last[y]-last[x])}
-function cur(){return ALL.filter(e=>e.run===RUN)}
+function runs(){const last={};for(const e of ALL){const r=e.run||"untagged";if(r!=="live-changes")last[r]=e.t}return Object.keys(last).sort((x,y)=>last[y]-last[x])}
+function cur(){return ALL.filter(e=>(e.run||"untagged")===RUN)}
 function table(rows,cols,mark){if(!rows||!rows.length)return"";cols=cols||Object.keys(rows[0]);
  return`<table class="dt"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${rows.map((r,i)=>`<tr>${cols.map(c=>`<td class="${mark?mark(i,c):""}">${esc(r[c])}</td>`).join("")}</tr>`).join("")}</table>`}
 const fmtv=v=>v==null||v===""?"(blank)":(v!==String(v).trim()||/\s\s/.test(v)?JSON.stringify(v):v);
@@ -217,12 +217,18 @@ function story(ev){changes(ev);gate(ev);const st={};for(const e of ev)if(e.kind=
  $("#detail").innerHTML=`<h2>${sel}. ${names[sel][0]}</h2><div class="w">Where: ${esc(names[sel][1])}</div>
  <div class="line">${esc(e?e.line:"Not started yet")}</div>${e&&e.flow?flowHtml(e.flow):""}${e&&e.rows&&e.rows.length?`<table class="dt"><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${e.rows.map(r=>`<tr>${cols.map(c=>`<td class="c-${c.replace(/ /g,"-")}">${esc(fmtv(r[c]))}</td>`).join("")}</tr>`).join("")}</table>`:""}`}
 async function render(){
- const rs=runs();if(!RUN||!rs.includes(RUN))RUN=rs[0]||null;
- $("#runs").innerHTML=rs.map(r=>`<option ${r===RUN?"selected":""}>${r}</option>`).join("");
- const ev=cur();story(ev);const g=ev.find(e=>e.kind==="goal");$("#goal").textContent=g?g.title:"Waiting for the agent…";
- const done=ev.find(e=>e.kind==="done");$("#livetxt").textContent=done?"Finished":"Live";
+ const rs=runs();if(!RUN||!rs.includes(RUN))RUN=rs.find(r=>r!=="untagged")||rs[0]||null;
+ {const lab=r=>{if(r==="untagged")return"Steps logged without a run";const g=ALL.find(e=>e.run===r&&e.kind==="goal");const t=r.match(/^(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)/);
+  const w=t?`${t[2]}/${t[3]} ${t[4]}:${t[5]}`:r;let n=g?g.title:"Untitled run";if(n.length>70)n=n.slice(0,68)+"…";return`${w} · ${n}`};
+  $("#runs").innerHTML=rs.map(r=>`<option value="${r}" ${r===RUN?"selected":""}>${esc(lab(r))}</option>`).join("")}
+ const ev=cur();const hasStory=ev.some(e=>e.kind==="story");$("#techbtn").style.display=hasStory?"":"none";
+ if(!hasStory)document.body.classList.remove("story");else if(!document.body.dataset.picked)document.body.classList.add("story");
+ if(hasStory)story(ev);const g=ev.find(e=>e.kind==="goal");$("#goal").textContent=g?g.title:RUN==="untagged"?"Steps Claude logged without a run name":"No run yet";
+ const done=ev.find(e=>e.kind==="done");{const lt=Math.max(...ev.map(e=>+e.t||0));const ago=lt?(Date.now()/1e3-(lt>1e12?lt/1e3:lt))/60:1e9;
+  $("#livetxt").textContent=done?"Finished":ago<10?"Live":"Last activity "+(ago<60?Math.round(ago)+" min":ago<1440?Math.round(ago/60)+" h":Math.round(ago/1440)+" d")+" ago";
+  document.querySelector(".live .dot").style.display=!done&&ago<10?"":"none"}
  const plan=[...ev].reverse().find(e=>e.kind==="plan");const steps=ev.filter(e=>e.kind==="step");
- if(plan){$("#plan").innerHTML=plan.steps.map((s,i)=>{const hit=steps.some(st=>st.status==="ok"&&st.title.toLowerCase().includes(s.toLowerCase().split(/[:(]/)[0].trim().slice(0,18)));
+ $("#planp").style.display=plan?"":"none";if(plan){$("#plan").innerHTML=plan.steps.map((s,i)=>{const hit=steps.some(st=>st.status==="ok"&&st.title.toLowerCase().includes(s.toLowerCase().split(/[:(]/)[0].trim().slice(0,18)));
    return`<li class="${hit?"done":""}">${esc(s)}</li>`}).join("")}
  const lessons=[...new Set(ev.flatMap(e=>e.lessons||[]))];
  const show=$("#showtools").checked;const tl=ev.filter(e=>show||e.kind!=="tool");
@@ -268,7 +274,7 @@ async function okf(){const s=await (await fetch("/api/okf")).json();const t=s.tr
  <div class="legend"><span><em style="background:#1a7f4b"></em>fresh ${f.fresh||0}</span><span><em style="background:#e19a2a"></em>stale ${f.stale||0}</span><span><em style="background:#a6adbb"></em>no date ${f["no-review-date"]||0}</span></div>
  <div style="margin-top:10px;font-size:14px;color:var(--mute)">Retired ${s.status?.deprecated||0} · draft or disputed ${s.status?.draft||0}</div>`}
 $("#runs").onchange=e=>{RUN=e.target.value;SEL=null;render()};
-$("#techbtn").onclick=()=>{document.body.classList.toggle("story");$("#techbtn").textContent=document.body.classList.contains("story")?"Technical view":"Story view"};$("#showtools").onchange=render;
+$("#techbtn").onclick=()=>{document.body.dataset.picked=1;document.body.classList.toggle("story");$("#techbtn").textContent=document.body.classList.contains("story")?"Technical view":"Story view"};$("#showtools").onchange=render;
 async function start(){const r=await (await fetch("/api/events")).json();ALL=r.events;POS=r.pos;await render();okf();
  if(location.search.includes("static"))return;
  const es=new EventSource("/api/stream?since="+POS);es.onmessage=async m=>{const d=JSON.parse(m.data);
