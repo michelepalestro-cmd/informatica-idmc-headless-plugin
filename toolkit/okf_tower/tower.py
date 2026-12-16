@@ -94,6 +94,22 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/org":
             import org_view
             return self._send(200, org_view.get_all(force=q.get("refresh", ["0"])[0] == "1"))
+        if p.startswith("/api/catalog/"):
+            import catalog_view as CV
+            one = lambda k: q.get(k, [""])[0]
+            sub = p.rsplit("/", 1)[1]
+            if sub == "summary":
+                return self._send(200, CV.summary(force=one("refresh") == "1"))
+            if sub == "search":
+                return self._send(200, CV.search(one("q"), one("kind") or None))
+            if sub == "asset":
+                return self._send(200, CV.asset(one("id")))
+            if sub == "resolve":
+                return self._send(200, CV.resolve(one("loc")))
+            if sub == "term":
+                return self._send(200, CV.term_assets(one("id")))
+            if sub == "index":
+                return self._send(200, {"state": CV._idx["state"], "count": len(CV._idx["items"]), "error": CV._idx["error"]})
         if p == "/api/events":
             ev, pos = read_events(int(q.get("since", ["0"])[0]))
             return self._send(200, {"events": ev, "pos": pos})
