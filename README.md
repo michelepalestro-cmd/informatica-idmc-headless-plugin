@@ -1,7 +1,7 @@
 # Informatica IDMC Headless Plugin for Claude Code
 
 [![tests](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml/badge.svg)](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml)
-[![version](https://img.shields.io/badge/version-2.5.0-blue)](.github/CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.6.0-blue)](.github/CHANGELOG.md)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## Install
@@ -84,7 +84,8 @@ Behind the skills:
   read-only unless you choose otherwise.
 - **A Control Tower** (`/informatica-idmc-headless:control-tower`): a local dashboard at 127.0.0.1 that shows each
   IDMC step the agent takes and the lesson behind it, plus a live read-only dashboard of your org (`/org`): agents,
-  connections, projects and recent job runs. The lessons also ship as an
+  connections, projects, recent job runs, IPU usage, and the data catalog: data dictionary, lineage and
+  data quality scores, linked to each other. The lessons also ship as an
   [OKF v0.3 bundle](knowledge/okf/index.md) (`/informatica-idmc-headless:okf`) with trust tier and freshness.
 - **A fully local demo** (`/informatica-idmc-headless:local-import-clean`): a CRM file on your PC goes through a local
   Secure Agent and IDMC cleaning, then into Salesforce with a golden record
