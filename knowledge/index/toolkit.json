@@ -615,15 +615,32 @@
    "classes": [
     {
      "doc": "",
-     "line": 131,
+     "line": 142,
      "methods": [
       "get"
      ],
      "name": "Token"
     },
     {
+     "doc": "Browser sign-in (Authorization Code + PKCE, public client) with one token per server, cached on disk.",
+     "line": 160,
+     "methods": [
+      "get",
+      "redirect"
+     ],
+     "name": "PkceAuth"
+    },
+    {
+     "doc": "The Token interface (get(force)) for one server's PKCE token.",
+     "line": 273,
+     "methods": [
+      "get"
+     ],
+     "name": "ServerToken"
+    },
+    {
      "doc": "One managed server: streamable HTTP JSON-RPC with its own MCP session.",
-     "line": 149,
+     "line": 283,
      "methods": [
       "request"
      ],
@@ -631,7 +648,7 @@
     },
     {
      "doc": "",
-     "line": 194,
+     "line": 328,
      "methods": [
       "call",
       "list_tools",
@@ -646,54 +663,54 @@
    "functions": [
     {
      "doc": "stderr only: stdout carries the protocol.",
-     "line": 64,
+     "line": 73,
      "name": "log",
      "signature": "msg"
     },
     {
      "doc": "",
-     "line": 69,
+     "line": 78,
      "name": "is_read",
      "signature": "tool"
     },
     {
      "doc": "",
-     "line": 78,
+     "line": 87,
      "name": "short_name",
      "signature": "ctx, tool"
     },
     {
      "doc": "",
-     "line": 84,
+     "line": 93,
      "name": "safe_url",
      "signature": "u"
     },
     {
      "doc": "(env dict, problem). Problem is a plain sentence for the status tool, or None.",
-     "line": 89,
+     "line": 98,
      "name": "load_env",
      "signature": "path"
     },
     {
      "doc": "",
-     "line": 115,
+     "line": 126,
      "name": "parse",
      "signature": "r"
     },
     {
      "doc": "",
-     "line": 271,
+     "line": 406,
      "name": "serve",
      "signature": "bridge"
     },
     {
      "doc": "",
-     "line": 312,
+     "line": 447,
      "name": "main",
      "signature": ""
     }
    ],
-   "sha256": "e138681f2e4cce71"
+   "sha256": "92196e9f0f4a852f"
   },
   "toolkit/lib/idmc_metering.py": {
    "classes": [],

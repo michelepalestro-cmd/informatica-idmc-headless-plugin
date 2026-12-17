@@ -76,7 +76,7 @@
    "path": "commands/save-lesson.md"
   },
   {
-   "description": "Switch Claude Desktop between IDMC orgs (MCP config + saved OAuth tokens), list orgs, or add a new org",
+   "description": "Switch Claude Desktop between IDMC orgs (one Python MCP bridge, saved sign-in per org), list orgs, sign in, or add an org",
    "name": "switch-org",
    "path": "commands/switch-org.md"
   },
@@ -88,9 +88,9 @@
  ],
  "generated_by": "toolkit/tools/build_toolkit_index.py",
  "hashes": {
-  "capabilities.json": "cccae54eb61f5b4f",
+  "capabilities.json": "6e2558d4e4d98de4",
   "lessons.jsonl": "27ea09a1612d91dd",
-  "toolkit.json": "d5d33e27c790dbf0"
+  "toolkit.json": "05838c9194f4391d"
  },
  "lesson_count": 2383,
  "operations": [

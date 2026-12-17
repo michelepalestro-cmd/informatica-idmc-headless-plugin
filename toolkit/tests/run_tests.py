@@ -133,7 +133,7 @@ def _t_validate_index():
     assert r.returncode == 0, (r.stdout + r.stderr)[-800:]
 
 
-@test("org switcher: profiles, config rewrite and token snapshots work offline, state stays outside the plugin")
+@test("org switcher: profiles, Desktop config, browser sign-in (fake IDMC) and saved tokens work offline, state stays outside the plugin")
 def _t_org_switcher():
     r = subprocess.run([PY, os.path.join(ROOT, "toolkit", "org-switcher", "test_switch_org.py")], capture_output=True,
                        text=True, env=dict(ENV, ORG_SWITCHER_OFFLINE="1"))

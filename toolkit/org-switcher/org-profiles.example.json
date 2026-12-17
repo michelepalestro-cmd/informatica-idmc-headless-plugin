@@ -1,28 +1,19 @@
 {
-  "_comment": "Copy this file to org-profiles.json and fill in your org details. Run: node switch-org.js <profile-name>",
+  "_comment": "Lives in ~/.idmc_toolkit/org-switcher/org-profiles.json (python3 switch_org.py --add writes it). One entry per org.",
   "profiles": {
     "my-org": {
       "description": "My Org - US",
-      "mcp_client_id": "YOUR_MCP_CLIENT_ID",
-      "mcp_base_url": "https://mcp.dmp-us.informaticacloud.com",
+      "mcp_client_id": "YOUR_PUBLIC_OAUTH_CLIENT_ID",
+      "mcp_base_url": "https://mcp.<pod-domain>/mcp-servers/public/",
+      "mcp_contexts": ["jobmanagement", "connectionmanagement", "auditmanagement"],
+      "callback_port": 8898,
+      "allow_writes": false,
       "claire_agent": {
         "username": "your-username@example.com",
-        "password": "your-password",
-        "identity_url": "https://dmp-us.informaticacloud.com/identity-service",
+        "password": "<optional, for the CLAIRE agent tool>",
+        "identity_url": "https://<pod-domain>/identity-service",
         "client_id": "cdlg_app",
-        "claire_api_url": "https://claire-gpt-api.dmp-us.informaticacloud.com"
-      }
-    },
-    "another-org": {
-      "description": "Another Org - US",
-      "mcp_client_id": "YOUR_MCP_CLIENT_ID",
-      "mcp_base_url": "https://mcp.dmp-us.informaticacloud.com",
-      "claire_agent": {
-        "username": "your-username@example.com",
-        "password": "your-password",
-        "identity_url": "https://dmp-us.informaticacloud.com/identity-service",
-        "client_id": "cdlg_app",
-        "claire_api_url": "https://claire-gpt-api.dmp-us.informaticacloud.com"
+        "claire_api_url": "https://claire-gpt-api.<pod-domain>"
       }
     }
   }

@@ -2,4 +2,5 @@
 
 
 toolkit/org-switcher/ is the IDMC Org Switcher by Errick Coughlin (https://github.com/errcoughsf/idmc-org-switcher),
-ported to Python and included with the author's permission. Changes: rewritten in standard-library Python; hidden password prompt; --list; profiles and token snapshots moved to ~/.idmc_toolkit/org-switcher/.
+ported to Python and redesigned with the author's permission: Claude Desktop runs this plugin's Python MCP bridge
+(browser sign-in, Authorization Code + PKCE) instead of npx mcp-remote; per-org sign-ins in ~/.idmc_toolkit/org-switcher/.

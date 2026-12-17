@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Switch Claude Desktop between IDMC orgs.
+"""Switch Claude Desktop between IDMC orgs. Standard-library Python, no Node.js.
 
-Rewrites claude_desktop_config.json, swaps OAuth token snapshots and restarts the app.
-Usage: python3 switch_org.py [org-name | --add]
-Supports Windows and macOS. Standard library only.
+  python3 switch_org.py                 interactive menu
+  python3 switch_org.py <org>           switch Claude Desktop to that org (restarts Claude Desktop)
+  python3 switch_org.py --add           wizard: pick MCP servers, get the ONE redirect URI, save the org
+  python3 switch_org.py --list          orgs, '*' = active (no secrets)
+  python3 switch_org.py --login [org]   browser sign-in to every server of an org now (default: the active org)
 
-Python port of the IDMC Org Switcher by Errick Coughlin (see NOTICE).
+Claude Desktop runs the plugin's own Python bridge (toolkit/lib/idmc_mcp_bridge.py) as one MCP server, "idmc", that
+serves all of the org's managed MCP servers. The bridge signs in with a Public OAuth client (Authorization Code + PKCE)
+on one local callback port, so the OAuth client needs one redirect URI, and there is no 20-server limit. Every org
+keeps its own client file and token cache under ~/.idmc_toolkit/org-switcher/orgs/<org>/, so switching back to an org
+needs no new login. The bridge is read-only unless the profile sets "allow_writes": true.
+
+Python port and redesign of the IDMC Org Switcher by Errick Coughlin (see NOTICE).
 """
 import datetime
 import json
@@ -22,24 +30,20 @@ import urllib.request
 IS_MAC = sys.platform == "darwin"
 IS_WIN = os.name == "nt"
 HOME = os.path.expanduser("~")
+HERE = os.path.dirname(os.path.abspath(__file__))
+BRIDGE = os.path.join(os.path.dirname(HERE), "lib", "idmc_mcp_bridge.py")
+ENTRY = "idmc"  # the one Claude Desktop MCP entry this tool owns
 
-# Claude Desktop config location differs by OS.
 MAIN_CONFIG = (
     os.path.join(HOME, "Library", "Application Support", "Claude", "claude_desktop_config.json")
     if IS_MAC
     else os.path.join(os.environ.get("LOCALAPPDATA", ""), "Claude", "claude_desktop_config.json")
 )
 
-# mcp-remote stores OAuth tokens here on both platforms.
-TOKEN_CACHE_DIR = os.path.join(HOME, ".mcp-auth", "mcp-remote-v1")
-
 # Kept OUTSIDE the plugin folder (plugin updates replace that folder, and these hold secrets).
 STATE_DIR = os.environ.get("IDMC_ORG_SWITCHER_HOME") or os.path.join(HOME, ".idmc_toolkit", "org-switcher")
-SNAPSHOTS_DIR = os.path.join(STATE_DIR, "org-snapshots")
 PROFILES_PATH = os.path.join(STATE_DIR, "org-profiles.json")
-
-# IDMC OAuth clients allow at most 20 redirect URIs; one port (URI) per MCP server.
-MAX_SERVERS = 20
+ORGS_DIR = os.path.join(STATE_DIR, "orgs")
 
 
 def _read_json(p):
@@ -47,21 +51,18 @@ def _read_json(p):
         return json.load(f)
 
 
-def _write_json(p, data):
-    with open(p, "w", encoding="utf-8", newline="\n") as f:
+def _write_json(p, data, private=False):
+    os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600 if private else 0o644)
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=2) + "\n")
-
-
-def _cid_arg(client_id):
-    # Same compact form JSON.stringify produces, so detection matches either tool's output.
-    return json.dumps({"client_id": client_id}, separators=(",", ":"))
 
 
 # --- registry ---
 
 def fetch_mcp_servers(domain, timeout=30):
-    """All MCP servers from the (unauthenticated, cursor-paged) IDMC registry.
-    'com.informatica.idmc/data-server' becomes 'idmc-data-server'."""
+    """All MCP servers from the (unauthenticated, cursor-paged) IDMC registry:
+    [{name: 'idmc-<x>', context: '<x>', url: 'https://mcp.<domain>/mcp-servers/public/<x>'}]."""
     servers, cursor = [], None
     while True:
         url = f"https://hdm.{domain}/mcp-registry/v0.1/servers?limit=100"
@@ -79,11 +80,56 @@ def fetch_mcp_servers(domain, timeout=30):
         remotes = srv.get("remotes") or []
         u = remotes[0].get("url") if remotes else None
         if u:  # drop entries with no remote URL
-            out.append({"name": srv["name"].replace("com.informatica.idmc/", "idmc-", 1).replace("/", "-"), "url": u})
+            out.append({"name": srv["name"].replace("com.informatica.idmc/", "idmc-", 1).replace("/", "-"),
+                        "context": urllib.parse.urlsplit(u).path.rstrip("/").split("/")[-1], "url": u})
     return out
 
 
-# --- helpers ---
+def split_contexts(servers):
+    """(MCP_BASE, [contexts]) from registry entries; every URL must share one base."""
+    bases = {s["url"][: len(s["url"]) - len(s["context"])] for s in servers}
+    if len(bases) != 1:
+        raise ValueError("the selected servers do not share one base URL: %s" % sorted(bases))
+    return bases.pop(), [s["context"] for s in servers]
+
+
+# --- per-org files ---
+
+def org_dir(org):
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", org or ""):
+        raise ValueError("org name may hold letters, digits, '.', '_' and '-' only")
+    return os.path.join(ORGS_DIR, org)
+
+
+def env_path(org):
+    return os.path.join(org_dir(org), "mcp_client.env")
+
+
+def write_org_env(org, profile):
+    """The bridge's client file for this org (no secret: public client)."""
+    lines = ["# written by switch_org.py from org-profiles.json; edit the profile, not this file",
+             "IDMC_AUTH=pkce",
+             f"IDMC_CLIENT_ID={profile['mcp_client_id']}",
+             f"MCP_BASE={profile['mcp_base_url'].rstrip('/')}/",
+             f"MCP_CONTEXTS={','.join(profile['mcp_contexts'])}",
+             f"IDMC_CALLBACK_PORT={profile['callback_port']}"]
+    if profile.get("mcp_callback_path"):
+        lines.append(f"IDMC_CALLBACK_PATH={profile['mcp_callback_path']}")
+    if profile.get("allow_writes"):
+        lines.append("IDMC_MCP_ALLOW_WRITES=1")
+    p = env_path(org)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    fd = os.open(p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    return p
+
+
+def has_tokens(org):
+    return os.path.exists(env_path(org) + ".tokens.json")
+
+
+# --- Claude Desktop config ---
 
 def find_data_config():
     """Windows: some installs keep a second config in Claude-Data/<version>/; both must be updated."""
@@ -99,21 +145,58 @@ def find_data_config():
     return None
 
 
-def detect_current_org(profiles, cfg_path=None):
-    """Active org = profile whose mcp_client_id matches the first MCP server's client_id."""
-    cfg_path = cfg_path or MAIN_CONFIG
-    if not os.path.exists(cfg_path):
-        return None
-    try:
-        servers = list((_read_json(cfg_path).get("mcpServers") or {}).values())
-        if not servers:
-            return None
-        args = servers[0]["args"]
-        client_id = json.loads(args[args.index("--static-oauth-client-info") + 1])["client_id"]
-    except (ValueError, KeyError, IndexError, TypeError, OSError):
-        return None
-    return next((k for k, v in profiles.items() if v.get("mcp_client_id") == client_id), None)
+def _is_old_mcp_remote(entry):
+    """An entry written by the Node.js version (npx mcp-remote <https://mcp....>)."""
+    args = entry.get("args") or []
+    return "mcp-remote" in args and any(isinstance(a, str) and a.startswith("https://mcp.") for a in args)
 
+
+def detect_current_org(profiles, cfg_path=None):
+    """Active org = the org folder named in the 'idmc' entry's --env argument."""
+    cfg_path = cfg_path or MAIN_CONFIG
+    try:
+        args = _read_json(cfg_path)["mcpServers"][ENTRY]["args"]
+        org = os.path.basename(os.path.dirname(args[args.index("--env") + 1]))
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        return None
+    return org if org in profiles else None
+
+
+def backup_config(cfg_path):
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S")
+    shutil.copyfile(cfg_path, f"{cfg_path}.bak.{stamp}")
+
+
+def apply_profile(cfg_path, org, profile, python=None):
+    """Point the 'idmc' entry at this org's client file; keep every other MCP entry; drop old mcp-remote entries;
+    write the claireIDMCAgent block. Backs the file up first."""
+    config = _read_json(cfg_path) if os.path.exists(cfg_path) else {}
+    servers = config.setdefault("mcpServers", {})
+    removed = [k for k, v in servers.items() if k != ENTRY and isinstance(v, dict) and _is_old_mcp_remote(v)]
+    for k in removed:
+        del servers[k]
+    servers[ENTRY] = {"command": python or sys.executable, "args": [BRIDGE, "--env", env_path(org)]}
+    if profile.get("claire_agent"):
+        config["claireIDMCAgent"] = dict(profile["claire_agent"])
+    else:
+        config.pop("claireIDMCAgent", None)
+    if os.path.exists(cfg_path):
+        backup_config(cfg_path)
+    _write_json(cfg_path, config, private=bool(profile.get("claire_agent")))
+    print("  Updated:", cfg_path + (f" (replaced {len(removed)} npx mcp-remote entries)" if removed else ""))
+    return removed
+
+
+# --- sign-in ---
+
+def login(org):
+    """Browser sign-in to each of the org's servers through the bridge; tokens land in the org's folder."""
+    print(f"\n  Signing in to {org}: a browser tab opens per server (after the first, IDMC usually remembers you).\n")
+    r = subprocess.run([sys.executable, BRIDGE, "--env", env_path(org), "--login"])
+    return r.returncode == 0
+
+
+# --- process management ---
 
 def get_claude_aumid():
     """Windows: Claude Desktop's AppX family name, to launch it via shell:AppsFolder."""
@@ -129,95 +212,12 @@ def get_claude_aumid():
         return None
 
 
-def backup_config(cfg_path):
-    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d%H%M%S")
-    shutil.copyfile(cfg_path, f"{cfg_path}.bak.{stamp}")
-
-
-def apply_profile(cfg_path, profile):
-    """Rewrite a Desktop config for the target org: client_id, MCP host, optional --callback-path,
-    and the claireIDMCAgent block."""
-    config = _read_json(cfg_path)
-    for server in (config.get("mcpServers") or {}).values():
-        args = server["args"]
-        if "--static-oauth-client-info" in args:
-            i = args.index("--static-oauth-client-info")
-            if i + 1 < len(args):
-                args[i + 1] = _cid_arg(profile["mcp_client_id"])
-        if profile.get("mcp_base_url"):
-            host = urllib.parse.urlsplit(profile["mcp_base_url"]).netloc
-            for n, a in enumerate(args):
-                if isinstance(a, str) and a.startswith("https://mcp."):
-                    args[n] = urllib.parse.urlsplit(a)._replace(netloc=host).geturl()
-        cp = args.index("--callback-path") if "--callback-path" in args else -1
-        if profile.get("mcp_callback_path"):
-            if cp >= 0:
-                args[cp + 1] = profile["mcp_callback_path"]
-            else:
-                args += ["--callback-path", profile["mcp_callback_path"]]
-        elif cp >= 0:
-            del args[cp:cp + 2]
-    if profile.get("claire_agent"):
-        config["claireIDMCAgent"] = dict(profile["claire_agent"])
-    backup_config(cfg_path)
-    _write_json(cfg_path, config)
-    print("  Updated:", cfg_path)
-
-
-# --- token snapshots ---
-
-def save_token_snapshot(org_name):
-    """Copy mcp-remote's .json token files to org-snapshots/<org>/ (the .txt verifiers are ephemeral)."""
-    if not os.path.isdir(TOKEN_CACHE_DIR):
-        return
-    snap = os.path.join(SNAPSHOTS_DIR, org_name)
-    os.makedirs(snap, exist_ok=True)
-    files = [f for f in os.listdir(TOKEN_CACHE_DIR) if f.endswith(".json")]
-    for f in files:
-        shutil.copyfile(os.path.join(TOKEN_CACHE_DIR, f), os.path.join(snap, f))
-    print(f"  Saved {len(files)} token files for {org_name}")
-
-
-def _clear_dir(d):
-    files = os.listdir(d)
-    for f in files:
-        os.remove(os.path.join(d, f))
-    return files
-
-
-def restore_token_snapshot(org_name):
-    """Replace the token cache with a saved snapshot; False if the org has none yet.
-    mcp-remote refreshes expired access tokens itself, so a stale snapshot still works."""
-    snap = os.path.join(SNAPSHOTS_DIR, org_name)
-    if not os.path.isdir(snap) or not os.listdir(snap):
-        return False
-    # Orgs share URL-based cache keys, so leftovers would collide: clear first.
-    if os.path.isdir(TOKEN_CACHE_DIR):
-        _clear_dir(TOKEN_CACHE_DIR)
-    else:
-        os.makedirs(TOKEN_CACHE_DIR, exist_ok=True)
-    files = os.listdir(snap)
-    for f in files:
-        shutil.copyfile(os.path.join(snap, f), os.path.join(TOKEN_CACHE_DIR, f))
-    print(f"  Restored {len(files)} token files for {org_name}")
-    return True
-
-
-def clear_token_cache():
-    """Empty the cache so mcp-remote opens a browser for a fresh login."""
-    if os.path.isdir(TOKEN_CACHE_DIR):
-        print(f"  Cleared {len(_clear_dir(TOKEN_CACHE_DIR))} cached OAuth tokens")
-
-
-# --- process management ---
-
 def kill_claude():
-    """Stop Claude Desktop and its mcp-remote children, never the Claude Code CLI.
+    """Stop Claude Desktop and the bridge it started, never the Claude Code CLI.
     Windows: only claude.exe under the AppX install path. Mac: only the process named 'Claude'."""
     try:
         if IS_MAC:
-            out = subprocess.run(["pgrep", "-x", "Claude"], capture_output=True, text=True).stdout
-            pids = out.split()
+            pids = subprocess.run(["pgrep", "-x", "Claude"], capture_output=True, text=True).stdout.split()
             if pids:
                 subprocess.run(["kill", *pids], capture_output=True)
                 time.sleep(0.6)
@@ -234,14 +234,13 @@ def kill_claude():
                 "Start-Sleep -Milliseconds 600;"
                 "if ($desktopPids) {"
                 "Get-CimInstance Win32_Process | "
-                "Where-Object { $_.CommandLine -like '*mcp-remote*' -and $desktopPids -contains $_.ParentProcessId } | "
+                "Where-Object { $_.CommandLine -like '*idmc_mcp_bridge*' -and $desktopPids -contains $_.ParentProcessId } | "
                 "ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
                 "};"
                 "Start-Sleep -Milliseconds 300"
                 "}"
             )
-            subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps],
-                           capture_output=True, check=True)
+            subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], capture_output=True, check=True)
         print("  Stopped Claude Desktop")
         return True
     except (OSError, subprocess.SubprocessError):
@@ -268,30 +267,25 @@ def launch_claude(aumid):
 
 # --- core switch ---
 
-def switch_org(org_name, profiles):
-    profile = profiles.get(org_name)
+def switch_org(org, profiles, restart=True):
+    profile = profiles.get(org)
     if not profile:
-        sys.exit(f'\nOrg "{org_name}" not found. Available: {", ".join(profiles)}')
-    print(f"\nSwitching to: {org_name}  ({profile.get('description', '')})\n")
-
-    # Capture the current org BEFORE the config changes.
-    current = detect_current_org(profiles)
-    if current and current != org_name:
-        save_token_snapshot(current)
-
+        sys.exit(f'\nOrg "{org}" not found. Available: {", ".join(profiles) or "(none - run --add)"}')
+    print(f"\nSwitching to: {org}  ({profile.get('description', '')})\n")
+    write_org_env(org, profile)
     for cfg in [p for p in (MAIN_CONFIG, find_data_config()) if p]:
-        apply_profile(cfg, profile)
-
-    has_snapshot = restore_token_snapshot(org_name)
-    if not has_snapshot:
-        clear_token_cache()
-        print("  No saved tokens for this org - you will need to log in once.")
-
+        apply_profile(cfg, org, profile)
+    signed_in = has_tokens(org)
+    if not signed_in:
+        print("  No saved sign-in for this org yet.")
+        signed_in = login(org)
+    if not restart:
+        return
     aumid = get_claude_aumid()  # before the kill, while the package query still works
     kill_claude()
     launch_claude(aumid)
-    msg = ("Claude Desktop is restarting with saved tokens - no login required." if has_snapshot else
-           "Claude Desktop is restarting - log in to the MCPs once and future switches will be automatic.")
+    msg = ("Claude Desktop is restarting with this org's saved sign-in." if signed_in else
+           "Claude Desktop is restarting; it will open the browser to sign in.")
     print(f"\nDone. {msg}\n")
 
 
@@ -307,7 +301,6 @@ def is_port_available(port):
 
 
 def find_open_ports(count, start_port=8898):
-    """One OAuth callback listener port per MCP server, scanned rather than hardcoded."""
     ports, port = [], start_port
     while len(ports) < count:
         if port > 65535:
@@ -343,66 +336,22 @@ def select_servers(servers):
     print("\n  Available MCP servers:\n")
     for i, s in enumerate(servers, 1):
         print(f"    {i:>2}.  {s['name']}")
-    print("")
-    if len(servers) <= MAX_SERVERS:
-        print(f"  All {len(servers)} servers will be configured (within the 20-server OAuth limit).\n")
-        return servers
-    print(f"  Your IDMC OAuth client supports a maximum of {MAX_SERVERS} redirect URIs.")
-    print(f"  Select exactly {MAX_SERVERS} servers by entering their numbers (comma or space separated).\n")
+    print("\n  Only pick servers your OAuth client will be granted. Each one asks for a sign-in the first time.\n")
     while True:
-        text = ask(f"  Enter {MAX_SERVERS} server numbers (e.g. 1, 3, 5-10, 12): ")
+        text = ask("  Server numbers (e.g. 1, 3, 5-10) or Enter for all: ")
         if not text:
-            sys.exit("\n  Cancelled.\n")
+            return servers
         idx, invalid = parse_selection(text, len(servers))
         if invalid:
             print(f"  Invalid numbers: {', '.join(map(str, invalid))} - must be between 1 and {len(servers)}. Try again.\n")
             continue
-        if len(idx) != MAX_SERVERS:
-            print(f"  Selected {len(idx)} server(s) - you must select exactly {MAX_SERVERS}. Try again.\n")
+        if not idx:
             continue
         chosen = [servers[n - 1] for n in idx]
         print("\n  Selected servers:")
         for s in chosen:
             print(f"    - {s['name']}")
-        print("")
         return chosen
-
-
-def build_mcp_servers(servers, ports, client_id, windows=IS_WIN):
-    """One mcp-remote entry per server, each on its own port (Windows wraps npx in cmd /c)."""
-    out = {}
-    for s, port in zip(servers, ports):
-        args = ["-y", "mcp-remote", s["url"], str(port), "--static-oauth-client-info", _cid_arg(client_id)]
-        out[s["name"]] = {"command": "cmd", "args": ["/c", "npx", *args]} if windows else {"command": "npx", "args": args}
-    return out
-
-
-def setup_config():
-    """First run: registry -> pick servers -> scan ports -> print redirect URIs -> client id -> write config."""
-    print("\n  Setting up Claude Desktop MCP config...\n")
-    domain = ask("  IDMC host (e.g. dmp-us.informaticacloud.com):  ")
-    if not domain:
-        sys.exit("\n  Cancelled.\n")
-    print("\n  Fetching MCP servers from registry...", end="", flush=True)
-    try:
-        all_servers = fetch_mcp_servers(domain)
-        print(f" found {len(all_servers)} servers\n")
-    except Exception:
-        sys.exit(" failed - registry unreachable. Check your IDMC host.\n")
-    servers = select_servers(all_servers)
-    print("  Scanning for available ports...", end="", flush=True)
-    ports = find_open_ports(len(servers))
-    print(f" found {len(ports)} open ports\n")
-    print("  Register these redirect URIs in your IDMC OAuth client (Public type, Auth Code + PKCE):\n")
-    print("  " + ", ".join(f"http://127.0.0.1:{p}/oauth/callback" for p in ports) + "\n")
-    client_id = ask("  OAuth Client ID (create the client in IDMC first, then paste here): ")
-    if not client_id:
-        sys.exit("\n  Cancelled.\n")
-    if os.path.exists(MAIN_CONFIG):
-        backup_config(MAIN_CONFIG)
-    os.makedirs(os.path.dirname(MAIN_CONFIG), exist_ok=True)
-    _write_json(MAIN_CONFIG, {"mcpServers": build_mcp_servers(servers, ports, client_id)})
-    print("\n  Wrote:", MAIN_CONFIG)
 
 
 def load_profiles():
@@ -412,50 +361,63 @@ def load_profiles():
 
 
 def save_profiles(data):
-    os.makedirs(STATE_DIR, exist_ok=True)
-    _write_json(PROFILES_PATH, data)
-    if not IS_WIN:
-        os.chmod(PROFILES_PATH, 0o600)  # holds a password
+    _write_json(PROFILES_PATH, data, private=True)  # may hold the CLAIRE agent password
 
 
 def add_new_org():
     import getpass
-    if not os.path.exists(MAIN_CONFIG):
-        setup_config()
     existing = load_profiles()
-    print("\n  Add an org profile\n")
+    print("\n  Add an IDMC org\n")
+    domain = ask("  IDMC host (e.g. dmp-us.informaticacloud.com):  ")
+    if not domain:
+        sys.exit("\n  Cancelled.\n")
+    print("\n  Fetching MCP servers from registry...", end="", flush=True)
+    try:
+        all_servers = fetch_mcp_servers(domain)
+        print(f" found {len(all_servers)} servers")
+    except Exception:
+        sys.exit(" failed - registry unreachable. Check your IDMC host.\n")
+    servers = select_servers(all_servers)
+    base, contexts = split_contexts(servers)
+    used = {p.get("callback_port") for p in existing.get("profiles", {}).values()}
+    port = next(p for p in find_open_ports(len(used) + 1) if p not in used)
+    print("\n  In IDMC: Administrator > OAuth2 Clients > New: type Public, grant Authorization Code, PKCE on,")
+    print("  give it the servers above, and register this ONE redirect URI:\n")
+    print(f"    http://127.0.0.1:{port}/oauth/callback\n")
+    client_id = ask("  OAuth Client ID (create the client first, then paste here): ")
     key = ask("  Profile name (e.g. my-org):                    ")
     description = ask("  Description (e.g. My Org - US):                ")
-    domain = ask("  IDMC host (e.g. dmp-us.informaticacloud.com):  ")
-    client_id = ask("  OAuth Client ID:                                ")
+    writes = ask("  Offer tools that CHANGE the org? [y/N]:        ").lower() == "y"
+    print("\n  Optional: the CLAIRE agent tool logs in with a user name and password (Enter to skip).")
     username = ask("  IDMC username:                                  ")
-    pw = getpass.getpass("  IDMC password (hidden):                         ")
-    if not (key and domain and client_id and username):
-        sys.exit("\n  Cancelled - profile name, host, client ID, and username are required.\n")
-    existing.setdefault("profiles", {})[key] = {
-        "description": description or key,
-        "mcp_client_id": client_id,
-        "mcp_base_url": f"https://mcp.{domain}",
-        "claire_agent": {
+    pw = getpass.getpass("  IDMC password (hidden):                         ") if username else ""
+    if not (key and client_id):
+        sys.exit("\n  Cancelled - profile name and client ID are required.\n")
+    org_dir(key)  # validates the name
+    prof = {"description": description or key, "mcp_client_id": client_id, "mcp_base_url": base,
+            "mcp_contexts": contexts, "callback_port": port, "allow_writes": writes}
+    if username:
+        prof["claire_agent"] = {
             "username": username,
             "password": pw,
             "identity_url": f"https://{domain}/identity-service",
             "client_id": "cdlg_app",  # fixed id for the CLAIRE agent tool, not the MCP OAuth client
             "claire_api_url": f"https://claire-gpt-api.{domain}",
-        },
-    }
+        }
+    existing.setdefault("profiles", {})[key] = prof
     save_profiles(existing)
-    print(f'\n  Org "{key}" added.')
-    print(f"  Run: python3 switch_org.py {key}\n")
+    print(f'\n  Org "{key}" added. Switch to it with: python3 switch_org.py {key}\n')
 
 
 def list_orgs(profiles):
-    """Non-interactive listing (no secrets) for /switch-org --list."""
+    """Non-interactive listing (no secrets)."""
     current = detect_current_org(profiles)
     if not profiles:
         print("No org profiles yet. Run: python3 switch_org.py --add")
     for n, p in profiles.items():
-        print(f"  {'*' if n == current else ' '} {n:<20} {p.get('description', '')}")
+        flag = "*" if n == current else " "
+        signed = "signed in" if has_tokens(n) else "not signed in"
+        print(f"  {flag} {n:<20} {p.get('description', ''):<30} {len(p.get('mcp_contexts', []))} servers, {signed}")
 
 
 def main(argv):
@@ -465,6 +427,12 @@ def main(argv):
         return add_new_org()
     if arg == "--list":
         return list_orgs(profiles)
+    if arg == "--login":
+        org = argv[2] if len(argv) > 2 else detect_current_org(profiles)
+        if org not in profiles:
+            sys.exit("Name an org: python3 switch_org.py --login <org>")
+        write_org_env(org, profiles[org])
+        return None if login(org) else sys.exit(1)
     if arg:
         return switch_org(arg, profiles)
     names = list(profiles)

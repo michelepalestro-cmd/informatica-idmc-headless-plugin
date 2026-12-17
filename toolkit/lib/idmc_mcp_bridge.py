@@ -21,6 +21,12 @@ Safety:
     logged. Only https hosts are called (plain http only to 127.0.0.1 / localhost, for tests).
   * The scope is the OAuth client's: it reaches only the servers it was created for, in the one org it belongs to.
 
+Browser login (IDMC_AUTH=pkce in the client file, used by the org switcher): a Public OAuth client, Authorization Code
++ PKCE S256, no secret. Keys: IDMC_CLIENT_ID, MCP_BASE, MCP_CONTEXTS, IDMC_CALLBACK_PORT (one redirect URI
+http://127.0.0.1:<port>/oauth/callback for every server). Each server is its own OAuth resource, so each gets its own
+token, kept in IDMC_TOKEN_STORE (default <client file>.tokens.json, 0600) and refreshed with its refresh_token; a
+missing or dead token opens the browser once. `--login` signs in to every server up front.
+
 Routes (the same as idmc_mcp.py): token POST <IDMC_TOKEN_URL> grant_type=client_credentials with Basic auth; each server
 POST <MCP_BASE><context> JSON-RPC initialize -> Mcp-Session-Id -> notifications/initialized -> tools/list | tools/call,
 answers as JSON or SSE 'data:' lines. Stdlib only.
@@ -35,9 +41,12 @@ import os
 import re
 import stat
 import sys
+import secrets
 import threading
 import time
 import urllib.parse
+import webbrowser
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import idmc_http as H  # noqa: E402
@@ -103,11 +112,13 @@ def load_env(path):
             if "=" in ln and not ln.lstrip().startswith("#"):
                 k, v = ln.strip().split("=", 1)
                 env[k.strip()] = v.strip()
-    need = [k for k in ("IDMC_CLIENT_ID", "IDMC_CLIENT_SECRET", "IDMC_TOKEN_URL", "MCP_BASE", "MCP_CONTEXTS") if not env.get(k)]
+    keys = (("IDMC_CLIENT_ID", "MCP_BASE", "MCP_CONTEXTS", "IDMC_CALLBACK_PORT") if env.get("IDMC_AUTH") == "pkce" else
+            ("IDMC_CLIENT_ID", "IDMC_CLIENT_SECRET", "IDMC_TOKEN_URL", "MCP_BASE", "MCP_CONTEXTS"))
+    need = [k for k in keys if not env.get(k)]
     if need:
         return None, "The MCP client file is missing %s; run /informatica-idmc-headless:connect-mcp again." % ", ".join(need)
     for k in ("IDMC_TOKEN_URL", "MCP_BASE"):
-        if not safe_url(env[k]):
+        if k in env and not safe_url(env[k]):
             return None, "%s in the MCP client file is not an https address." % k
     return env, None
 
@@ -144,6 +155,129 @@ class Token:
                                        "password of the user who created it changed: run /informatica-idmc-headless:connect-mcp again." % r.status)
                 self.value, self.exp = j["access_token"], time.time() + float(j.get("expires_in", 3600))
             return self.value
+
+
+class PkceAuth:
+    """Browser sign-in (Authorization Code + PKCE, public client) with one token per server, cached on disk."""
+
+    def __init__(self, env, env_path, interactive=True):
+        self.client_id = env["IDMC_CLIENT_ID"]
+        self.port = int(env["IDMC_CALLBACK_PORT"])
+        self.cb_path = env.get("IDMC_CALLBACK_PATH") or "/oauth/callback"
+        self.store = os.path.expanduser(env.get("IDMC_TOKEN_STORE") or os.path.expanduser(env_path) + ".tokens.json")
+        self.interactive, self.meta, self.lock = interactive, None, threading.RLock()
+        self.toks = {}
+        if os.path.exists(self.store):
+            try:
+                with open(self.store, encoding="utf-8") as f:
+                    self.toks = json.load(f)
+            except (OSError, ValueError):
+                self.toks = {}
+
+    @property
+    def redirect(self):
+        return "http://127.0.0.1:%d%s" % (self.port, self.cb_path)
+
+    def _save(self):
+        os.makedirs(os.path.dirname(self.store) or ".", exist_ok=True)
+        fd = os.open(self.store, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(self.toks, f)
+
+    def _discover(self, url):
+        if self.meta is None:
+            u = urllib.parse.urlsplit(url)
+            pr = H.request("GET", "%s://%s/.well-known/oauth-protected-resource%s" % (u.scheme, u.netloc, u.path), {}, timeout=30).json({}) or {}
+            asb = (pr.get("authorization_servers") or [None])[0]
+            if not asb or not safe_url(asb):
+                raise RuntimeError("no authorization server advertised for %s" % url)
+            self.meta = H.request("GET", asb.rstrip("/") + "/.well-known/oauth-authorization-server", {}, timeout=30).json({}) or {}
+            self.meta["scope"] = " ".join(pr.get("scopes_supported") or ["mcp:tools:read"])
+            if not (safe_url(self.meta.get("authorization_endpoint")) and safe_url(self.meta.get("token_endpoint"))):
+                raise RuntimeError("authorization server metadata has no https endpoints")
+        return self.meta
+
+    def _token_post(self, url, fields):
+        r = H.request("POST", self._discover(url)["token_endpoint"], {}, raw=urllib.parse.urlencode(fields).encode(),
+                      ctype="application/x-www-form-urlencoded", timeout=30)
+        return (r.json({}) or {}) if r.ok else {}
+
+    def _keep(self, ctx, j):
+        self.toks[ctx] = {"access_token": j["access_token"], "exp": time.time() + float(j.get("expires_in", 3600)),
+                          "refresh_token": j.get("refresh_token") or (self.toks.get(ctx) or {}).get("refresh_token")}
+        self._save()
+        return j["access_token"]
+
+    def _browser_login(self, ctx, url):
+        if not self.interactive:
+            raise RuntimeError("%s: not signed in. Run the org switcher's --login (or the bridge with --login)." % ctx)
+        meta = self._discover(url)
+        ver = secrets.token_urlsafe(64)
+        chal = base64.urlsafe_b64encode(hashlib.sha256(ver.encode()).digest()).rstrip(b"=").decode()
+        state, got, path = secrets.token_urlsafe(16), {}, self.cb_path
+
+        class CB(BaseHTTPRequestHandler):
+            def do_GET(self):
+                q = urllib.parse.urlsplit(self.path)
+                if q.path == path:
+                    got.update({k: v[0] for k, v in urllib.parse.parse_qs(q.query).items()})
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.end_headers()
+                self.wfile.write(b"IDMC sign-in received. You can close this tab.")
+
+            def log_message(self, *a):
+                pass
+
+        try:
+            srv = HTTPServer(("127.0.0.1", self.port), CB)
+        except OSError as e:
+            raise RuntimeError("callback port %d is busy (%s); free it or pick another port in the org profile" % (self.port, e))
+        srv.timeout = 1
+        q = {"response_type": "code", "client_id": self.client_id, "redirect_uri": self.redirect, "code_challenge": chal,
+             "code_challenge_method": "S256", "state": state, "scope": meta["scope"], "resource": url}
+        auth_url = meta["authorization_endpoint"] + "?" + urllib.parse.urlencode(q)
+        log("%s: opening the browser to sign in to IDMC (waiting up to 5 minutes)" % ctx)
+        log("if no browser opens, visit: " + auth_url)
+        webbrowser.open(auth_url)
+        end = time.time() + 300
+        try:
+            while time.time() < end and "code" not in got and "error" not in got:
+                srv.handle_request()
+        finally:
+            srv.server_close()
+        if got.get("error"):
+            raise RuntimeError("%s: sign-in refused: %s %s (AUTHZ_014 = redirect URI %s not registered on the client)"
+                               % (ctx, got.get("error"), got.get("error_description", ""), self.redirect))
+        if "code" not in got or got.get("state") != state:
+            raise RuntimeError("%s: no sign-in received within 5 minutes" % ctx)
+        j = self._token_post(url, {"grant_type": "authorization_code", "client_id": self.client_id, "code": got["code"],
+                                   "redirect_uri": self.redirect, "code_verifier": ver, "resource": url})
+        if not j.get("access_token"):
+            raise RuntimeError("%s: the code could not be exchanged for a token" % ctx)
+        return self._keep(ctx, j)
+
+    def get(self, ctx, url, force=False):
+        with self.lock:
+            t = self.toks.get(ctx) or {}
+            if not force and t.get("access_token") and time.time() < t.get("exp", 0) - 300:
+                return t["access_token"]
+            if t.get("refresh_token"):
+                j = self._token_post(url, {"grant_type": "refresh_token", "client_id": self.client_id,
+                                           "refresh_token": t["refresh_token"], "resource": url})
+                if j.get("access_token"):
+                    return self._keep(ctx, j)
+            return self._browser_login(ctx, url)
+
+
+class ServerToken:
+    """The Token interface (get(force)) for one server's PKCE token."""
+
+    def __init__(self, auth, ctx, url):
+        self.auth, self.ctx, self.url = auth, ctx, url
+
+    def get(self, force=False):
+        return self.auth.get(self.ctx, self.url, force)
 
 
 class Remote:
@@ -192,8 +326,8 @@ class Remote:
 
 
 class Bridge:
-    def __init__(self, env_path):
-        self.env_path = env_path
+    def __init__(self, env_path, interactive=True):
+        self.env_path, self.interactive = env_path, interactive
         self.tools, self.route, self.notes, self.loaded = [], {}, [], False
         self.allow_writes, self.org = False, ""
 
@@ -207,14 +341,15 @@ class Bridge:
             return
         self.allow_writes = env.get("IDMC_MCP_ALLOW_WRITES") == "1"
         self.org = env.get("IDMC_ORG_ID", "")
-        token = Token(env)
+        pkce = PkceAuth(env, self.env_path, self.interactive) if env.get("IDMC_AUTH") == "pkce" else None
+        token = None if pkce else Token(env)
         base = env["MCP_BASE"].rstrip("/") + "/"
         hidden = 0
         for ctx in [c.strip() for c in env["MCP_CONTEXTS"].split(",") if c.strip()]:
             if not re.fullmatch(r"[a-z0-9_-]+", ctx):
                 self.notes.append("skipped server context %r (not a context name)" % ctx)
                 continue
-            rem = Remote(ctx, base + ctx, token)
+            rem = Remote(ctx, base + ctx, ServerToken(pkce, ctx, base + ctx) if pkce else token)
             try:
                 listed = rem.request("tools/list", {}).get("tools") or []
             except RuntimeError as e:
@@ -313,9 +448,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--env", default=os.environ.get("IDMC_MCP_ENV_FILE") or DEFAULT_ENV)
     ap.add_argument("--check", action="store_true", help="print what would be offered, then exit")
+    ap.add_argument("--login", action="store_true", help="browser sign-in to every server now (IDMC_AUTH=pkce), then exit")
     a = ap.parse_args()
     b = Bridge(a.env)
-    if a.check:
+    if a.check or a.login:
         H.safe_console()
         b.load()
         print(b.status())
