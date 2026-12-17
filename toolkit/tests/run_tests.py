@@ -70,7 +70,8 @@ def run(args, cwd=ROOT, home=None):
             env.pop(k, None)
         env["IDMC_CACHE_DIR"] = os.path.join(home, ".idmc_session")
         env["MAPGEN_STATE_DIR"] = os.path.join(home, ".idmc_mapgen")
-    r = subprocess.run([PY] + args, cwd=cwd, env=env, capture_output=True, text=True, timeout=300)
+    r = subprocess.run([PY] + args, cwd=cwd, env=env, capture_output=True, text=True, timeout=300,
+                       stdin=subprocess.DEVNULL)  # never a terminal, wherever the suite runs
     return r.returncode, r.stdout + r.stderr
 
 
@@ -412,7 +413,8 @@ def _():
     rc, out = run(["toolkit/check_login.py"], home=home)
     f = os.path.join(home, ".idmc_toolkit", "IDMC_LOGIN.txt")
     assert os.path.isfile(f), "login file not created: " + out[-300:]
-    assert oct(os.stat(f).st_mode & 0o777) == "0o600", "mode is " + oct(os.stat(f).st_mode & 0o777)
+    if os.name == "posix":  # Windows has no Unix file modes
+        assert oct(os.stat(f).st_mode & 0o777) == "0o600", "mode is " + oct(os.stat(f).st_mode & 0o777)
     assert "Fill in" in out, out[-300:]
     assert not os.path.exists(p("toolkit", "IDMC_LOGIN.txt"))
     rc2, out2 = run(["toolkit/setup/check_setup.py"], home=home)

@@ -113,8 +113,23 @@ def ask(prompt, secret=False):
         sys.exit(130)
 
 
-def guided_setup(f):
+def has_terminal():
+    """A person can type here. On Windows the NUL device also says isatty(), so ask for a real console."""
     if not sys.stdin.isatty():
+        return False
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        import msvcrt
+        mode = ctypes.c_ulong()
+        return bool(ctypes.windll.kernel32.GetConsoleMode(msvcrt.get_osfhandle(sys.stdin.fileno()), ctypes.byref(mode)))
+    except (OSError, AttributeError, ValueError):
+        return False
+
+
+def guided_setup(f):
+    if not has_terminal():
         say("--setup needs a terminal you can type in. Open a terminal window and run:")
         say(f"  {Path(sys.executable).name} \"{Path(__file__).resolve()}\" --setup")
         say(f"Or open your login file in a text editor and fill it in:\n  {open_hint(f)}")

@@ -450,7 +450,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="print what would be offered, then exit")
     ap.add_argument("--login", action="store_true", help="browser sign-in to every server now (IDMC_AUTH=pkce), then exit")
     a = ap.parse_args()
-    b = Bridge(a.env)
+    b = Bridge(a.env, interactive=not a.check)  # --check never opens a browser
     if a.check or a.login:
         H.safe_console()
         b.load()

@@ -43,31 +43,37 @@
      "signature": "prompt, secret=False"
     },
     {
-     "doc": "",
+     "doc": "A person can type here. On Windows the NUL device also says isatty(), so ask for a real console.",
      "line": 116,
+     "name": "has_terminal",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 131,
      "name": "guided_setup",
      "signature": "f"
     },
     {
      "doc": "",
-     "line": 175,
+     "line": 190,
      "name": "explain_failure",
      "signature": "text"
     },
     {
      "doc": "",
-     "line": 200,
+     "line": 215,
      "name": "summarize",
      "signature": "w"
     },
     {
      "doc": "",
-     "line": 215,
+     "line": 230,
      "name": "main",
      "signature": ""
     }
    ],
-   "sha256": "bb53e98f22ef8d6c"
+   "sha256": "395145ef99e33cae"
   },
   "toolkit/lib/idmc_cai_publish.py": {
    "classes": [],
@@ -710,7 +716,7 @@
      "signature": ""
     }
    ],
-   "sha256": "92196e9f0f4a852f"
+   "sha256": "ea6ff1834da28ef3"
   },
   "toolkit/lib/idmc_metering.py": {
    "classes": [],
