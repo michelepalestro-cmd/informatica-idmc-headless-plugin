@@ -1,5 +1,5 @@
 #!/bin/sh
 # macOS/Linux launcher for the IDMC Org Switcher.
-# Usage: ./switch-org.sh [org-name | --add]
+# Usage: ./switch-org.sh [org-name | --add | --list]
 cd "$(dirname "$0")"
-node switch-org.js "$@"
+python3 switch_org.py "$@"

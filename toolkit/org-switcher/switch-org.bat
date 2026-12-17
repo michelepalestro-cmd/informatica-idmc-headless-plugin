@@ -1,3 +1,3 @@
 @echo off
-node "%~dp0switch-org.js" %*
+python "%~dp0switch_org.py" %*
 pause

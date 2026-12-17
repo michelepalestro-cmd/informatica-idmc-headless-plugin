@@ -133,6 +133,15 @@ def _t_validate_index():
     assert r.returncode == 0, (r.stdout + r.stderr)[-800:]
 
 
+@test("org switcher: profiles, config rewrite and token snapshots work offline, state stays outside the plugin")
+def _t_org_switcher():
+    r = subprocess.run([PY, os.path.join(ROOT, "toolkit", "org-switcher", "test_switch_org.py")], capture_output=True,
+                       text=True, env=dict(ENV, ORG_SWITCHER_OFFLINE="1"))
+    assert r.returncode == 0, (r.stdout + r.stderr)[-800:]
+    stray = [f for f in os.listdir(os.path.join(ROOT, "toolkit", "org-switcher")) if f in ("org-profiles.json", "org-snapshots")]
+    assert not stray, stray
+
+
 @test("skills: every skill folder has a valid SKILL.md and the router names every area skill")
 def _():
     have = sorted(d for d in os.listdir(p("skills")) if os.path.isdir(p("skills", d)))

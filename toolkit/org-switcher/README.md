@@ -1,6 +1,6 @@
 # IDMC Org Switcher for Claude Desktop
 
-> Bundled in the IDMC MP plugin with permission from the author, Errick Coughlin ([errcoughsf/idmc-org-switcher](https://github.com/errcoughsf/idmc-org-switcher)). In Claude Code use `/switch-org`. **Plugin change:** `org-profiles.json` and `org-snapshots/` live in `~/.idmc_toolkit/org-switcher/` (set `IDMC_ORG_SWITCHER_HOME` to change), not next to the script. Copy the example there instead of into this folder.
+> Bundled in the IDMC MP plugin with permission from the author, Errick Coughlin ([errcoughsf/idmc-org-switcher](https://github.com/errcoughsf/idmc-org-switcher)). Python port; in Claude Code use `/switch-org`. **Plugin change:** `org-profiles.json` and `org-snapshots/` live in `~/.idmc_toolkit/org-switcher/` (set `IDMC_ORG_SWITCHER_HOME` to change), not next to the script. Copy the example there instead of into this folder.
 
 Switches Claude Desktop between multiple IDMC orgs by updating the MCP config and restarting Claude. After the first login per org, switching is fully automatic — no browser tabs.
 
@@ -8,7 +8,7 @@ Supports **Windows** and **macOS** *(macOS support is untested — feedback welc
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org) v18 or later
+- Python 3.8 or later (standard library only). Claude Desktop's MCP entries use `npx mcp-remote`, so Claude Desktop needs Node.js; this tool does not.
 - Claude Desktop installed
 - Administrator access to each IDMC org you want to switch between
 
@@ -22,8 +22,9 @@ Supports **Windows** and **macOS** *(macOS support is untested — feedback welc
 ```
 git clone https://github.com/errcoughsf/idmc-org-switcher.git
 cd idmc-org-switcher
+mkdir %USERPROFILE%\.idmc_toolkit\org-switcher
 copy org-profiles.example.json %USERPROFILE%\.idmc_toolkit\org-switcher\org-profiles.json
-node switch-org.js --add
+python3 switch_org.py --add
 ```
 
 **macOS:**
@@ -31,7 +32,7 @@ node switch-org.js --add
 git clone https://github.com/errcoughsf/idmc-org-switcher.git
 cd idmc-org-switcher
 mkdir -p ~/.idmc_toolkit/org-switcher && cp org-profiles.example.json ~/.idmc_toolkit/org-switcher/org-profiles.json
-node switch-org.js --add
+python3 switch_org.py --add
 ```
 
 If `claude_desktop_config.json` doesn't exist yet, the wizard sets it up automatically:
@@ -81,15 +82,15 @@ Using the redirect URIs printed in Step 1:
 
 Back in the terminal, the wizard will ask for your Client ID and IDMC login credentials. Once complete, your first org is configured.
 
-Run `node switch-org.js --add` again for each additional org.
+Run `python3 switch_org.py --add` again for each additional org.
 
 ---
 
 ## Switching orgs
 
 ```
-node switch-org.js my-org-name
-node switch-org.js another-org
+python3 switch_org.py my-org-name
+python3 switch_org.py another-org
 ```
 
 Or use the interactive menu launcher:
@@ -101,7 +102,7 @@ Or use the interactive menu launcher:
 ## Adding another org later
 
 ```
-node switch-org.js --add
+python3 switch_org.py --add
 ```
 
 Or choose `[a]` from the interactive menu.

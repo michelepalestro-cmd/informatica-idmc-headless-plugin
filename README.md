@@ -80,7 +80,7 @@ Behind the skills:
   [knowledge/00-start-here](knowledge/00-start-here/README.md).
 - **A Python toolkit** (standard library only): login with a lockout guard, org proof, a headless mapping generator, and
   rebuildable demo blueprints such as [customer mastering from a CSV](toolkit/demos/customer_master_csv/README.md).
-- **An org switcher** (`/informatica-idmc-headless:switch-org`, by Errick Coughlin) for Claude Desktop: one profile per IDMC org, saved OAuth tokens per org, a wizard that picks up to 20 MCP servers and prints the redirect URIs. Needs Node.js 18+.
+- **An org switcher** (`/informatica-idmc-headless:switch-org`, Python port of the tool by Errick Coughlin) for Claude Desktop: one profile per IDMC org, saved OAuth tokens per org, a wizard that picks up to 20 MCP servers and prints the redirect URIs. Standard-library Python.
 - **An MCP bridge** that turns your org's managed MCP servers into Claude's own tools after `/informatica-idmc-headless:connect-mcp`,
   read-only unless you choose otherwise.
 - **A Control Tower** (`/informatica-idmc-headless:control-tower`): a local dashboard at 127.0.0.1 that shows each

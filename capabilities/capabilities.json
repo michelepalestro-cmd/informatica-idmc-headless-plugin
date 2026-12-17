@@ -825,14 +825,14 @@
       "command": "switch-org",
       "routes": [
         {
-          "kind": "node",
-          "status": "unverified",
+          "kind": "python",
+          "status": "documented",
           "preferred": true,
-          "note": "Errick Coughlin's switch-org.js (Node 18+); state in ~/.idmc_toolkit/org-switcher; not yet run from this repo"
+          "note": "toolkit/org-switcher/switch_org.py (stdlib Python port of Errick Coughlin's tool); unit, file and live-registry tests pass; a real switch is not yet exercised"
         }
       ],
       "toolkit_refs": [
-        "toolkit/org-switcher/switch-org.js",
+        "toolkit/org-switcher/switch_org.py",
         "toolkit/org-switcher/README.md"
       ],
       "knowledge_refs": [
@@ -844,8 +844,7 @@
         "mcp"
       ],
       "requires": [
-        "org_verified",
-        "nodejs_18"
+        "org_verified"
       ],
       "risk": "write",
       "approval": "user_confirms_desktop_restart",
