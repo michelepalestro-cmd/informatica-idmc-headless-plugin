@@ -807,6 +807,56 @@
         "source": "L-MCP-018, L-MCP-020, L-MCP-162, L-MCP-163",
         "last_verified": "2026-12-15"
       }
+    },
+    {
+      "id": "mcp.org.switch",
+      "domain": "claire_mcp",
+      "summary": "Switch Claude Desktop between IDMC orgs: per-org MCP profile (client id + up to 20 servers), saved mcp-remote OAuth tokens per org, wizard that reads the MCP registry and prints redirect URIs; restarts Claude Desktop.",
+      "intents": [
+        "switch org",
+        "change org",
+        "multiple orgs",
+        "org profile",
+        "add org",
+        "org switcher",
+        "claude desktop mcp"
+      ],
+      "skill": "skills/idmc-claire-mcp/SKILL.md",
+      "command": "switch-org",
+      "routes": [
+        {
+          "kind": "node",
+          "status": "unverified",
+          "preferred": true,
+          "note": "Errick Coughlin's switch-org.js (Node 18+); state in ~/.idmc_toolkit/org-switcher; not yet run from this repo"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/org-switcher/switch-org.js",
+        "toolkit/org-switcher/README.md"
+      ],
+      "knowledge_refs": [
+        "knowledge/11-mcp-claire/02-mcp-auth-oauth-clients.md"
+      ],
+      "lesson_tags": [
+        "claire-mcp",
+        "oauth",
+        "mcp"
+      ],
+      "requires": [
+        "org_verified",
+        "nodejs_18"
+      ],
+      "risk": "write",
+      "approval": "user_confirms_desktop_restart",
+      "verification": [
+        "active_org_detected_in_desktop_config",
+        "one_read_only_tool_call"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "github.com/errcoughsf/idmc-org-switcher README"
+      }
     }
   ]
 }

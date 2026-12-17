@@ -76,6 +76,11 @@
    "path": "commands/save-lesson.md"
   },
   {
+   "description": "Switch Claude between IDMC orgs (MCP config + saved OAuth tokens), list orgs, or add a new org",
+   "name": "switch-org",
+   "path": "commands/switch-org.md"
+  },
+  {
    "description": "Review a Secure Agent's health and sizing, then recommend (and on your yes apply) tuning",
    "name": "tune-agent",
    "path": "commands/tune-agent.md"
@@ -83,7 +88,7 @@
  ],
  "generated_by": "toolkit/tools/build_toolkit_index.py",
  "hashes": {
-  "capabilities.json": "ef75ae33acd80e5c",
+  "capabilities.json": "0ff63bb076f21705",
   "lessons.jsonl": "27ea09a1612d91dd",
   "toolkit.json": "d5d33e27c790dbf0"
  },
@@ -162,6 +167,11 @@
   {
    "domain": "claire_mcp",
    "id": "mcp.connect.oauth_client",
+   "risk": "write"
+  },
+  {
+   "domain": "claire_mcp",
+   "id": "mcp.org.switch",
    "risk": "write"
   }
  ],

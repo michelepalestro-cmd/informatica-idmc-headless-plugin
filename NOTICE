@@ -1,0 +1,5 @@
+# Notices
+
+
+toolkit/org-switcher/ is the IDMC Org Switcher by Errick Coughlin (https://github.com/errcoughsf/idmc-org-switcher),
+included with the author's permission. Changes: profiles and token snapshots moved to ~/.idmc_toolkit/org-switcher/.

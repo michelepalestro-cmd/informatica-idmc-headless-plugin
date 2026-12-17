@@ -60,7 +60,7 @@ Say it in plain words; Claude picks the skill, the API or MCP route, and the les
 
 | Area | Skill | Commands | For example |
 |---|---|---|---|
-| Rules, login, routing, errors | `informatica-idmc-headless` | `connect`, `health-check`, `fix-error`, `save-lesson` | "why does this fail: `<error>`" |
+| Rules, login, routing, errors | `informatica-idmc-headless` | `connect`, `switch-org`, `health-check`, `fix-error`, `save-lesson` | "why does this fail: `<error>`" |
 | Secure Agent and runtime environments | `idmc-secure-agent` | `tune-agent` | "install an agent on my VM and tune it" |
 | Connections to any system | `idmc-connections` | | "connect to our Snowflake account" |
 | Mappings, tasks, taskflows (CDI) | `idmc-cdi` | `new-pipeline`, `optimize` | "build a nightly pipeline from `<source>` to `<target>`" |
@@ -80,6 +80,7 @@ Behind the skills:
   [knowledge/00-start-here](knowledge/00-start-here/README.md).
 - **A Python toolkit** (standard library only): login with a lockout guard, org proof, a headless mapping generator, and
   rebuildable demo blueprints such as [customer mastering from a CSV](toolkit/demos/customer_master_csv/README.md).
+- **An org switcher** (`/informatica-idmc-headless:switch-org`, by Errick Coughlin) for Claude Desktop: one profile per IDMC org, saved OAuth tokens per org, a wizard that picks up to 20 MCP servers and prints the redirect URIs. Needs Node.js 18+.
 - **An MCP bridge** that turns your org's managed MCP servers into Claude's own tools after `/informatica-idmc-headless:connect-mcp`,
   read-only unless you choose otherwise.
 - **A Control Tower** (`/informatica-idmc-headless:control-tower`): a local dashboard at 127.0.0.1 that shows each

@@ -49,3 +49,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Org switcher per-user state (normally lives in ~/.idmc_toolkit/org-switcher)
+toolkit/org-switcher/org-profiles.json
+toolkit/org-switcher/org-snapshots/
