@@ -133,13 +133,16 @@ def _t_validate_index():
     assert r.returncode == 0, (r.stdout + r.stderr)[-800:]
 
 
-@test("org switcher: profiles, Desktop config, browser sign-in (fake IDMC) and saved tokens work offline, state stays outside the plugin")
+@test("US-21 switch-org: two orgs A -> B -> A in Claude Desktop, browser sign-in once per org, no Node.js, state outside the plugin")
 def _t_org_switcher():
     r = subprocess.run([PY, os.path.join(ROOT, "toolkit", "org-switcher", "test_switch_org.py")], capture_output=True,
                        text=True, env=dict(ENV, ORG_SWITCHER_OFFLINE="1"))
     assert r.returncode == 0, (r.stdout + r.stderr)[-800:]
     stray = [f for f in os.listdir(os.path.join(ROOT, "toolkit", "org-switcher")) if f in ("org-profiles.json", "org-snapshots")]
     assert not stray, stray
+    assert "Story" in r.stdout + r.stderr and " ... ok" in r.stdout + r.stderr, (r.stdout + r.stderr)[-400:]
+    js = [f for d, _, fs in os.walk(ROOT) if ".git" not in d for f in fs if f.endswith((".js", ".mjs", ".cjs")) or f == "package.json"]
+    assert not js, js
 
 
 @test("skills: every skill folder has a valid SKILL.md and the router names every area skill")

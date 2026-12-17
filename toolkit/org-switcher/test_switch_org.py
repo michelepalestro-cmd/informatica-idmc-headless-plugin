@@ -234,6 +234,55 @@ class Pkce(unittest.TestCase):
         self.assertIn("server jobmanagement: 2 tools", r.stdout)
 
 
+class Story(Pkce):
+    """US-21: a user with two orgs switches Claude Desktop A -> B -> A; the way back needs no browser."""
+
+    def test_us21_switch_two_orgs_and_back(self):
+        import contextlib
+        import io
+        home = os.path.join(self.dir, "home")
+        cfg = os.path.join(self.dir, "claude_desktop_config.json")
+        so._write_json(cfg, {"mcpServers": {
+            "my-other-tool": {"command": "uvx", "args": ["x"]},
+            "idmc-jobs": {"command": "cmd", "args": ["/c", "npx", "-y", "mcp-remote", "https://mcp.x/jobs", "8898"]}}})
+        env = dict(l.split("=", 1) for l in open(self.env).read().split())
+        saved = (so.MAIN_CONFIG, so.ORGS_DIR, so.PROFILES_PATH, so.login, so.find_data_config)
+        so.MAIN_CONFIG, so.ORGS_DIR = cfg, os.path.join(home, "orgs")
+        so.PROFILES_PATH, so.find_data_config = os.path.join(home, "org-profiles.json"), lambda: None
+        browser = []
+        real_open = br.webbrowser.open
+        br.webbrowser.open = lambda url: (browser.append(url), real_open(url))
+        so.login = lambda org: len(br.Bridge(so.env_path(org)).list_tools()) > 1
+        try:
+            base = {"mcp_client_id": "CID", "mcp_base_url": env["MCP_BASE"], "mcp_contexts": ["jobmanagement"]}
+            so.save_profiles({"profiles": {"org-a": dict(base, description="Org A", callback_port=int(env["IDMC_CALLBACK_PORT"])),
+                                           "org-b": dict(base, description="Org B", callback_port=int(env["IDMC_CALLBACK_PORT"]))}})
+            profiles = so.load_profiles()["profiles"]
+            with contextlib.redirect_stdout(io.StringIO()):
+                so.switch_org("org-a", profiles, restart=False)
+            self.assertEqual(len(browser), 1, "first visit to org-a signs in once")
+            c = so._read_json(cfg)
+            self.assertEqual(sorted(c["mcpServers"]), ["idmc", "my-other-tool"])
+            self.assertNotIn("npx", json.dumps(c))
+            self.assertEqual(so.detect_current_org(profiles, cfg), "org-a")
+            with contextlib.redirect_stdout(io.StringIO()):
+                so.switch_org("org-b", profiles, restart=False)
+            self.assertEqual((so.detect_current_org(profiles, cfg), len(browser)), ("org-b", 2))
+            with contextlib.redirect_stdout(io.StringIO()):
+                so.switch_org("org-a", profiles, restart=False)
+            self.assertEqual((so.detect_current_org(profiles, cfg), len(browser)), ("org-a", 2), "switching back: no browser")
+            tools = br.Bridge(so.env_path("org-a"), interactive=False).list_tools()  # what Desktop sees after restart
+            self.assertIn("jobs_get_thing", {t["name"] for t in tools})
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                so.list_orgs(profiles)
+            self.assertRegex(out.getvalue(), r"\* org-a .*signed in")
+            self.assertNotIn("CID", out.getvalue())
+        finally:
+            so.MAIN_CONFIG, so.ORGS_DIR, so.PROFILES_PATH, so.login, so.find_data_config = saved
+            br.webbrowser.open = real_open
+
+
 @unittest.skipIf(os.environ.get("ORG_SWITCHER_OFFLINE"), "offline")
 class Live(unittest.TestCase):
     def test_registry_and_discovery(self):
