@@ -4,7 +4,7 @@ All scripts are in `idmc/`, standard-library Python 3.10+, Windows or macOS/Linu
 `--execute --expect-org <orgIdV3>` is given. Your settings live OUTSIDE the toolkit in `~/.idmc_toolkit/lic/`.
 
 ## 0. The Control Tower (optional, recommended)
-`python ../../tools/okf_tower/tower.py --open` -> http://127.0.0.1:8765. Every script below writes its steps there.
+`python ../../okf_tower/tower.py --open` -> http://127.0.0.1:8765/#runs. Every script below writes its steps there.
 
 ## 1. Install a Secure Agent on this computer
 Why: the files live on this computer, and only an agent installed here can read them (L-CONN-067).

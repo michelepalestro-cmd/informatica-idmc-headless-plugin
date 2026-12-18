@@ -82,7 +82,7 @@ def ask(title, detail="", risk="write", timeout=None, auto=False):
     if auto or os.environ.get("IDMC_MP_AUTO_APPROVE") == "1":
         emit("decision", f"Auto-approved: {title}", ref=ev["id"], decision="approve", by="process:auto", status="ok")
         return True
-    print(f"WAITING FOR APPROVAL in the Control Tower (http://127.0.0.1:8765): {title}", flush=True)
+    print(f"WAITING FOR APPROVAL in the Control Tower (http://127.0.0.1:8765/#runs): {title}", flush=True)
     t0 = time.time()
     while timeout is None or time.time() - t0 < timeout:
         for ln in reversed(EVENTS.read_text(encoding="utf-8").splitlines()[-400:]):
@@ -102,7 +102,7 @@ def cmd_goal(a):
     TOWER.mkdir(parents=True, exist_ok=True)
     CURRENT.write_text(json.dumps({"run": rid, "goal": a.text, "started": okf_lib.iso()}), encoding="utf-8")
     emit("goal", a.text)
-    print(f"Control Tower run {rid} started. Dashboard: python tower.py  ->  http://127.0.0.1:8765")
+    print(f"Control Tower run {rid} started. Dashboard: python tower.py  ->  http://127.0.0.1:8765/#runs")
 
 
 def cmd_plan(a):

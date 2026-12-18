@@ -83,7 +83,7 @@ Behind the skills:
 - **An org switcher** (`/informatica-idmc-headless:switch-org`, Python port and redesign of the tool by Errick Coughlin) for Claude Desktop: one profile and saved sign-in per IDMC org, all of an org's MCP servers through the plugin's Python bridge with browser sign-in (one redirect URI, no 20-server limit). No Node.js.
 - **An MCP bridge** that turns your org's managed MCP servers into Claude's own tools after `/informatica-idmc-headless:connect-mcp`,
   read-only unless you choose otherwise.
-- **A Control Tower** (`/informatica-idmc-headless:control-tower`): a local dashboard at 127.0.0.1 that shows each
+- **A Control Tower** (`/informatica-idmc-headless:control-tower`): the one Control Tower to use, at http://127.0.0.1:8765/#runs (left sidebar), that shows each
   IDMC step the agent takes and the lesson behind it, plus a live read-only dashboard of your org (`/org`): agents,
   connections, projects, recent job runs, IPU usage, and the data catalog: data dictionary, lineage and
   data quality scores, linked to each other. The lessons also ship as an

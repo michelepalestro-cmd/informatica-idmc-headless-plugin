@@ -339,7 +339,7 @@ def main():
         threading.Thread(target=watch_files, args=(stop,), daemon=True).start()
         threading.Thread(target=watch_idmc, args=(stop,), daemon=True).start()
     if a.open:
-        threading.Timer(0.6, lambda: webbrowser.open(url)).start()
+        threading.Timer(0.6, lambda: webbrowser.open(url + "#runs")).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
