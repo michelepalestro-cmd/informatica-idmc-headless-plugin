@@ -83,14 +83,45 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(b)
 
+    def _walk(self, rel):
+        """Serve a static walkthrough folder (TOWER_WALK_DIR) under /walk/. Read-only, no path escape."""
+        import os
+        base = os.environ.get("TOWER_WALK_DIR", "")
+        if not base or not Path(base).is_dir():
+            # built-in live walkthrough: pipeline steps from IDMC + before/after from Salesforce field history
+            if rel in ("", "index.html"):
+                return self._send(200, (PAGE.parent / "walk_live.html").read_bytes(), "text/html")
+            return self._send(404, b"not found", "text/plain")
+        root = Path(base).resolve()
+        f = (root / rel).resolve()
+        if root not in f.parents and f != root or not f.is_file():
+            return self._send(404, b"not found", "text/plain")
+        ct = {".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json"}.get(f.suffix, "application/octet-stream")
+        return self._send(200, f.read_bytes(), ct)
+
     def do_GET(self):
         u = urlparse(self.path)
         q = parse_qs(u.query)
         p = u.path
+        if p == "/walk" or p.startswith("/walk/"):
+            return self._walk(p[len("/walk"):].lstrip("/") or "index.html")
         if p in ("/pipeline", "/pipeline.html"):
             return self._send(200, PAGE.read_bytes(), "text/html")
         if p in ("/", "/index.html", "/org", "/org.html"):
             return self._send(200, (PAGE.parent / "org.html").read_bytes(), "text/html")
+        if p == "/api/walk/pipelines":
+            import walk_live as WL
+            try:
+                return self._send(200, WL.pipelines())
+            except Exception as ex:
+                return self._send(200, {"error": str(ex)})
+        if p == "/api/walk/run":
+            import walk_live as WL
+            one = lambda k: q.get(k, [""])[0]
+            try:
+                return self._send(200, WL.walk(one("name"), one("start"), one("end")))
+            except Exception as ex:
+                return self._send(200, {"error": str(ex)})
         if p == "/api/org":
             import org_view
             return self._send(200, org_view.get_all(force=q.get("refresh", ["0"])[0] == "1"))

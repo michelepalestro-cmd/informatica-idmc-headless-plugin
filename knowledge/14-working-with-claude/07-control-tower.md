@@ -63,6 +63,21 @@ Is it running? `netstat -ano | findstr 8765` shows a LISTENING line. To stop it,
 - Each step Claude takes, live, with why it took it and the proof. Each step shows lesson chips with their trust tier and freshness; stale ones are amber. A reviewer can confirm a lesson, which records a human verification.
 - While a run is open (`python toolkit/okf_tower/ct.py goal "<goal>"`), the plugin hooks record every IDMC, Salesforce and mapgen command (secrets masked).
 
+## Pipeline walkthrough (`/walk/`)
+
+Sidebar **DQ walkthrough**. Pick a pipeline and one of its runs: the page shows the run's real steps (IDMC activity
+log) and every Salesforce record that run changed, before -> after. Nothing is copied or stored; it reads live.
+
+- **Before/after comes from Salesforce Field History Tracking.** Turn it on (Setup > Object Manager > object >
+  Fields & Relationships > Set History Tracking) for the objects and fields your pipeline cleans, up to 20 per
+  object. Only runs after that point have a before and after.
+- **Salesforce login:** your own Salesforce CLI login. `sf org login web --alias <name>`, then start the Control
+  Tower with `TOWER_SF_ORG=<name>`. The plugin stores no Salesforce credentials.
+- **Time window:** history rows from the run's start to its end plus 2 minutes. IDMC's activity log `startTime` is the
+  pod's local time marked `Z`; the Control Tower uses `startTimeUtc` / `endTimeUtc`.
+- A standard lookup change (Account, Owner) is logged twice, by name and by record id; the page shows the names.
+- `TOWER_WALK_DIR=<folder with index.html>` still overrides the page with your own static walkthrough.
+
 ## Where the data comes from
 
 | Data | Source | Refresh |

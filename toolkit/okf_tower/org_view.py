@@ -97,9 +97,12 @@ def snapshot(ses) -> dict:
     runs = []
     for x in _json(ses, "v2", "/api/v2/activity/activityLog?rowLimit=200", []) or []:
         runs.append({"name": x.get("objectName"), "type": x.get("type"),
-                     "status": RUN_STATE.get(x.get("state"), "run"), "start": x.get("startTime"),
-                     "end": x.get("endTime"), "ok_rows": x.get("successTargetRows"),
-                     "failed_rows": x.get("failedTargetRows"), "error": (x.get("errorMsg") or "")[:300]})
+                     "status": RUN_STATE.get(x.get("state"), "run"), "start": x.get("startTimeUtc") or x.get("startTime"),
+                     "end": x.get("endTimeUtc") or x.get("endTime"), "ok_rows": x.get("successTargetRows"),
+                     "failed_rows": x.get("failedTargetRows"), "error": (x.get("errorMsg") or "")[:300],
+                     "steps": [{"name": e.get("objectName"), "status": RUN_STATE.get(e.get("state"), "run"),
+                                "rows": e.get("successTargetRows"), "failed_rows": e.get("failedTargetRows")}
+                               for e in (x.get("entries") or []) if e.get("objectName")]})
     st = collections.Counter(r["status"] for r in runs)
     by = collections.defaultdict(list)
     for r in runs:

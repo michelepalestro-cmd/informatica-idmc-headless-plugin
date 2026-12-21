@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Pipeline walkthrough</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--primary:3 71 55;--canvas:244 247 243;--line:215 224 212;--card:255 255 255;--fg:15 42 29;--fg2:86 102 92;
+ --ok:15 123 95;--okb:227 245 238;--warn:138 83 0;--warnb:255 246 236;--bad:180 35 24;--badb:253 236 234;--lime:169 255 155;
+ --ui:"Inter Tight","Figtree","Segoe UI",system-ui,sans-serif;--display:"Roslindale",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}body{margin:0;background:rgb(var(--canvas));color:rgb(var(--fg));font:15px/1.5 var(--ui);padding:20px 24px}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.01em;margin:0}h1{font-size:24px}h2{font-size:19px;margin-bottom:6px}
+.sub{color:rgb(var(--fg2));margin:4px 0 16px}
+.card{background:rgb(var(--card));border:1px solid rgb(var(--line));border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.pick{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+label{font-size:12px;color:rgb(var(--fg2));display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+select{font:inherit;padding:7px 10px;border:1px solid rgb(var(--line));border-radius:8px;background:#fff;min-width:280px}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}
+.step{border:1px solid rgb(var(--line));border-radius:10px;padding:8px 12px;background:#fff;min-width:150px}
+.step b{display:block}.step small{color:rgb(var(--fg2))}
+.arrow{color:rgb(var(--fg2));font-size:20px}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600}
+.ok{background:rgb(var(--okb));color:rgb(var(--ok))}.warn{background:rgb(var(--warnb));color:rgb(var(--warn))}.fail{background:rgb(var(--badb));color:rgb(var(--bad))}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}.kpi{background:#fff;border:1px solid rgb(var(--line));border-radius:10px;padding:10px 14px;min-width:150px}
+.kpi .v{font-family:var(--display);font-size:28px;font-weight:600}.kpi .l{color:rgb(var(--fg2));font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid rgb(var(--line));vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:rgb(var(--fg2));background:rgb(var(--canvas))}
+.b{color:rgb(var(--bad));text-decoration:line-through;text-decoration-color:rgba(180,35,24,.5)}.a{color:rgb(var(--ok));font-weight:600}
+.e{color:rgb(var(--fg2));font-style:italic}
+.note{background:rgb(var(--warnb));border:1px solid rgba(138,83,0,.25);color:rgb(var(--warn));border-radius:10px;padding:12px 14px}
+.muted{color:rgb(var(--fg2))}
+</style></head><body>
+<h1>Pipeline walkthrough</h1>
+<div class="sub">Pick a pipeline and a run. The steps come from IDMC; the before and after come live from Salesforce field history. Nothing is copied or stored.</div>
+<div class="card pick">
+ <div><label for="pl">Pipeline</label><select id="pl"></select></div>
+ <div><label for="rn">Run</label><select id="rn"></select></div>
+ <div class="muted" id="st">Loading pipelines...</div>
+</div>
+<div id="out"></div>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cls=s=>s==="ok"?"ok":s==="fail"?"fail":"warn",word=s=>s==="ok"?"Succeeded":s==="fail"?"Failed":s==="warn"?"Warning":"Running";
+const nice=f=>f.replace(/__c$/,'').replace(/_/g,' ').replace(/([a-z])([A-Z])/g,'$1 $2');const when=s=>s?new Date(s).toLocaleString():"";let P=[];
+const show=v=>v===null||v===undefined||v===""?'<span class="e">empty</span>':esc(v);
+async function j(u){const r=await fetch(u);return r.json()}
+async function init(){
+ const d=await j("/api/walk/pipelines");if(d.error){$("#st").textContent=d.error;return}
+ P=d.pipelines||[];$("#pl").innerHTML=P.map((p,i)=>`<option value="${i}">${esc(p.name)} (${p.runs.length} run${p.runs.length>1?"s":""})</option>`).join("");
+ const i=Math.max(0,P.findIndex(p=>p.runs.some(r=>r.status==="ok"&&r.steps&&r.steps.length)));$("#pl").value=i;
+ if(!d.sf_org_set)$("#st").innerHTML='<span class="note">Salesforce not connected: set TOWER_SF_ORG to your Salesforce CLI org alias and restart.</span>';else $("#st").textContent="";
+ runs()}
+function runs(){const p=P[$("#pl").value];if(!p)return;$("#rn").innerHTML=p.runs.map((r,i)=>`<option value="${i}">${when(r.start)} · ${word(r.status)}</option>`).join("");load()}
+async function load(){
+ const p=P[$("#pl").value],r=p.runs[$("#rn").value];
+ const steps=(r.steps&&r.steps.length?r.steps:[{name:p.name,status:r.status,rows:r.ok_rows,failed_rows:r.failed_rows}]);
+ let h=`<div class="card"><h2>What the pipeline does</h2><div class="muted">${esc(p.name)} · started ${when(r.start)} · ${word(r.status)}</div><div class="steps">`+
+  steps.map((s,i)=>(i?'<span class="arrow">→</span>':"")+`<div class="step"><b>${i+1}. ${esc(s.name)}</b><small><span class="pill ${cls(s.status)}">${word(s.status)}</span> ${s.rows??0} rows written${s.failed_rows?`, ${s.failed_rows} failed`:""}</small></div>`).join("")+
+  `</div>${r.error?`<div class="note" style="margin-top:10px">${esc(r.error)}</div>`:""}</div><div class="card muted">Reading Salesforce history for this run...</div>`;
+ $("#out").innerHTML=h;
+ const w=await j(`/api/walk/run?name=${encodeURIComponent(p.name)}&start=${encodeURIComponent(r.start||"")}&end=${encodeURIComponent(r.end||"")}`);
+ if(w.error){$("#out").lastElementChild.outerHTML=`<div class="card note">${esc(w.error)}</div>`;return}
+ const tot=w.objects.reduce((a,o)=>a+(o.records||[]).length,0),cells=w.objects.reduce((a,o)=>a+(o.changed_cells||0),0);
+ let b=`<div class="card"><h2>Before → after in Salesforce</h2><div class="kpis"><div class="kpi"><div class="v">${tot}</div><div class="l">records changed</div></div><div class="kpi"><div class="v">${cells}</div><div class="l">field values fixed</div></div>`+
+  w.objects.map(o=>`<div class="kpi"><div class="v">${(o.records||[]).length}</div><div class="l">${esc(o.object)} records</div></div>`).join("")+`</div>`;
+ if(!tot)b+=`<p class="note" style="margin-top:12px">No Salesforce field changes were recorded during this run. Field history only exists for runs after Field History Tracking was switched on for the cleaned fields; run the pipeline again to see its before and after.</p>`;
+ b+=`</div>`;
+ for(const o of w.objects){if(o.error){b+=`<div class="card note">${esc(o.object)}: ${esc(o.error)}</div>`;continue}if(!o.records.length)continue;
+  b+=`<div class="card"><h2>${esc(o.object)}</h2><div class="muted" style="margin-bottom:8px">${o.records.length} records, ${o.changed_cells} values changed. Struck through = before, green = after.</div><div style="overflow:auto"><table><tr><th>Record</th>${o.fields.map(f=>`<th>${esc(nice(f))}</th>`).join("")}</tr>`+
+   o.records.map(x=>`<tr><td><b>${esc(x.label||x.id)}</b></td>${o.fields.map(f=>{const c=x.fields[f];return c?`<td><div class="b">${show(c.before)}</div><div class="a">${show(c.after)}</div></td>`:'<td class="muted">·</td>'}).join("")}</tr>`).join("")+`</table></div></div>`}
+ $("#out").lastElementChild.outerHTML=b}
+$("#pl").onchange=runs;$("#rn").onchange=load;init();
+</script></body></html>
