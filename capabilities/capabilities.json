@@ -1,0 +1,862 @@
+{
+  "schema_version": 1,
+  "note": "Curated operation records. Navigation and policy input only: it never executes anything. Evidence status is what the repository's own lessons report; nothing here was re-run live unless 'last_verified' says so.",
+  "operations": [
+    {
+      "id": "core.org.prove",
+      "domain": "core",
+      "summary": "Log in once, print the org, pod and base URL, and prove which org the session is in before any write.",
+      "intents": [
+        "connect to idmc",
+        "log in",
+        "which org am i in",
+        "prove the org",
+        "check login",
+        "login failed"
+      ],
+      "skill": "skills/informatica-idmc-headless/SKILL.md",
+      "command": "connect",
+      "routes": [
+        {
+          "kind": "python",
+          "status": "documented",
+          "preferred": true,
+          "note": "toolkit/check_login.py: one login attempt per run"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/check_login.py",
+        "toolkit/lib/idmc_session.py",
+        "toolkit/lib/idmc_login.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/00-start-here/11-setup-and-login.md",
+        "knowledge/01-login-and-orgs/README.md"
+      ],
+      "lesson_tags": [
+        "auth",
+        "login",
+        "org"
+      ],
+      "requires": [],
+      "risk": "read",
+      "approval": "none",
+      "verification": [
+        "printed org id matches the user's org"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-AUTH-036, L-AUTH-046",
+        "last_verified": "2026-12-15"
+      }
+    },
+    {
+      "id": "core.error.triage",
+      "domain": "core",
+      "summary": "Look an IDMC error or symptom up in the lessons and error index, then triage it in the org.",
+      "intents": [
+        "fix error",
+        "why does this fail",
+        "401",
+        "403",
+        "404",
+        "405",
+        "500",
+        "zero-byte 200",
+        "readyToRun false",
+        "error code"
+      ],
+      "skill": "skills/informatica-idmc-headless/SKILL.md",
+      "command": "fix-error",
+      "routes": [
+        {
+          "kind": "knowledge",
+          "status": "documented",
+          "preferred": true,
+          "note": "lessons.jsonl and error-index.md first, then a read-only probe in the org"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_probe.py",
+        "toolkit/tools/search_lessons.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/00-start-here/04-error-triage.md",
+        "knowledge/lessons/error-index.md"
+      ],
+      "lesson_tags": [
+        "error",
+        "triage"
+      ],
+      "requires": [
+        "org_verified"
+      ],
+      "risk": "read",
+      "approval": "none",
+      "verification": [
+        "cause matched to a lesson id or reproduced by a read-only probe"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-METHOD-025",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "cdi.mapping.create",
+      "domain": "cdi",
+      "summary": "Build a CDI mapping and its mapping task from a JSON spec, import it, and run it with read-back.",
+      "intents": [
+        "build pipeline",
+        "create mapping",
+        "new pipeline",
+        "source to target",
+        "snowflake pipeline",
+        "load a table",
+        "mapping from"
+      ],
+      "skill": "skills/idmc-cdi/SKILL.md",
+      "command": "new-pipeline",
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "mapgen builds a v3 package; import then task then run"
+        },
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": false,
+          "note": "MCP has no verb that authors a CDI mapping (L-MCP-003); use it only for task monitoring"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/mapgen/mapgen.py",
+        "toolkit/lib/idmc_mttask.py",
+        "toolkit/lib/idmc_export_import.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/04-mappings/README.md",
+        "knowledge/00-start-here/08-new-pipeline-milestones-any-source-any-target.md"
+      ],
+      "lesson_tags": [
+        "cdi",
+        "mapping",
+        "import"
+      ],
+      "requires": [
+        "org_verified",
+        "connections",
+        "runtime"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "asset_readback",
+        "task_run_if_approved",
+        "row_counts"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-003",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "cdi.mttask.run",
+      "domain": "cdi",
+      "summary": "Show, clone, change the query of, or run a mapping task and read its activity log.",
+      "intents": [
+        "run mapping task",
+        "run a job",
+        "clone task",
+        "change custom query",
+        "job log",
+        "rerun task"
+      ],
+      "skill": "skills/idmc-cdi/SKILL.md",
+      "command": null,
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "v2 job start and activity-log polling"
+        },
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": false,
+          "note": "jobmanagement run and status for CDI jobs"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_mttask.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/04-mappings/README.md"
+      ],
+      "lesson_tags": [
+        "cdi",
+        "task",
+        "job"
+      ],
+      "requires": [
+        "org_verified",
+        "runtime"
+      ],
+      "risk": "spend",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "activity_log_state",
+        "row_counts"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-002",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "cdc.dbmi.task.manage",
+      "domain": "cdc",
+      "summary": "Create, deploy, start, stop, resume and undeploy Database Ingestion (CDC) tasks and read their status.",
+      "intents": [
+        "set up cdc",
+        "change data capture",
+        "database ingestion",
+        "replicate database",
+        "dbmi",
+        "mass ingestion"
+      ],
+      "skill": "skills/idmc-cdc/SKILL.md",
+      "command": null,
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "<pod>-ing plane"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_dbmi.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/06-cdc-ingestion/README.md"
+      ],
+      "lesson_tags": [
+        "dbmi",
+        "cdc",
+        "ingestion"
+      ],
+      "requires": [
+        "org_verified",
+        "connections",
+        "runtime",
+        "source_log_prerequisites"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "task_status_readback",
+        "replication_state"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": null,
+        "last_verified": null
+      }
+    },
+    {
+      "id": "cai.process.publish",
+      "domain": "cai",
+      "summary": "Publish or unpublish CAI processes, connectors and taskflows in dependency waves and check every item.",
+      "intents": [
+        "publish cai process",
+        "unpublish",
+        "application integration",
+        "cai publish",
+        "event listener",
+        "kafka listener"
+      ],
+      "skill": "skills/idmc-cai/SKILL.md",
+      "command": null,
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "<pod>-cai active-bpel publish"
+        },
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": false,
+          "note": "MCP for administration and monitoring only; CAI MCP writes need separate validation"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_cai_publish.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/07-app-integration/README.md"
+      ],
+      "lesson_tags": [
+        "cai",
+        "publish",
+        "process"
+      ],
+      "requires": [
+        "org_verified",
+        "connections"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "per_item_job_state",
+        "published_state_readback"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-130",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "dq.profile.rules",
+      "domain": "dq",
+      "summary": "Profile data, create data quality rules, scorecards and DQ steps in a pipeline.",
+      "intents": [
+        "profile table",
+        "add data quality",
+        "dq rules",
+        "scorecard",
+        "data profiling",
+        "address verification",
+        "clean customer csv"
+      ],
+      "skill": "skills/idmc-data-quality/SKILL.md",
+      "command": "add-dq",
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "bulk profiling and address operations"
+        },
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": false,
+          "note": "DQ agent for file-based profiling and cleansing; data profiling itself has no MCP tool (L-MCP-049)"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_objects.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/08-data-quality/README.md"
+      ],
+      "lesson_tags": [
+        "dq-profiling",
+        "profiling",
+        "rules"
+      ],
+      "requires": [
+        "org_verified",
+        "entitlement_dq"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "asset_readback",
+        "profile_run_state"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-049",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "cdgc.catalog.scan",
+      "domain": "cdgc",
+      "summary": "Create catalog sources, run scans, search the catalog, manage glossary terms and read lineage.",
+      "intents": [
+        "scan into catalog",
+        "catalog source",
+        "glossary",
+        "lineage",
+        "classification",
+        "governance",
+        "data catalog search"
+      ],
+      "skill": "skills/idmc-governance/SKILL.md",
+      "command": "catalog",
+      "routes": [
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": true,
+          "note": "discovery and search"
+        },
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": false,
+          "note": "scripted, idempotent curation and lineage fallback; re-test MCP lineage and record scope"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_cdgc.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/09-catalog-lineage/README.md"
+      ],
+      "lesson_tags": [
+        "cdgc",
+        "catalog",
+        "lineage"
+      ],
+      "requires": [
+        "org_verified",
+        "entitlement_cdgc"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "scan_job_state",
+        "asset_count_readback"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-049",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "mdm.match.master",
+      "domain": "mdm",
+      "summary": "Work with MDM SaaS: runtime versus design, records, match and merge, golden records.",
+      "intents": [
+        "master data",
+        "golden record",
+        "mdm",
+        "match and merge",
+        "business 360",
+        "duplicates customer"
+      ],
+      "skill": "skills/idmc-mdm/SKILL.md",
+      "command": null,
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "service-specific MDM SaaS APIs"
+        },
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": false,
+          "note": "searchcustomer for fuzzy customer match, needs MDM"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_session.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/10-mdm/README.md"
+      ],
+      "lesson_tags": [
+        "mdm",
+        "golden",
+        "match"
+      ],
+      "requires": [
+        "org_verified",
+        "entitlement_mdm",
+        "model_and_match_rules"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "golden_record_readback"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-007",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "conn.manage",
+      "domain": "connections",
+      "summary": "Create, test, update and delete connections to databases, warehouses, files and apps.",
+      "intents": [
+        "create connection",
+        "test connection",
+        "connection broken",
+        "snowflake connection",
+        "postgres connection",
+        "update connection"
+      ],
+      "skill": "skills/idmc-connections/SKILL.md",
+      "command": null,
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "v2 connection plus the four-gates troubleshooting"
+        },
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": false,
+          "note": "connectionmanagement create, update and test (L-MCP-049)"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_session.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/03-connections/README.md"
+      ],
+      "lesson_tags": [
+        "connections",
+        "connection"
+      ],
+      "requires": [
+        "org_verified",
+        "runtime"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "connection_test_passes"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-002, L-MCP-049",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "agent.runtime.tune",
+      "domain": "secure_agent",
+      "summary": "Show or change which services and connectors a runtime environment's Secure Agent runs, with a diff and backup.",
+      "intents": [
+        "secure agent",
+        "runtime environment",
+        "enable service",
+        "tune agent",
+        "agent memory",
+        "enable connector"
+      ],
+      "skill": "skills/idmc-secure-agent/SKILL.md",
+      "command": "tune-agent",
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "runtime selections with never-select-all guard"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_runtime_selections.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/02-secure-agent/README.md"
+      ],
+      "lesson_tags": [
+        "agent",
+        "runtime",
+        "secure-agent"
+      ],
+      "requires": [
+        "org_verified"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "selections_readback",
+        "runtime_status"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-002",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "deploy.promote.export_import",
+      "domain": "deploy",
+      "summary": "Export assets, edit packages offline, import with REUSE or OVERWRITE and read back what landed; promote dev to prod.",
+      "intents": [
+        "promote to prod",
+        "export import",
+        "migrate between orgs",
+        "deploy assets",
+        "package",
+        "cutover"
+      ],
+      "skill": "skills/idmc-deploy/SKILL.md",
+      "command": "promote",
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "v3 export and import"
+        },
+        {
+          "kind": "mcp",
+          "status": "documented",
+          "preferred": false,
+          "note": "diassetpromotion; REST is better for package editing"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_export_import.py",
+        "toolkit/lib/idmc_package_edit.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/12-deploy-migrate/README.md"
+      ],
+      "lesson_tags": [
+        "migration",
+        "export",
+        "import"
+      ],
+      "requires": [
+        "org_verified",
+        "target_confirmed",
+        "dependency_check",
+        "rollback_plan"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "per_object_import_result",
+        "asset_readback"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-MCP-049",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "deploy.delete.cleanup",
+      "domain": "deploy",
+      "summary": "Delete assets headless with a dependency check, keep-list guards, leaf-first order and a receipt.",
+      "intents": [
+        "delete assets",
+        "clean up org",
+        "remove mapping",
+        "org cleanup",
+        "delete connection"
+      ],
+      "skill": "skills/idmc-deploy/SKILL.md",
+      "command": null,
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "FRS delete after a dependency check"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_frs_delete.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/12-deploy-migrate/README.md"
+      ],
+      "lesson_tags": [
+        "org-cleanup",
+        "delete"
+      ],
+      "requires": [
+        "org_verified",
+        "backup",
+        "dependency_check",
+        "explicit_ids"
+      ],
+      "risk": "destructive",
+      "approval": "explicit_org_ids_backup",
+      "verification": [
+        "per_item_result_codes",
+        "readback_absent"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-METHOD-065",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "ipu.metering.report",
+      "domain": "ipu",
+      "summary": "Read billed IPU consumption with the asynchronous metering export (read-only, 0 IPU) and report cost and job-cap burn.",
+      "intents": [
+        "ipu usage",
+        "how many ipus",
+        "metering",
+        "consumption report",
+        "cost report",
+        "job cap",
+        "optimize cost"
+      ],
+      "skill": "skills/idmc-ipu/SKILL.md",
+      "command": "ipu-report",
+      "routes": [
+        {
+          "kind": "rest",
+          "status": "documented",
+          "preferred": true,
+          "note": "v3 ExportMeteringData; proven per L-IPU-021"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_metering.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/13-ipu-cost/README.md"
+      ],
+      "lesson_tags": [
+        "ipu",
+        "metering",
+        "cost"
+      ],
+      "requires": [
+        "org_verified"
+      ],
+      "risk": "read",
+      "approval": "none",
+      "verification": [
+        "period_org_units_checked",
+        "export_job_completed"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "L-IPU-021",
+        "last_verified": null
+      }
+    },
+    {
+      "id": "mcp.connect.oauth_client",
+      "domain": "claire_mcp",
+      "summary": "Give Claude the org's managed MCP servers as tools through a scoped OAuth 2.0 client-credentials client and the plugin bridge; OAuth 2.1 (authorization code + PKCE, public client) is the proven per-user route.",
+      "intents": [
+        "connect mcp",
+        "mcp servers",
+        "oauth 2.1",
+        "oauth client",
+        "claire gpt",
+        "mcp bridge",
+        "managed mcp"
+      ],
+      "skill": "skills/idmc-claire-mcp/SKILL.md",
+      "command": "connect-mcp",
+      "routes": [
+        {
+          "kind": "mcp_oauth_client_credentials",
+          "status": "documented",
+          "preferred": true,
+          "note": "proven in lessons (L-MCP-018, L-MCP-020); used by the bridge"
+        },
+        {
+          "kind": "mcp_oauth21_public_client",
+          "status": "proven",
+          "preferred": false,
+          "note": "per-user authorization code + PKCE S256, no secret; client creatable over REST; proven end to end 2026-12-15 (L-MCP-162, L-MCP-163); the bridge itself uses client credentials"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/lib/idmc_mcp.py",
+        "toolkit/lib/idmc_mcp_bridge.py",
+        "toolkit/lib/idmc_oauth21_e2e.py"
+      ],
+      "knowledge_refs": [
+        "knowledge/11-mcp-claire/README.md",
+        "knowledge/11-mcp-claire/02-mcp-auth-oauth-clients.md"
+      ],
+      "lesson_tags": [
+        "claire-mcp",
+        "oauth",
+        "mcp"
+      ],
+      "requires": [
+        "org_verified",
+        "ai_agent_engineering_privileges"
+      ],
+      "risk": "write",
+      "approval": "explicit_org_and_plan",
+      "verification": [
+        "bridge_check_lists_servers",
+        "one_read_only_tool_call",
+        "idmc_oauth21_e2e_all_steps_pass"
+      ],
+      "evidence": {
+        "status": "verified",
+        "source": "L-MCP-018, L-MCP-020, L-MCP-162, L-MCP-163",
+        "last_verified": "2026-12-15"
+      }
+    },
+    {
+      "id": "mcp.org.switch",
+      "domain": "claire_mcp",
+      "summary": "Switch Claude Desktop between IDMC orgs: one 'idmc' MCP entry running the plugin's Python bridge with browser sign-in (public client, Authorization Code + PKCE, one redirect URI), saved sign-in per org, registry wizard; restarts Claude Desktop.",
+      "intents": [
+        "switch org",
+        "change org",
+        "multiple orgs",
+        "org profile",
+        "add org",
+        "org switcher",
+        "claude desktop mcp"
+      ],
+      "skill": "skills/idmc-claire-mcp/SKILL.md",
+      "command": "switch-org",
+      "routes": [
+        {
+          "kind": "python",
+          "status": "documented",
+          "preferred": true,
+          "note": "toolkit/org-switcher/switch_org.py + idmc_mcp_bridge.py IDMC_AUTH=pkce; tested against a fake local IDMC and live discovery; a real tenant sign-in through the bridge is not yet exercised (the PKCE flow itself is proven: L-MCP-162, L-MCP-163)"
+        }
+      ],
+      "toolkit_refs": [
+        "toolkit/org-switcher/switch_org.py",
+        "toolkit/lib/idmc_mcp_bridge.py",
+        "toolkit/org-switcher/README.md"
+      ],
+      "knowledge_refs": [
+        "knowledge/11-mcp-claire/02-mcp-auth-oauth-clients.md"
+      ],
+      "lesson_tags": [
+        "claire-mcp",
+        "oauth",
+        "mcp"
+      ],
+      "requires": [
+        "org_verified"
+      ],
+      "risk": "write",
+      "approval": "user_confirms_desktop_restart",
+      "verification": [
+        "active_org_detected_in_desktop_config",
+        "one_read_only_tool_call"
+      ],
+      "evidence": {
+        "status": "repo_reported",
+        "source": "IDMC Org Switcher README (upstream)"
+      }
+    }
+  ]
+}

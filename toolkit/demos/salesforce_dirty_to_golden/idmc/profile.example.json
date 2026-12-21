@@ -1,0 +1,23 @@
+{
+ "org": {"guid": "<orgIdV3>", "name": "<org name>"},
+ "runtimeEnvironment": {"name": "<your Secure Agent group name>"},
+ "folder": {"project": "SFG Demo", "name": "1 - Account master"},
+ "connections": {"SF": {"name": "<your Salesforce connection name>", "kind": "SF", "typeSystem": "Salesforce"}},
+ "vars": {
+  "PROJECT": "SFG Demo",
+  "FOLDER_1_GUID": "<written by sfg_folders.py>",
+  "FOLDER_2_GUID": "<written by sfg_folders.py>",
+  "FOLDER_3_GUID": "<written by sfg_folders.py>",
+  "FOLDER_4_GUID": "<written by sfg_folders.py>",
+  "RULE_EMAIL_GUID": "<v3 id of SFG - Email format valid>",
+  "RULE_PHONE_GUID": "<v3 id of SFG - Phone format valid>",
+  "RULE_STATE_GUID": "<v3 id of SFG - US state valid>",
+  "RULE_REQUIRED_GUID": "<v3 id of SFG - Required value present>",
+  "CLEANSE_MATCHTEXT_GUID": "<v3 id of SFG - Standardize text for matching>"
+ },
+ "guards": {
+  "protectedFolders": ["^(?!SFG Demo/[0-5] - )"],
+  "protectedTargets": ["^SF:(?!Account$|Contact$|Opportunity$)"],
+  "busyTaskPrefixes": []
+ }
+}

@@ -1,0 +1,28 @@
+{
+  "description": "IDMC MP Control Tower: record IDMC/Salesforce/mapgen tool calls while a Control Tower run is open (ct.py goal ... opens one). Does nothing otherwise.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash|Read|Grep|mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/ct.py\" hook 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/ct.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/ct.py\" hook 2>/dev/null || python \"${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/ct.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

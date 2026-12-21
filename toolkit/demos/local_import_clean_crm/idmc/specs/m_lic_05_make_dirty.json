@@ -1,0 +1,240 @@
+{
+ "name": "m_lic_05_make_dirty",
+ "taskName": "mt_lic_05_make_dirty",
+ "description": "[local import-and-clean play] rehearsal setup: messy values from this PC -> Salesforce Contact.",
+ "nodes": [
+  {
+   "type": "source",
+   "name": "SRC_DIRTY",
+   "conn": "FF",
+   "object": "lic_contacts_dirty.csv",
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     255
+    ],
+    [
+     "AccountId",
+     "STRING",
+     255
+    ],
+    [
+     "FirstName",
+     "STRING",
+     255
+    ],
+    [
+     "LastName",
+     "STRING",
+     255
+    ],
+    [
+     "Title",
+     "STRING",
+     255
+    ],
+    [
+     "Email",
+     "STRING",
+     255
+    ],
+    [
+     "Phone",
+     "STRING",
+     255
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     255
+    ],
+    [
+     "MailingState",
+     "STRING",
+     255
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     255
+    ]
+   ]
+  },
+  {
+   "type": "router",
+   "name": "RTR_EXISTING_OR_DUPLICATE",
+   "groups": [
+    [
+     "EXISTING",
+     "LENGTH(LTRIM(RTRIM(Id))) > 0"
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_SF_UPDATE",
+   "conn": "SF",
+   "object": "Contact",
+   "op": "Update",
+   "updateColumns": [
+    "Id"
+   ],
+   "fields": [
+    [
+     "Id",
+     "STRING",
+     18,
+     "id"
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Title",
+     "STRING",
+     128,
+     "string"
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email"
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone"
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     80,
+     "string"
+    ]
+   ]
+  },
+  {
+   "type": "target",
+   "name": "TGT_SF_INSERT_DUPLICATE",
+   "conn": "SF",
+   "object": "Contact",
+   "op": "Insert",
+   "fields": [
+    [
+     "AccountId",
+     "STRING",
+     18,
+     "reference"
+    ],
+    [
+     "FirstName",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "LastName",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "Title",
+     "STRING",
+     128,
+     "string"
+    ],
+    [
+     "Email",
+     "STRING",
+     80,
+     "email"
+    ],
+    [
+     "Phone",
+     "STRING",
+     40,
+     "phone"
+    ],
+    [
+     "MailingCity",
+     "STRING",
+     40,
+     "string"
+    ],
+    [
+     "MailingState",
+     "STRING",
+     80,
+     "string"
+    ],
+    [
+     "MailingCountry",
+     "STRING",
+     80,
+     "string"
+    ]
+   ]
+  }
+ ],
+ "links": [
+  [
+   "SRC_DIRTY",
+   "RTR_EXISTING_OR_DUPLICATE"
+  ],
+  [
+   "RTR_EXISTING_OR_DUPLICATE.EXISTING",
+   "TGT_SF_UPDATE",
+   [
+    "Id",
+    "FirstName",
+    "LastName",
+    "Title",
+    "Email",
+    "Phone",
+    "MailingCity",
+    "MailingState",
+    "MailingCountry"
+   ]
+  ],
+  [
+   "RTR_EXISTING_OR_DUPLICATE.DEFAULT1",
+   "TGT_SF_INSERT_DUPLICATE",
+   [
+    "AccountId",
+    "FirstName",
+    "LastName",
+    "Title",
+    "Email",
+    "Phone",
+    "MailingCity",
+    "MailingState",
+    "MailingCountry"
+   ]
+  ]
+ ]
+}

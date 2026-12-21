@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IDMC Control Tower</title>
+<style>
+:root{
+ --side:2 31 24;--side-label:165 185 159;--primary:3 71 55;--lime:169 255 155;--mint:208 255 201;
+ --canvas:244 247 243;--sage2:233 239 231;--line:215 224 212;--card:255 255 255;
+ --fg:15 42 29;--fg2:86 102 92;
+ --ok:15 123 95;--okb:227 245 238;--warn:138 83 0;--warnb:255 246 236;--bad:180 35 24;--badb:253 236 234;
+ --info:29 78 137;--infob:234 241 251;
+ --ui:"Inter Tight","Figtree","Segoe UI",system-ui,sans-serif;--display:"Roslindale",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:rgb(var(--canvas));color:rgb(var(--fg));font:15px/1.5 var(--ui);display:grid;
+ grid-template-columns:240px 1fr;grid-template-rows:56px 1fr;grid-template-areas:"brand top" "side main"}
+a{color:rgb(var(--primary))}
+.brand{grid-area:brand;background:rgb(var(--side));color:#fff;display:flex;align-items:center;gap:10px;padding:0 18px;
+ border-bottom:1px solid rgba(255,255,255,.1)}
+.logo{width:30px;height:30px;border-radius:8px;background:rgb(var(--lime));color:rgb(var(--side));display:grid;
+ place-items:center;font-weight:800;font-size:15px}
+.logo{flex:none}
+.brand b{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.01em;white-space:nowrap}
+nav{grid-area:side;background:rgb(var(--side));color:#fff;overflow-y:auto;padding:6px 10px 16px;display:flex;flex-direction:column}
+.grp{padding:16px 10px 6px;font-size:13px;font-weight:600;color:rgb(var(--side-label));letter-spacing:.02em}
+.nav{position:relative;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;color:#fff;
+ text-decoration:none;font-size:15px;cursor:pointer}
+.nav:hover{background:rgba(255,255,255,.1)}
+.nav.on{background:rgb(var(--primary));font-weight:600}
+.nav.on::before{content:"";position:absolute;left:0;top:9px;height:20px;width:3px;border-radius:2px;background:rgb(var(--lime))}
+.nav svg{width:18px;height:18px;flex:none;opacity:.9}
+.nav .cnt{margin-left:auto;font-size:13px;border:1px solid currentColor;border-radius:5px;padding:0 6px;opacity:.85}
+.nav .cnt.bad{background:rgb(var(--bad));border-color:rgb(var(--bad));color:#fff;opacity:1}
+.navfoot{margin-top:auto;border-top:1px solid rgba(255,255,255,.1);padding:14px 10px 0;font-size:13px;color:rgb(207 224 214)}
+.navfoot b{display:block;color:#fff;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header{grid-area:top;background:rgb(var(--card));border-bottom:1px solid rgb(var(--line));display:flex;align-items:center;
+ gap:14px;padding:0 26px;min-width:0}
+header h1{font-family:var(--display);font-weight:600;font-size:22px;margin:0;letter-spacing:-.01em;white-space:nowrap}
+.sp{flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid rgb(var(--line));border-radius:20px;padding:4px 12px;
+ font-size:14px;color:rgb(var(--fg2));white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:rgb(var(--ok))}
+.dot.off{background:rgb(var(--bad))}
+.btn{font:600 14px var(--ui);background:rgb(var(--primary));color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:hover{background:rgb(var(--side))}
+.btn:disabled{opacity:.6;cursor:wait}
+main{grid-area:main;overflow-y:auto;padding:24px 26px 40px}
+.lead{color:rgb(var(--fg2));margin:-4px 0 18px;font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:rgb(var(--card));border:1px solid rgb(var(--line));border-radius:12px;padding:16px 18px;cursor:pointer;
+ transition:border-color .15s}
+.kpi:hover{border-color:rgb(var(--primary))}
+.kpi .l{font-size:14px;font-weight:600;color:rgb(var(--fg2))}
+.kpi .v{font-family:var(--display);font-size:32px;font-weight:600;line-height:1.15;margin-top:4px}
+.kpi .s{font-size:14px;color:rgb(var(--fg2))}
+.kpi .s.bad{color:rgb(var(--bad));font-weight:600}.kpi .s.ok{color:rgb(var(--ok));font-weight:600}
+.row{display:grid;grid-template-columns:3fr 2fr;gap:18px;margin-bottom:18px;align-items:start}
+@media(max-width:1150px){.row{grid-template-columns:1fr}}
+.card{background:rgb(var(--card));border:1px solid rgb(var(--line));border-radius:12px;padding:18px 20px;
+ box-shadow:0 1px 2px rgba(2,31,24,.04);margin-bottom:18px;min-width:0}
+.row .card{margin-bottom:0}
+.card h2{font-family:var(--display);font-weight:600;font-size:19px;margin:0 0 4px;letter-spacing:-.01em}
+.card .sub{color:rgb(var(--fg2));font-size:14px;margin:0 0 12px}
+.ch{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:rgb(var(--fg2));background:rgb(var(--canvas));padding:8px 10px;
+ border-bottom:1px solid rgb(var(--line));white-space:nowrap}
+td{padding:10px;border-bottom:1px solid rgb(var(--line));vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:rgb(var(--canvas))}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.m{color:rgb(var(--fg2));font-size:14px}
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-weight:600;font-size:13px;white-space:nowrap}
+.pill.ok{background:rgb(var(--okb));color:rgb(var(--ok))}.pill.warn{background:rgb(var(--warnb));color:rgb(var(--warn))}
+.pill.bad{background:rgb(var(--badb));color:rgb(var(--bad))}.pill.run{background:rgb(var(--infob));color:rgb(var(--info))}
+.err{color:rgb(var(--bad));font-size:14px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:640px}
+.red{color:rgb(var(--bad))}
+.empty{color:rgb(var(--fg2));padding:10px 0}
+.msg{background:rgb(var(--badb));color:rgb(var(--bad));border-radius:12px;padding:18px 20px;font-size:16px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input[type=search],select{font:15px var(--ui);color:rgb(var(--fg));border:1px solid rgb(95 138 118);border-radius:8px;
+ padding:8px 12px;background:#fff;min-width:240px}
+input[type=search]:focus,select:focus{outline:2px solid rgb(var(--primary));outline-offset:1px}
+.seg{display:inline-flex;border:1px solid rgb(var(--line));border-radius:8px;overflow:hidden}
+.seg button{font:600 14px var(--ui);background:#fff;color:rgb(var(--fg2));border:0;padding:8px 12px;cursor:pointer}
+.seg button.on{background:rgb(var(--primary));color:#fff}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;padding-top:6px}
+.bars div{flex:1;background:rgb(var(--primary));border-radius:4px 4px 0 0;min-height:2px}
+.bars div:hover{background:rgb(var(--ok))}
+.bars div.zero{background:rgb(var(--line))}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:rgb(var(--fg2));margin-top:6px}
+.meter{display:grid;grid-template-columns:minmax(170px,1.3fr) 2fr 60px;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.meter .track{height:10px;background:rgb(var(--sage2));border-radius:5px;overflow:hidden}
+.meter .fill{height:100%;background:rgb(var(--primary));border-radius:5px}
+.meter .n{text-align:right;font-variant-numeric:tabular-nums}
+.alert{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid rgb(var(--line))}
+.alert:last-child{border-bottom:0}
+.alert .what{font-weight:600}
+.alert .why{color:rgb(var(--fg2));font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.lin{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:18px;align-items:start}
+@media(max-width:1100px){.lin{grid-template-columns:1fr}}
+.lcol{display:flex;flex-direction:column;gap:10px}
+.lh{font-size:14px;font-weight:600;color:rgb(var(--fg2))}
+.lnode{background:rgb(var(--card));border:1px solid rgb(var(--line));border-radius:12px;padding:12px 14px;cursor:pointer;position:relative}
+.lnode:hover{border-color:rgb(var(--primary))}
+.lnode .k{font-size:13px;color:rgb(var(--fg2));font-weight:600}
+.lnode .nm{font-weight:600;font-size:15px;word-break:break-word}
+.lnode .pth{font-size:14px;color:rgb(var(--fg2));margin-top:6px;word-break:break-word}
+.lnode.up{border-right:4px solid rgb(var(--primary))}.lnode.down{border-left:4px solid rgb(var(--primary))}
+.lnode.me{background:rgb(var(--side));color:#fff;border-color:rgb(var(--side));cursor:default}
+.lnode.me .k,.lnode.me .pth{color:rgb(var(--side-label))}.lnode.me .nm{font-family:var(--display);font-size:20px}
+button.chip{cursor:pointer;background:#fff;font:inherit}.chip.on{background:rgb(var(--primary));color:#fff;border-color:rgb(var(--primary))}
+.pill{background:rgb(var(--line))}.pill.ok,.pill.warn,.pill.bad,.pill.run{}
+a.chip{text-decoration:none;color:rgb(var(--primary))}a.chip:hover{border-color:rgb(var(--primary))}
+.tip{position:fixed;pointer-events:none;background:rgb(var(--side));color:#fff;font-size:14px;padding:6px 10px;
+ border-radius:6px;display:none;z-index:9}
+@media(max-width:820px){body{grid-template-columns:1fr;grid-template-areas:"brand" "top" "main";grid-template-rows:56px auto 1fr}
+ nav{display:none}header{flex-wrap:wrap;padding:10px 16px}}
+</style></head><body>
+<div class="brand"><div class="logo">i</div><b>Control Tower</b></div>
+<nav id="nav"></nav>
+<header>
+ <h1 id="title">Overview</h1>
+ <div class="sp"></div>
+ <span class="chip" id="conn"><span class="dot off"></span>Connecting...</span>
+ <span class="chip" id="at">Not read yet</span>
+ <button class="btn" id="refresh">Refresh</button>
+</header>
+<main id="main"><div class="empty">Signing in with your login file and reading your org (read-only)...</div></main>
+<div class="tip" id="tip"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=(n,d=0)=>n==null||n===""?"–":Number(n).toLocaleString(undefined,{maximumFractionDigits:d});
+const ago=t=>{if(!t)return"–";const d=new Date(t);if(isNaN(d))return esc(t);const m=(Date.now()-d)/6e4;
+ if(m<1)return"just now";if(m<60)return Math.round(m)+" min ago";if(m<1440)return Math.round(m/60)+" h ago";
+ const days=Math.round(m/1440);return days+(days===1?" day ago":" days ago")};
+const dur=(a,b)=>{if(!a||!b)return"–";const s=(new Date(b)-new Date(a))/1e3;if(isNaN(s)||s<0)return"–";
+ return s<60?Math.round(s)+" s":s<3600?Math.round(s/60)+" min":(s/3600).toFixed(1)+" h"};
+const pill=(c,t)=>`<span class="pill ${c}">${esc(t)}</span>`;
+const STATUS={ok:["ok","Succeeded"],warn:["warn","Warning"],fail:["bad","Failed"],run:["run","Running"]};
+const TYPE={WORKFLOW:"Taskflow",MTT:"Mapping task",DSS:"Synchronization",DMASK:"Masking",MI_TASK:"Mass ingestion",
+ PCS:"PowerCenter",DRS:"Replication",DTEMPLATE:"Mapping"};
+const tname=t=>TYPE[t]||t||"–";
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ runs:'<path d="M4 6h16M4 12h16M4 18h10"/>',live:'<circle cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 14 0M2 12a10 10 0 0 1 20 0"/>',
+ pipe:'<path d="M4 7h6v4h4V7h6M4 17h16"/><circle cx="4" cy="7" r="1.5"/><circle cx="20" cy="17" r="1.5"/>',
+ proj:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ agent:'<rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/>',
+ conn:'<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+ ipu:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ cat:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+ flow:'<circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 12h4l6-6M11 12l6 6"/>',
+ check:'<path d="M9 12l2 2 4-4"/><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',tl:'<path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const VIEWS=[
+ {g:"Monitor",items:[["overview","Overview","home"],["runs","Job runs","runs"],["running","Running now","live"]]},
+ {g:"Build",items:[["pipelines","Pipelines","pipe"],["projects","Projects","proj"]]},
+ {g:"Platform",items:[["agents","Secure Agents","agent"],["connections","Connections","conn"],["ipu","IPU usage","ipu"]]},
+ {g:"Governance",items:[["catalog","Catalog","cat"],["dictionary","Data dictionary","book"],["lineage","Lineage","flow"],["dq","Data quality","check"]]},
+ {g:"Claude",items:[["timeline","Agent timeline","tl"]]}];
+const H=()=>(location.hash||"#overview").slice(1).split("/");
+let D=null,VIEW=H()[0],ARG=decodeURIComponent(H().slice(1).join("/")),UI={q:"",st:"all",pq:"",pk:"all",cq:"",ck:"",dq:"",dd:"",lq:"",open:null},
+ CAT=null,CATL=false,AS={},TERMS={},CS=null,LH=[];
+const GOV={catalog:1,dictionary:1,lineage:1,dq:1};
+
+function counts(){if(!D||D.error)return{};const rc=D.run_counts||{};
+ return{runs:(rc.fail||0)?["bad",rc.fail]:["",D.runs.length],running:["",(D.running||[]).length],
+  pipelines:["",(D.pipelines||[]).filter(x=>/mapping task|taskflow/i.test(x.kind||"")).length],projects:["",D.projects.length],
+  agents:D.agents.some(a=>!a.active||!a.ready)?["bad","!"]:["",D.agents.length],connections:["",D.connections.length],
+  ...(CAT&&!CAT.error?{dictionary:["",CAT.terms.length],dq:CAT.dq.some(x=>x.score!=null&&x.score<80)?["bad",CAT.dq.filter(x=>x.score!=null&&x.score<80).length]:["",CAT.dq.length],
+   catalog:["",num(CAT.total_assets)]}:{})}}
+function nav(){const c=counts();
+ $("#nav").innerHTML=VIEWS.map(g=>`<div class="grp">${g.g}</div>`+g.items.map(([k,l,i])=>{const n=c[k];
+  return`<a class="nav ${k===VIEW?"on":""}" href="${k==="timeline"?"/pipeline":"#"+k}">${ico(i)}<span>${l}</span>${n?`<span class="cnt ${n[0]}">${n[1]}</span>`:""}</a>`}).join("")).join("")
+ +(D&&!D.error?`<div class="navfoot">Signed in as<b>${esc(D.org.user)}</b>${esc(D.org.pod)}</div>`:"")}
+function table(rows,cols,empty){if(!rows.length)return`<div class="empty">${empty||"Nothing here yet."}</div>`;
+ return`<div class="tbl"><table><thead><tr>${cols.map(c=>`<th class="${c[2]||""}">${c[0]}</th>`).join("")}</tr></thead><tbody>${
+  rows.map(r=>`<tr>${cols.map(c=>`<td class="${c[2]||""}">${c[1](r)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}
+const red=v=>v?`<b class="red">${num(v)}</b>`:num(v);
+const runCols=[["Status",r=>pill(...(STATUS[r.status]||["run",r.status]))],
+ ["Job",r=>`<b>${esc(r.name)}</b>${r.error?`<div class="err" title="${esc(r.error)}">${esc(r.error)}</div>`:""}`],
+ ["Type",r=>tname(r.type),"m"],["Started",r=>ago(r.start),"m"],["Took",r=>dur(r.start,r.end),"m"],
+ ["Rows written",r=>num(r.ok_rows),"n"],["Rows failed",r=>red(r.failed_rows),"n"]];
+const kpi=(view,l,v,s,cls)=>`<div class="kpi" onclick="go('${view}')"><div class="l">${l}</div><div class="v">${v}</div><div class="s ${cls||""}">${s}</div></div>`;
+function bars(pairs,fmt){if(!pairs||!pairs.length)return'<div class="empty">No data yet.</div>';
+ const mx=Math.max(...pairs.map(p=>p[1]),1);
+ return`<div class="bars">${pairs.map(([d,v])=>`<div class="${v?"":"zero"}" style="height:${Math.max(2,v/mx*100)}%" data-tip="${esc(d)}: ${esc(fmt(v))}"></div>`).join("")}</div>
+  <div class="axis"><span>${esc(pairs[0][0])}</span><span>${esc(pairs[pairs.length-1][0])}</span></div>`}
+const meters=(rows,d)=>{const mx=Math.max(...rows.map(m=>m[1]),1);
+ return rows.map(([k,v])=>`<div class="meter"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${v/mx*100}%"></div></div><span class="n">${num(v,d)}</span></div>`).join("")};
+
+const R={
+ overview(){const rc=D.run_counts||{},t=D.asset_totals||{},up=D.agents.filter(a=>a.active).length,ip=(D.ipu||{}).data;
+  const fails=D.runs.filter(r=>r.status==="fail"),warns=D.runs.filter(r=>r.status==="warn");
+  const down=D.agents.filter(a=>!a.active||!a.ready);
+  const alerts=[...down.map(a=>["bad",`Secure Agent ${a.name} is ${a.active?"up but not ready":"down"}`,"Jobs on its runtime cannot run. Check the agent's services."]),
+   ...fails.slice(0,4).map(r=>["bad",`${r.name} failed ${ago(r.start)}`,r.error||"IDMC gave no error text."]),
+   ...warns.slice(0,3).map(r=>["warn",`${r.name}: warning ${ago(r.start)}`,r.error||(r.failed_rows?num(r.failed_rows)+" rows were rejected.":"")])];
+  return`<p class="lead">${esc(D.org.name)}: what is running, what broke, and what it costs. Read live from IDMC, read-only.</p>
+  <div class="kpis">
+   ${kpi("runs","Job runs succeeded",`${rc.ok||0} / ${D.runs.length}`,(rc.fail||0)?`${rc.fail} failed, ${rc.warn||0} with warnings`:"No failures",(rc.fail||0)?"bad":"ok")}
+   ${kpi("agents","Secure Agents up",`${up} / ${D.agents.length}`,down.length?`${down.length} need attention`:"All ready",down.length?"bad":"ok")}
+   ${kpi("pipelines","Pipelines",num((t["Mapping tasks"]||0)+(t["Taskflows"]||0)),`${num(t["Mappings"])} mappings · ${num(t["DQ rules"])} DQ rules`)}
+   ${kpi("ipu","IPUs this month",ip?num(ip.mtd,1):"…",ip?`On track for ${num(ip.forecast_month,1)} in ${esc(ip.month)}`:"Reading metering (about 3 min)")}
+  </div>
+  <div class="row">
+   <div class="card"><div class="ch"><h2>Jobs per day</h2><span class="sp"></span><a href="#runs">All runs</a></div>
+    <p class="sub">Job runs started each day</p>${bars((D.runs_per_day||[]).slice(-21),v=>v+" runs")}</div>
+   <div class="card"><h2>Needs attention</h2><p class="sub">${alerts.length?"Newest first":"Nothing to fix"}</p>
+    ${alerts.length?alerts.map(([c,w,d])=>`<div class="alert">${pill(c,c==="bad"?"Fix":"Check")}<div><div class="what">${esc(w)}</div><div class="why" title="${esc(d)}">${esc(d)}</div></div></div>`).join("")
+     :`<div class="alert">${pill("ok","All good")}<div>Every agent is ready and no recent job failed.</div></div>`}</div>
+  </div>
+  ${catCard()}
+  <div class="card"><div class="ch"><h2>Latest job runs</h2><span class="sp"></span><a href="#runs">See all ${D.runs.length}</a></div>
+   <p class="sub">The last 8 runs in your org</p>${table(D.runs.slice(0,8),runCols)}</div>`},
+ runs(){const q=UI.q.toLowerCase();const rows=D.runs.filter(r=>(UI.st==="all"||r.status===UI.st)&&(!q||(r.name||"").toLowerCase().includes(q)));
+  const rc=D.run_counts||{};const b=(k,l)=>`<button class="${UI.st===k?"on":""}" onclick="UI.st='${k}';draw()">${l}</button>`;
+  return`<p class="lead">The last ${D.runs.length} job runs in your org, newest first.</p>
+  <div class="card"><div class="tools"><input type="search" placeholder="Search jobs" value="${esc(UI.q)}" oninput="UI.q=this.value;draw(true)">
+   <div class="seg">${b("all","All "+D.runs.length)}${b("ok","Succeeded "+(rc.ok||0))}${b("warn","Warnings "+(rc.warn||0))}${b("fail","Failed "+(rc.fail||0))}</div></div>
+   ${table(rows,runCols,"No runs match.")}</div>`},
+ running(){return`<p class="lead">Jobs IDMC is running right now. This page refreshes every minute.</p>
+  <div class="card">${table(D.running||[],[["Job",x=>`<b>${esc(x.name)}</b>`],["Type",x=>tname(x.type),"m"],["Runs on",x=>esc(x.agent),"m"],
+   ["Started",x=>ago(x.start),"m"],["Rows so far",x=>num(x.rows),"n"]],"Nothing is running right now.")}</div>`},
+ pipelines(){const p=D.pipelines||[],q=UI.pq.toLowerCase();const kinds=[...new Set(p.map(x=>x.kind))].sort();
+  const rows=p.filter(x=>(UI.pk==="all"||x.kind===UI.pk)&&(!q||`${x.name} ${x.project} ${x.folder}`.toLowerCase().includes(q)))
+   .sort((a,b)=>(b.updated||"").localeCompare(a.updated||""));
+  return`<p class="lead">Every mapping task and taskflow, with how often it ran in the recent job history.</p>
+  <div class="card"><div class="tools"><input type="search" placeholder="Search name, project or folder" value="${esc(UI.pq)}" oninput="UI.pq=this.value;draw(true)">
+   <select onchange="UI.pk=this.value;draw()"><option value="all">All types</option>${kinds.map(k=>`<option ${UI.pk===k?"selected":""}>${esc(k)}</option>`).join("")}</select></div>
+   ${table(rows,[["Pipeline",x=>`<b>${esc(x.name)}</b>`],["Type",x=>esc(x.kind),"m"],["Project / folder",x=>esc(x.project)+(x.folder?` / ${esc(x.folder)}`:""),"m"],
+    ["Recent runs",x=>num(x.runs),"n"],["Failed",x=>red(x.failed),"n"],["Last change",x=>ago(x.updated),"m"]],"No pipelines match.")}</div>`},
+ projects(){return`<p class="lead">Projects in your org, most recently changed first.</p>
+  <div class="card">${table(D.projects,[["Project",p=>`<b>${esc(p.name)}</b>`],["Mappings",p=>num(p["Mappings"]||0),"n"],
+   ["Mapping tasks",p=>num(p["Mapping tasks"]||0),"n"],["Taskflows",p=>num(p["Taskflows"]||0),"n"],["DQ rules",p=>num(p["DQ rules"]||0),"n"],
+   ["CAI processes",p=>num(p["CAI processes"]||0),"n"],["Last change",p=>ago(p.updated),"m"]])}</div>`},
+ agents(){return`<p class="lead">The Secure Agents and runtime environments that run your jobs.</p>
+  <div class="card"><h2>Secure Agents</h2><p class="sub">An agent must be up and ready for its jobs to run</p>${table(D.agents,[["Agent",a=>`<b>${esc(a.name)}</b>`],
+   ["Status",a=>a.active?(a.ready?pill("ok","Up and ready"):pill("warn","Up, not ready")):pill("bad","Down")],
+   ["Platform",a=>esc(a.platform),"m"],["Version",a=>esc(a.version),"m"],["Status since",a=>ago(a.since),"m"]])}</div>
+  <div class="card"><h2>Runtime environments</h2><p class="sub">A runtime with 0 agents runs nothing, except the Informatica Cloud Hosted Agent</p>
+   ${table(D.runtimes,[["Runtime",r=>`<b>${esc(r.name)}</b>`],["Agents",r=>num(r.agents),"n"],["Shared",r=>r.shared?"Yes":"No","m"]])}</div>`},
+ connections(){const types=D.connection_types||[];
+  return`<p class="lead">${D.connections.length} connections to ${types.length} kinds of system.</p>
+  <div class="row"><div class="card"><h2>All connections</h2><p class="sub">Most recently changed first</p>
+   ${table([...D.connections].sort((a,b)=>(b.updated||"").localeCompare(a.updated||"")),[["Connection",c=>`<b>${esc(c.name)}</b>`],["System",c=>esc(c.type),"m"],["Last change",c=>ago(c.updated),"m"]])}</div>
+   <div class="card"><h2>By system</h2><p class="sub">Connections per kind of system</p>${meters(types,0)}</div></div>`},
+ ipu(){const i=D.ipu||{},d=i.data;
+  if(!d)return`<p class="lead">IPU usage comes from IDMC metering.</p><div class="card"><div class="empty">${i.error?esc(i.error):"Reading metering now. The export takes about 3 minutes; this page fills in on its own."}</div></div>`;
+  return`<p class="lead">IPUs used by your org, from IDMC metering. Read ${ago(d.read_at)}; it refreshes every 6 hours.</p>
+  <div class="kpis">${kpi("ipu","Used this month",num(d.mtd,1),esc(d.month))}${kpi("ipu","Forecast for the month",num(d.forecast_month,1),`${d.days_left} days left`)}
+   ${kpi("ipu","Last 30 days",num(d.last30,1),`${num(d.per_day,2)} a day on average`)}${kpi("ipu","Next 30 days",num(d.forecast_30d,1),"At the current rate")}</div>
+  <div class="row"><div class="card"><h2>IPUs per day</h2><p class="sub">Last 30 days</p>${bars(d.daily||[],v=>num(v,2)+" IPU")}</div>
+   <div class="card"><h2>Where the IPUs go</h2><p class="sub">Last 30 days, by meter</p>${meters(d.meters||[],2)}</div></div>`}};
+
+/* ---------- Governance: catalog, dictionary, lineage, data quality (CDGC, read-only) ---------- */
+const J=async u=>(await fetch(u)).json();
+const lnk=(id,txt)=>id?`<a href="#lineage/${encodeURIComponent(id)}">${esc(txt)}</a>`:esc(txt);
+const scoreCls=s=>s==null?"run":s>=90?"ok":s>=80?"warn":"bad";
+async function loadCat(force){if(CATL)return;CATL=true;try{CAT=await J("/api/catalog/summary"+(force?"?refresh=1":""))}catch(e){CAT={error:String(e)}}CATL=false;
+ if(CAT&&CAT.index&&CAT.index.state!=="ready")pollIdx();
+ if(GOV[VIEW])gov();else draw()}
+async function pollIdx(){const r=await J("/api/catalog/index");if(r.state==="building"||r.state==="idle"){setTimeout(pollIdx,6000);return}
+ const n=await J("/api/catalog/summary");if(!n.error)CAT=n;const typing=document.activeElement&&document.activeElement.tagName==="INPUT";
+ if(GOV[VIEW]&&!typing)gov();else if(!typing)draw();else nav()}
+function catCard(){if(!CAT){loadCat();return""}if(CAT.error)return"";const k=Object.fromEntries(CAT.kinds.map(x=>[x.label,x.count]));
+ const low=CAT.dq.filter(x=>x.score!=null&&x.score<80).length;
+ return`<div class="card"><div class="ch"><h2>Catalog and governance</h2><span class="sp"></span><a href="#catalog">Open the catalog</a></div>
+ <p class="sub">What the data catalog knows about your org</p><div class="kpis" style="margin-bottom:0">
+ ${kpi("catalog","Cataloged assets",num(CAT.total_assets),`${CAT.sources.length} sources scanned`)}
+ ${kpi("dictionary","Business terms",num(k["Business terms"]),`${CAT.domains.length} glossary domains`)}
+ ${kpi("lineage","Lineage",num((k["Mapping tasks"]||0)),"Pipelines with lineage in the catalog")}
+ ${kpi("dq","Data quality scores",num(CAT.dq.length),low?`${low} below 80%`:"All 80% or better",low?"bad":"ok")}</div></div>`}
+function govWait(){$("#main").innerHTML=`<div class="empty">Reading the data catalog (read-only)...</div>`;loadCat()}
+function gov(){$("#title").textContent=TITLES[VIEW];nav();
+ if(!CAT){govWait();return}
+ if(CAT.error){$("#main").innerHTML=`<div class="msg"><b>Cannot read the data catalog.</b><br>${esc(CAT.error)}</div>`;return}
+ ({catalog:vCatalog,dictionary:vDict,lineage:vLineage,dq:vDQ})[VIEW]()}
+const idxNote=()=>CAT.index&&CAT.index.state!=="ready"?`<div class="empty">Building the search index of the catalog (about a minute, once)...</div>`:"";
+async function runSearch(q,kind,el){if(!q&&!kind){$(el).innerHTML="";return}
+ const r=await J(`/api/catalog/search?q=${encodeURIComponent(q)}&kind=${encodeURIComponent(kind||"")}`);
+ if(r.state!=="ready"){$(el).innerHTML=`<div class="empty">${r.error?esc(r.error):"The search index is still being built. Try again in a moment."}</div>`;return}
+ $(el).innerHTML=`<p class="sub">${num(r.total)} found${r.total>r.items.length?`, showing the first ${r.items.length}`:""}. Click one to see its lineage.</p>`+
+  table(r.items,[["Name",i=>`<b>${lnk(i.id,i.name)}</b>`],["Kind",i=>esc(i.kind),"m"],["Source",i=>esc(i.source),"m"],["Where",i=>esc(i.path),"m"]],"Nothing matches.")}
+let ST=null;const deb=(f)=>{clearTimeout(ST);ST=setTimeout(f,250)};
+function vCatalog(){const groups={};for(const k of CAT.kinds){(groups[k.group]=groups[k.group]||[]).push(k)}
+ const dest=k=>k.label==="Business terms"||k.label==="Glossary domains"?"#dictionary":k.label==="Data quality scores"?"#dq":k.label==="Catalog sources"?"#catalog/sources":null;
+ $("#main").innerHTML=`<p class="lead">Everything the data catalog holds for your org: ${num(CAT.total_assets)} assets from ${CAT.sources.length} sources. Click a tile to browse it.</p>
+ ${Object.entries(groups).map(([g,ks])=>`<div class="card"><h2>${esc(g)}</h2><div class="kpis" style="margin:10px 0 0">${ks.map(k=>{const d=dest(k);
+  return`<div class="kpi" onclick="${d?`location.hash='${d}'`:k.label==="Classifications"?"":`UI.ck='${esc(k.label)}';UI.cq='';vCatalog();document.getElementById('cres').scrollIntoView()`}"><div class="l">${esc(k.label)}</div><div class="v">${num(k.count)}</div></div>`}).join("")}</div></div>`).join("")}
+ <div class="card" id="cres"><h2>Find anything in the catalog</h2><p class="sub">Tables, fields, Salesforce objects, mappings, reports and terms</p>${idxNote()}
+  <div class="tools"><input type="search" id="cq" placeholder="Search the catalog, e.g. Contact or DQ_Score" value="${esc(UI.cq)}">
+  <select id="ck"><option value="">All kinds</option>${CAT.kinds.filter(k=>k.label!=="Classifications").map(k=>`<option ${UI.ck===k.label?"selected":""}>${esc(k.label)}</option>`).join("")}</select></div><div id="cout"></div></div>
+ <div class="card" id="srcs"><h2>Catalog sources</h2><p class="sub">The systems the catalog scans, newest scan first</p>
+  ${table(CAT.sources,[["Source",s=>`<b>${esc(s.name)}</b>${s.desc?`<div class="why" style="color:rgb(var(--fg2));font-size:14px">${esc(s.desc)}</div>`:""}`],["System",s=>esc(s.type),"m"],
+   ["Last scan",s=>esc(s.scanned||"–"),"m"],["Scanned by",s=>esc(s.by||"–"),"m"]])}</div>`;
+ const go2=()=>runSearch(UI.cq,UI.ck,"#cout");$("#cq").oninput=e=>{UI.cq=e.target.value;deb(go2)};$("#ck").onchange=e=>{UI.ck=e.target.value;go2()};go2();
+ if(ARG==="sources")$("#srcs").scrollIntoView()}
+async function openTerm(id){UI.open=UI.open===id?null:id;vDict();if(UI.open&&!TERMS[id]){TERMS[id]=await J("/api/catalog/term?id="+id);vDict()}}
+function vDict(){const q=UI.dq.toLowerCase();if(ARG&&!UI.open){UI.open=ARG;if(!TERMS[ARG])J("/api/catalog/term?id="+ARG).then(r=>{TERMS[ARG]=r;vDict()})}
+ const rows=CAT.terms.filter(t=>(!UI.dd||t.domain===UI.dd)&&(!q||`${t.name} ${t.desc}`.toLowerCase().includes(q)));
+ $("#main").innerHTML=`<p class="lead">The business glossary: ${CAT.terms.length} terms in ${CAT.domains.length} domains. Click a term to see the data it describes.</p>
+ <div class="kpis">${CAT.domains.map(d=>`<div class="kpi" style="${UI.dd===d.name?"border-color:rgb(var(--primary));box-shadow:inset 0 0 0 1px rgb(var(--primary))":""}" onclick="UI.dd=UI.dd===${JSON.stringify(d.name).replace(/"/g,"&quot;")}?'':${JSON.stringify(d.name).replace(/"/g,"&quot;")};vDict()"><div class="l">${esc(d.name)}</div><div class="v">${d.terms}</div><div class="s">terms</div></div>`).join("")}</div>
+ <div class="card"><div class="tools"><input type="search" id="dq" placeholder="Search terms and definitions" value="${esc(UI.dq)}">${UI.dd?`<button class="btn" onclick="UI.dd='';vDict()">Show all domains</button>`:""}</div>
+ ${rows.length?`<div class="tbl"><table><thead><tr><th>Term</th><th>Definition</th><th>Domain</th><th>Status</th></tr></thead><tbody>${rows.map(t=>{const o=UI.open===t.id,ta=TERMS[t.id];
+  return`<tr style="cursor:pointer" onclick="openTerm('${t.id}')"><td><b>${esc(t.name)}</b>${t.cde?` ${pill("run","Critical")}`:""}</td><td>${esc(t.desc)}</td><td class="m">${esc(t.domain)}</td><td>${pill(t.status==="Published"?"ok":"warn",t.status||"Draft")}</td></tr>`+
+  (o?`<tr><td colspan="4" style="background:rgb(var(--canvas))"><b>Data this term describes</b>${!ta?`<div class="empty">Reading...</div>`:ta.error?`<div class="err">${esc(ta.error)}</div>`:
+   ta.assets.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${ta.assets.map(a=>`<a class="chip" style="background:#fff" href="#lineage/${a.id}">${esc(a.kind)}: <b>${esc(a.name)}</b></a>`).join("")}</div>`:`<div class="empty">Not linked to any data yet.</div>`}</td></tr>`:"")}).join("")}</tbody></table></div>`:`<div class="empty">No terms match.</div>`}</div>`;
+ $("#dq").oninput=e=>{UI.dq=e.target.value;deb(()=>{vDict();const el=$("#dq");el.focus();el.setSelectionRange(el.value.length,el.value.length)})}}
+function node(n,side){return`<div class="lnode ${side}" onclick="${n.id?`location.hash='lineage/${n.id}'`:`resolveGo('${encodeURIComponent(n.loc||"")}')`}" title="${esc(n.path)}">
+ <div class="k">${esc(n.kind)}${n.source?` · ${esc(n.source)}`:""}</div><div class="nm">${esc(n.name)}</div></div>`}
+async function resolveGo(loc){const r=await J("/api/catalog/resolve?loc="+loc);if(r.id)location.hash="lineage/"+r.id;else alert("That asset is not in the catalog's search index yet.")}
+let E2E=null,CH={};UI.ek="data";UI.el="all";
+async function loadE2E(force){const r=await J("/api/catalog/e2e"+(force?"?refresh=1":""));E2E=r;if(VIEW==="lineage"&&!ARG)vLineage();
+ if(r.state==="building")setTimeout(()=>loadE2E(false),5000)}
+const STG={data:"Data",idmc:"IDMC",report:"Report"};
+const DK=["Tables","Views","External tables","Salesforce objects","Files","DataSet"];
+function e2eTable(){const e=E2E;if(!e){loadE2E(false);return`<div class="empty">Reading which assets have end-to-end lineage...</div>`}
+ if(e.error&&!e.assets)return`<div class="msg">${esc(e.error)}</div>`;
+ if(!e.assets)return`<div class="empty">Scanning the catalog's lineage, one asset at a time (${num(Math.min(e.done,e.total||0))} of ${num(e.total||0)}). This takes about 3 minutes, once a day.</div>`;
+ const q=UI.lq.toLowerCase(),A=e.assets.filter(a=>(UI.ek==="all"||(UI.ek==="data"?DK.includes(a.kind):UI.ek==="idmc"?a.stage==="idmc":a.stage==="report"))
+   &&(UI.el==="all"||a.level===UI.el)&&(!q||`${a.name} ${a.path} ${a.source} ${a.starts} ${a.ends} ${a.idmc}`.toLowerCase().includes(q)));
+ const all=e.assets,rep=all.filter(a=>a.level==="report").length;
+ const chip=(k,v,l)=>`<button class="chip ${UI[k]===v?"on":""}" onclick="UI.${k}='${v}';vLineage()">${l}</button>`;
+ const lst=x=>x.length?esc(x.slice(0,3).join(", "))+(x.length>3?` <span class="m" style="color:rgb(var(--fg2))">+${x.length-3}</span>`:""):"";
+ return`<p class="sub">${num(all.length)} assets sit on a full pipeline: from a source nothing feeds, through IDMC, to an end. ${num(rep)} reach a Tableau report. Scanned ${ago(e.read_at)}${e.failed&&e.failed.length?`; ${e.failed.length} assets could not be read`:""}.</p>
+ <div class="tools"><input type="search" id="lq" placeholder="Filter by name, source, IDMC task or report" value="${esc(UI.lq)}">
+  ${chip("el","all","Any end")}${chip("el","report","Source to report")}${chip("el","target","Source to target")}
+  <span style="width:12px"></span>${chip("ek","data","Tables and objects")}${chip("ek","idmc","IDMC tasks")}${chip("ek","report","Reports")}${chip("ek","all","All")}</div>
+ ${A.length?`<table><thead><tr><th>Asset</th><th>Type</th><th>Goes all the way to</th><th>Starts at</th><th>Through IDMC</th><th>Ends at</th></tr></thead><tbody>
+ ${A.slice(0,300).map(a=>`<tr style="cursor:pointer" onclick="location.hash='lineage/'+encodeURIComponent('${a.id||""}')"><td><b>${esc(a.name)}</b><div class="m" style="color:rgb(var(--fg2))">${esc(a.source||"")}</div></td>
+  <td class="m">${esc(a.kind)}</td><td>${a.level==="report"?`<span class="pill ok">Report</span>`:`<span class="pill">Target table</span>`}</td>
+  <td>${lst(a.starts)}</td><td>${lst(a.idmc)}</td><td>${lst(a.ends)}</td></tr>`).join("")}</tbody></table>
+  ${A.length>300?`<p class="sub">Showing 300 of ${num(A.length)}. Filter to narrow it.</p>`:""}`:`<div class="empty">No asset matches.</div>`}
+ <p class="sub" style="margin-top:12px"><a href="javascript:loadE2E(true)">Scan again now</a></p>`}
+function chainHtml(loc){const c=CH[loc];if(!c){J("/api/catalog/chain?loc="+encodeURIComponent(loc)).then(r=>{CH[loc]=r;if(VIEW==="lineage")vLineage()});return`<div class="empty">Reading the full pipeline...</div>`}
+ if(c.error)return`<div class="empty">${esc(c.error)}</div>`;if(c.nodes.length<2)return`<div class="empty">This asset is not on a pipeline in the catalog.</div>`;
+ const cols={};c.nodes.forEach(n=>(cols[n.col]=cols[n.col]||[]).push(n));const ks=Object.keys(cols).map(Number).sort((a,b)=>a-b);
+ return`<div style="display:flex;gap:14px;overflow-x:auto;padding-bottom:8px">${ks.map((k,ix)=>`<div style="min-width:210px;max-width:240px"><div class="lh">${ix===0?"Starts at":ix===ks.length-1?"Ends at":"Step "+ix}</div>
+  ${cols[k].sort((a,b)=>(a.stage>b.stage)-(a.stage<b.stage)||(a.name||"").localeCompare(b.name||"")).map(n=>`<div class="lnode ${n.loc===loc?"me":""}" style="border-left:4px solid rgb(var(--${n.stage==="idmc"?"warn":n.stage==="report"?"ok":"fg2"}))" ${n.id?`onclick="location.hash='lineage/${n.id}'"`:""} title="${esc(n.path||"")}">
+   <div class="k">${esc(STG[n.stage])} · ${esc(n.kind||"")}</div><div class="nm">${esc(n.name)}</div>${n.source?`<div class="pth">${esc(n.source)}</div>`:""}</div>`).join("")}</div>`).join("")}</div>`}
+function vLineage(){if(!ARG){$("#main").innerHTML=`<p class="lead">Assets whose lineage runs the whole way: where the data starts, the IDMC tasks that move it, and the table or report it ends in. Click one to see its full pipeline.</p>
+  <div class="card"><h2>End-to-end pipelines</h2><div id="e2e">${e2eTable()}</div></div>`;
+  const el=$("#lq");if(el){el.oninput=e=>{UI.lq=e.target.value;deb(()=>{const p=el.selectionStart;vLineage();const n=$("#lq");n.focus();n.setSelectionRange(p,p)})};}return}
+ const a=AS[ARG];if(!a){$("#main").innerHTML=`<div class="empty">Reading lineage...</div>`;J("/api/catalog/asset?id="+encodeURIComponent(ARG)).then(r=>{AS[ARG]=r;if(VIEW==="lineage")vLineage()});return}
+ if(a.error){$("#main").innerHTML=`<div class="msg">${esc(a.error)}</div>`;return}
+ if(LH[LH.length-1]!==ARG){const i=LH.indexOf(ARG);if(i>=0)LH=LH.slice(0,i+1);else LH.push(ARG)}
+ const kids=Object.entries(a.related||{}).filter(([k])=>!/domain|Organization/i.test(k));
+ $("#main").innerHTML=`<div class="tools" style="align-items:center"><a class="btn" href="#lineage" style="text-decoration:none">Pick another asset</a>
+  <span class="m" style="color:rgb(var(--fg2))">${LH.map(id=>AS[id]?`<a href="#lineage/${id}">${esc(AS[id].name)}</a>`:"").filter(Boolean).join(" › ")}</span></div>
+ <div class="card"><h2>Full pipeline</h2><p class="sub">Every asset this one's data passes through, from the start to the end. Grey = data, amber = IDMC, green = report.</p>${chainHtml(a.loc)}</div>
+ <h2 style="margin:18px 0 8px">One step either side</h2>
+ <div class="lin"><div class="lcol"><div class="lh">Comes from (${a.upstream.length})</div>${a.upstream.map(n=>node(n,"up")).join("")||`<div class="empty">Nothing upstream in the catalog.</div>`}</div>
+  <div class="lcol mid"><div class="lh">This asset</div><div class="lnode me"><div class="k">${esc(a.kind)}${a.source?` · ${esc(a.source)}`:""}</div><div class="nm">${esc(a.name)}</div>
+   <div class="pth">${esc(a.path)}</div>${a.desc?`<div class="pth" style="color:rgb(var(--fg))">${esc(a.desc)}</div>`:""}</div></div>
+  <div class="lcol"><div class="lh">Goes to (${a.downstream.length})</div>${a.downstream.map(n=>node(n,"down")).join("")||`<div class="empty">Nothing downstream in the catalog.</div>`}</div></div>
+ <div class="row"><div class="card"><h2>Business terms</h2><p class="sub">Glossary terms linked to this asset</p>
+   ${a.terms.length?`<div style="display:flex;flex-wrap:wrap;gap:8px">${a.terms.map(t=>`<a class="chip" href="#dictionary/${t.id}"><b>${esc(t.name)}</b></a>`).join("")}</div>`:`<div class="empty">No terms linked.</div>`}
+   <h2 style="margin-top:16px">Data quality</h2>${a.dq.length?a.dq.map(d=>`<div class="meter"><span>${esc(d.rule)}</span><div class="track"><div class="fill" style="width:${d.score||0}%;background:rgb(var(--${scoreCls(d.score)==="ok"?"ok":scoreCls(d.score)==="warn"?"warn":"bad"}))"></div></div><span class="n">${num(d.score,1)}%</span></div>`).join(""):`<div class="empty">No DQ score for this asset.</div>`}
+   ${a.parent?`<p style="margin-top:14px"><a href="#lineage/${a.parent}">Open the parent asset</a></p>`:""}</div>
+  <div class="card"><h2>Contains and related</h2><p class="sub">Fields, columns and other assets attached to this one</p>
+   ${kids.length?kids.map(([k,rows])=>`<div style="margin-bottom:10px"><b>${esc(k)}</b> <span class="m" style="color:rgb(var(--fg2))">${rows.length}</span><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${rows.slice(0,40).map(r=>r.id?`<a class="chip" href="#lineage/${r.id}">${esc(r.name)}</a>`:`<span class="chip">${esc(r.name)}</span>`).join("")}${rows.length>40?`<span class="chip">+${rows.length-40} more</span>`:""}</div></div>`).join(""):`<div class="empty">Nothing attached.</div>`}</div></div>`}
+function vDQ(){const rows=CAT.dq;const low=rows.filter(x=>x.score!=null&&x.score<80).length;
+ $("#main").innerHTML=`<p class="lead">Data quality scores the catalog holds, lowest first. ${low?`${low} are below 80%.`:"All are 80% or better."} Click an asset to see its lineage.</p>
+ <div class="card">${table(rows,[["Score",d=>pill(scoreCls(d.score),d.score==null?"–":num(d.score,1)+"%")],["Result",d=>esc(d.result),"m"],["Rule type",d=>esc(d.rule)],
+  ["Asset",d=>`<b>${d.asset_id?lnk(d.asset_id,d.asset.split("/").pop()):esc(d.asset.split("/").pop())}</b><div class="m" style="color:rgb(var(--fg2));font-size:14px">${esc(d.asset)}</div>`],
+  ["Rules",d=>num(d.rules),"n"],["Was",d=>d.old==null?"–":num(d.old,1)+"%","n"],["Updated",d=>ago(d.modified),"m"]],"No data quality scores in the catalog.")}</div>`}
+const TITLES={catalog:"Catalog",dictionary:"Data dictionary",lineage:"Lineage",dq:"Data quality",overview:"Overview",runs:"Job runs",running:"Running now",pipelines:"Pipelines",projects:"Projects",agents:"Secure Agents",connections:"Connections",ipu:"IPU usage"};
+function go(v){location.hash=v}
+function draw(keepFocus){if(VIEW==="timeline"){location.href="/pipeline";return}if(!R[VIEW]&&!GOV[VIEW])VIEW="overview";$("#title").textContent=TITLES[VIEW];nav();
+ if(GOV[VIEW]){gov();return}
+ if(!D)return;
+ if(D.error){$("#main").innerHTML=`<div class="msg"><b>Cannot read your org.</b><br>${esc(D.error)}</div>`;return}
+ const f=document.activeElement,ph=f&&f.tagName==="INPUT"?f.placeholder:null,pos=f&&f.selectionStart;
+ $("#main").innerHTML=R[VIEW]();
+ if(keepFocus&&ph){const el=[...document.querySelectorAll("input")].find(x=>x.placeholder===ph);if(el){el.focus();el.setSelectionRange(pos,pos)}}}
+async function load(force){$("#refresh").disabled=true;$("#refresh").textContent="Reading…";
+ try{D=await (await fetch("/api/org"+(force?"?refresh=1":""))).json()}catch(e){D={error:"The Control Tower is not answering: "+e}}
+ const ok=D&&!D.error;$("#conn").innerHTML=`<span class="dot ${ok?"":"off"}"></span>${ok?esc(D.org.name):"Not connected"}`;
+ $("#at").textContent=ok?"Updated "+ago(D.read_at):"Not read";
+ $("#refresh").disabled=false;$("#refresh").textContent="Refresh";
+ if(!(document.activeElement&&document.activeElement.tagName==="INPUT"))draw()}
+addEventListener("hashchange",()=>{VIEW=H()[0];ARG=decodeURIComponent(H().slice(1).join("/"));draw();$("#main").scrollTop=0});
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]"),tip=$("#tip");
+ if(t){tip.textContent=t.dataset.tip;tip.style.display="block";tip.style.left=e.clientX+12+"px";tip.style.top=e.clientY-34+"px"}else tip.style.display="none"});
+$("#refresh").onclick=()=>{if(GOV[VIEW]){CAT=null;AS={};TERMS={};loadCat(true)}else load(true)};
+draw();load(false);setInterval(()=>load(false),60000);
+</script></body></html>

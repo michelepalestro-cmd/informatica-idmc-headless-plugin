@@ -1,0 +1,48 @@
+{
+  "name": "idmc-mp",
+  "renames": {
+    "idmc-mp": "informatica-idmc-headless"
+  },
+  "owner": {
+    "name": "Michele Palestro"
+  },
+  "metadata": {
+    "description": "Informatica IDMC Headless Plugin: run Informatica IDMC / IICS from Claude Code without the UI",
+    "version": "2.7.0"
+  },
+  "plugins": [
+    {
+      "name": "informatica-idmc-headless",
+      "source": "./",
+      "description": "The Informatica IDMC / IICS co-pilot for Claude: understand, deploy, optimize and run IDMC headless (Secure Agent, CDI, CDC, CAI, data quality, governance, MDM, MCP, IPU), with 2,300+ field lessons, one skill per area, slash commands, a Python toolkit with a login lockout guard, and a mapping generator.",
+      "version": "2.7.0",
+      "author": {
+        "name": "Michele Palestro",
+        "url": "https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin"
+      },
+      "license": "MIT",
+      "category": "data",
+      "keywords": [
+        "informatica",
+        "idmc",
+        "iics",
+        "data-integration",
+        "etl",
+        "cdi",
+        "cai",
+        "data-quality",
+        "cdgc",
+        "mdm",
+        "mcp",
+        "secure-agent",
+        "data-governance",
+        "co-pilot",
+        "headless",
+        "claude-code-plugin",
+        "iics-automation"
+      ],
+      "homepage": "https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin",
+      "repository": "https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin"
+    }
+  ]
+}

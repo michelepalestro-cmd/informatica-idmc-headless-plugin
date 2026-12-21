@@ -1,0 +1,6 @@
+# Notices
+
+
+toolkit/org-switcher/ is based on an open-source IDMC Org Switcher,
+ported to Python and redesigned with its author's permission: Claude Desktop runs this plugin's Python MCP bridge
+(browser sign-in, Authorization Code + PKCE) instead of npx mcp-remote; per-org sign-ins in ~/.idmc_toolkit/org-switcher/.

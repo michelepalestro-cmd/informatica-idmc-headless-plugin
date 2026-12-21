@@ -1,0 +1,245 @@
+{
+ "commands": [
+  {
+   "description": "Profile a table, propose data quality rules, and put them into the pipeline with scores",
+   "name": "add-dq",
+   "path": "commands/add-dq.md"
+  },
+  {
+   "description": "Scan a source into the catalog (CDGC), link glossary terms, and show lineage",
+   "name": "catalog",
+   "path": "commands/catalog.md"
+  },
+  {
+   "description": "Clean a large table with IDMC mappings (standardize, match duplicates, decide survivors) into a stage table, proven against a SQL twin",
+   "name": "clean-data",
+   "path": "commands/clean-data.md"
+  },
+  {
+   "description": "Turn your org's Informatica MCP servers into Claude Code tools (a scoped OAuth client, read-only by default), and test them",
+   "name": "connect-mcp",
+   "path": "commands/connect-mcp.md"
+  },
+  {
+   "description": "Connect Claude to your IDMC org (login file outside the plugin) and prove which org it is",
+   "name": "connect",
+   "path": "commands/connect.md"
+  },
+  {
+   "description": "Open the Control Tower: a live local dashboard of what the agent is doing in IDMC and why",
+   "name": "control-tower",
+   "path": "commands/control-tower.md"
+  },
+  {
+   "description": "Diagnose an IDMC error: lessons first, then triage in your org",
+   "name": "fix-error",
+   "path": "commands/fix-error.md"
+  },
+  {
+   "description": "Read-only daily health check of your IDMC org: failed and 0-row runs, agents, connections, job-cap burn, projects",
+   "name": "health-check",
+   "path": "commands/health-check.md"
+  },
+  {
+   "description": "Report IPU consumption and job usage for a period, by service and project, with the biggest savings",
+   "name": "ipu-report",
+   "path": "commands/ipu-report.md"
+  },
+  {
+   "description": "Demo: a CRM file on this PC -> local Secure Agent -> IDMC cleaning -> Salesforce, live in the Control Tower",
+   "name": "local-import-clean",
+   "path": "commands/local-import-clean.md"
+  },
+  {
+   "description": "Plan, build, run and prove an IDMC pipeline on the systems you name",
+   "name": "new-pipeline",
+   "path": "commands/new-pipeline.md"
+  },
+  {
+   "description": "Look up IDMC lessons in the OKF knowledge bundle: trust tier, freshness, evidence",
+   "name": "okf",
+   "path": "commands/okf.md"
+  },
+  {
+   "description": "Find why an IDMC pipeline is slow or costly and propose measured fixes (concurrency, fan-out, job budget, IPU)",
+   "name": "optimize",
+   "path": "commands/optimize.md"
+  },
+  {
+   "description": "Promote IDMC assets between orgs or environments (dev -> test -> prod) with export, edit, import and validation",
+   "name": "promote",
+   "path": "commands/promote.md"
+  },
+  {
+   "description": "Save something you learned about IDMC as a reusable lesson on your machine",
+   "name": "save-lesson",
+   "path": "commands/save-lesson.md"
+  },
+  {
+   "description": "Switch Claude Desktop between IDMC orgs (one Python MCP bridge, saved sign-in per org), list orgs, sign in, or add an org",
+   "name": "switch-org",
+   "path": "commands/switch-org.md"
+  },
+  {
+   "description": "Review a Secure Agent's health and sizing, then recommend (and on your yes apply) tuning",
+   "name": "tune-agent",
+   "path": "commands/tune-agent.md"
+  }
+ ],
+ "generated_by": "toolkit/tools/build_toolkit_index.py",
+ "hashes": {
+  "capabilities.json": "6e2558d4e4d98de4",
+  "lessons.jsonl": "27ea09a1612d91dd",
+  "toolkit.json": "010adcf720672b6c"
+ },
+ "lesson_count": 2383,
+ "operations": [
+  {
+   "domain": "core",
+   "id": "core.org.prove",
+   "risk": "read"
+  },
+  {
+   "domain": "core",
+   "id": "core.error.triage",
+   "risk": "read"
+  },
+  {
+   "domain": "cdi",
+   "id": "cdi.mapping.create",
+   "risk": "write"
+  },
+  {
+   "domain": "cdi",
+   "id": "cdi.mttask.run",
+   "risk": "spend"
+  },
+  {
+   "domain": "cdc",
+   "id": "cdc.dbmi.task.manage",
+   "risk": "write"
+  },
+  {
+   "domain": "cai",
+   "id": "cai.process.publish",
+   "risk": "write"
+  },
+  {
+   "domain": "dq",
+   "id": "dq.profile.rules",
+   "risk": "write"
+  },
+  {
+   "domain": "cdgc",
+   "id": "cdgc.catalog.scan",
+   "risk": "write"
+  },
+  {
+   "domain": "mdm",
+   "id": "mdm.match.master",
+   "risk": "write"
+  },
+  {
+   "domain": "connections",
+   "id": "conn.manage",
+   "risk": "write"
+  },
+  {
+   "domain": "secure_agent",
+   "id": "agent.runtime.tune",
+   "risk": "write"
+  },
+  {
+   "domain": "deploy",
+   "id": "deploy.promote.export_import",
+   "risk": "write"
+  },
+  {
+   "domain": "deploy",
+   "id": "deploy.delete.cleanup",
+   "risk": "destructive"
+  },
+  {
+   "domain": "ipu",
+   "id": "ipu.metering.report",
+   "risk": "read"
+  },
+  {
+   "domain": "claire_mcp",
+   "id": "mcp.connect.oauth_client",
+   "risk": "write"
+  },
+  {
+   "domain": "claire_mcp",
+   "id": "mcp.org.switch",
+   "risk": "write"
+  }
+ ],
+ "plugin": {
+  "name": "informatica-idmc-headless",
+  "version": "2.7.0"
+ },
+ "schema_version": 1,
+ "skills": [
+  {
+   "description": "Use for Informatica IDMC Cloud Application Integration: author, publish, unpublish and invoke CAI processes, service and app connections (e.g. Salesforce OAuth), Process Server on a Secure Agent, Kafka/AMQP/JMS event listeners, and stuck or failing CAI assets. Also for APIs, webhooks, real-time or event-driven integration in Informatica.",
+   "name": "idmc-cai",
+   "path": "skills/idmc-cai/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC Database Ingestion / Mass Ingestion and change data capture (CDC): create, deploy, run, stop and monitor DBMI tasks headless, CDC from PostgreSQL or other databases, targets and drivers, and CDC errors. Also for replicating a database or streaming its changes into a warehouse in near real time, and file ingestion.",
+   "name": "idmc-cdc",
+   "path": "skills/idmc-cdc/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC Cloud Data Integration: build mappings headless (the mapping generator), mapping tasks, taskflows and schedules, run and monitor jobs, change live pipelines safely, and speed up or right-size CDI pipelines (concurrency, job caps, DAG fan-out, latency). Also for ETL or data pipelines in Informatica Cloud: loading data from one system to another, nightly or scheduled loads, transformations.",
+   "name": "idmc-cdi",
+   "path": "skills/idmc-cdi/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC CLAIRE GPT and managed MCP servers: turn the org's MCP servers into Claude Code tools (/informatica-idmc-headless:connect-mcp and the plugin's read-only-by-default MCP bridge), list and call the org's MCP servers, MCP OAuth clients, agent-style async orchestration and custom shims, CLAIRE prompting patterns, and choosing MCP vs REST. Also for connecting Claude or other AI agents to Informatica, and Informatica's own Claude plugin.",
+   "name": "idmc-claire-mcp",
+   "path": "skills/idmc-claire-mcp/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC connections to any database, warehouse, cloud store, file system or application (Snowflake, BigQuery, Databricks, PostgreSQL, Oracle, SQL Server, JDBC, Salesforce, SharePoint, S3, Azure, flat files and more): create, test, update and delete connections headless, find a connector's settings, and fix a connection that fails its test or a job (the four gates).",
+   "name": "idmc-connections",
+   "path": "skills/idmc-connections/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC Data Quality and profiling: profile a table, suggest and build DQ rule specifications, cleanse/parse/dictionary/deduplicate assets, run rules inside CDI pipelines, DQ scores and scorecards, and the CLAIRE DQ agent. Also for cleaning data, finding duplicates, validating or standardizing records (names, e-mails, phones, addresses).",
+   "name": "idmc-data-quality",
+   "path": "skills/idmc-data-quality/SKILL.md"
+  },
+  {
+   "description": "Use to deploy or promote Informatica IDMC assets between orgs or environments (dev to test to prod), export/import packages with the v3 migration API, edit packages safely, run an org-to-org migration with cutover and rollback, and clean up an org headless. Also for releases, CI/CD and moving work between Informatica orgs.",
+   "name": "idmc-deploy",
+   "path": "skills/idmc-deploy/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC Cloud Data Governance and Catalog (CDGC): create and scan catalog sources, glossary domains and terms, links and classifications, search, lineage and the data marketplace, CDGC auth (JWT), and CDGC gaps. Also for a data catalog, data lineage, a business glossary, data classification or data governance in Informatica.",
+   "name": "idmc-governance",
+   "path": "skills/idmc-governance/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC IPU and cost questions: how IPUs are metered, consumption exports and reports, entitlement and licences, monthly job caps, and estimating or reducing IPU use of a pipeline. Also for Informatica Cloud costs, billing or usage: what we spend and how to spend less.",
+   "name": "idmc-ipu",
+   "path": "skills/idmc-ipu/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC MDM SaaS / Business 360: model business entities, match and merge rules, ingest, search, export and clean up records, golden records, and mastering a table end to end. Also for a single customer view, de-duplicating customers or other entities, and customer ids across systems.",
+   "name": "idmc-mdm",
+   "path": "skills/idmc-mdm/SKILL.md"
+  },
+  {
+   "description": "Use for Informatica IDMC Secure Agent and runtime environment work: install or register an agent headless, run it as a service, size and tune it (memory, heap, DTM pool, two agents on a host), pick the services and connectors a runtime environment needs, and fix agent or engine errors. For creating or fixing connections use idmc-connections. Also for setting up the agent that runs Informatica jobs on a server or VM.",
+   "name": "idmc-secure-agent",
+   "path": "skills/idmc-secure-agent/SKILL.md"
+  },
+  {
+   "description": "Use when working with Informatica IDMC / IICS without its UI, or planning, deploying, optimizing or troubleshooting IDMC - REST or MCP calls to CDI, CAI, CDQ, CDGC, MDM, DBMI/CDC, Secure Agents, runtime environments, connections, mappings, taskflows, profiling, data quality rules, catalog, IPU metering - or when an IDMC call returns 401, 403, 404, 405, 500, APP_10519, APP_105060, a zero-byte 200, or readyToRun false. Also the starting point for anything Informatica, Informatica Cloud or IICS: setting it up, logging in (/informatica-idmc-headless:connect), connecting the org's MCP servers as tools (/informatica-idmc-headless:connect-mcp), or any error.",
+   "name": "informatica-idmc-headless",
+   "path": "skills/informatica-idmc-headless/SKILL.md"
+  }
+ ]
+}

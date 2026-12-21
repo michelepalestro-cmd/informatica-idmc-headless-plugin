@@ -1,0 +1,20 @@
+{
+  "_comment": "Lives in ~/.idmc_toolkit/org-switcher/org-profiles.json (python3 switch_org.py --add writes it). One entry per org.",
+  "profiles": {
+    "my-org": {
+      "description": "My Org - US",
+      "mcp_client_id": "YOUR_PUBLIC_OAUTH_CLIENT_ID",
+      "mcp_base_url": "https://mcp.<pod-domain>/mcp-servers/public/",
+      "mcp_contexts": ["jobmanagement", "connectionmanagement", "auditmanagement"],
+      "callback_port": 8898,
+      "allow_writes": false,
+      "claire_agent": {
+        "username": "your-username@example.com",
+        "password": "<optional, for the CLAIRE agent tool>",
+        "identity_url": "https://<pod-domain>/identity-service",
+        "client_id": "cdlg_app",
+        "claire_api_url": "https://claire-gpt-api.<pod-domain>"
+      }
+    }
+  }
+}
