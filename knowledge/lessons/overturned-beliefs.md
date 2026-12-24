@@ -1,6 +1,6 @@
 # Overturned Beliefs
 
-> **Summary.** The corrections log: every IDMC belief this KB once held and later overturned, 186 of them across 14
+> **Summary.** The corrections log: every IDMC belief this KB once held and later overturned, 188 of them across 14
 > domains, each with the dates it was held, the lesson that overturned it and what to do now. Most fell in two waves: June and July 2026 (65, mostly wrong hosts, missing headers, the clone route and CAI publish) and 21–29 September 2026 (90: the MCP registry, packages, DBMI, profiling, catalog writes, the selections PUT, deletes); 8 fell in August and early September, and 11 between 2026-09-30 and 2026-10-01 (CLAIRE GPT behaviour, catalog DQ scoring, a catalog-source scan, the agent downloads cache and BigQuery pushdown), and 3 on 2026-10-08 (Kafka and AMQP listeners authored headless; catalog lineage read and written over REST); later
 > ones include a Databricks catalog type (2026-10-19) and, between 2026-10-26 and 2026-11-02, the REST cancel of a catalog
 > job, ClickHouse profiling through JDBC V2, the Operational Insights header and per-rule profile pass rates read over REST. Read this page before quoting any wall. The 20 lessons that are still disputed, overturned neither way, are listed at the end; three more that a newer proof contradicts are kept as disputed in their domain tables.
@@ -252,7 +252,9 @@ Lessons file: [08 MDM](../10-mdm/lessons.md)
 | L-MDM-060 | MDM is undeployed because about 30 config, deploy, record and steward REST endpoints return 404 | to 2026-07-06 | L-MDM-018 (2026-07-06) | Check the Business 360 Console My Jobs page before calling MDM undeployed |
 | L-MDM-061 | Ingest Person records with fullName, sourceRecordCount and an integer trustScore | 2026-07-05 to 2026-07-08 | L-MDM-019 (2026-07-08) | Send a bare field map with `firstName`, `lastName` and a string `trustScore` |
 | L-MDM-062 | A 403 on GET entity/<be>/<id> means the entity exists and you only lack rights | to 2026-07-26 | L-MDM-009 (2026-07-27) | A 403 on GET entity proves only the plane; use the ingest gate with a fake-entity control |
-| L-MDM-063 | MDM model deploy must have a REST verb somewhere: keep hunting | to 2026-07-26 | L-MDM-005 (2026-07-27) | Stop hunting for a model-deploy verb and plan the Modeler step |
+| L-MDM-063 | MDM model deploy must have a REST verb somewhere: keep hunting | to 2026-07-26 | L-MDM-005 (2026-07-27), itself overturned by L-MDM-132 | Use the metadata object route of L-MDM-132 |
+| L-MDM-005 | No public REST route publishes, deploys or authors a business entity: stop hunting | 2026-07-27 to 2026-12-23 | L-MDM-132 (2026-12-24) | Save model objects over `/metadata/api/v2/objects/<type>`; export first, read back after |
+| L-MDM-016 | Ingress, match/merge and other MDM job runs have no public route | 2026-07-09 to 2026-12-23 | L-MDM-133 (2026-12-24) | Start a job with `POST /job/public/api/v1/jobInstance/<process type>` and its job definition id |
 | L-MDM-064 | The <pod>-mdm host is not mounted on this org | 2026-07-26 | L-MDM-010 (2026-07-26) | Probe several prefixes on `<pod>-mdm` against a bogus sibling before calling the host absent |
 | L-MDM-065 | Reference 360 is unavailable because referenceDataSets returns 404 | 2026-07-26 | L-MDM-026 (2026-07-26) | Use `/rdm-service/external/v1/search` for Reference 360 |
 | L-MDM-066 | MDM / Customer 360 is not licensed on the org | 2026-07-04 to 2026-07-06 | L-MDM-011 (2026-07-27) | Read MDM entitlement from privileges, roles and design objects |

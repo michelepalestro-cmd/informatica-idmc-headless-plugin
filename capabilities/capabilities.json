@@ -465,9 +465,11 @@
         }
       ],
       "toolkit_refs": [
+        "toolkit/lib/idmc_mdm.py",
         "toolkit/lib/idmc_session.py"
       ],
       "knowledge_refs": [
+        "knowledge/10-mdm/06-set-up-mdm-headless-end-to-end.md",
         "knowledge/10-mdm/README.md"
       ],
       "lesson_tags": [

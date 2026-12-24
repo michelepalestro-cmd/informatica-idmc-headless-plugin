@@ -157,6 +157,7 @@
 * [L-DQ-174 CLAIRE insights from a small profile slice: take bounds from slice percentiles, watch the slice's bias, and write time windows relative to today](L-DQ-174.md) - A profile of a 33,000-row slice gave useful rule shapes but unusable bounds: min and max were sentinels and outliers (a value column with a minimum of 4, a size column with a maximum about 25 times its 99.9th percentile…
 * [L-DQ-175 Make rule results comparable: NULL counts as a failure unless the rule allows it, uniqueness counts surplus copies, and findings are not run failures](L-DQ-175.md) - Define the counting once for every engine.
 * [L-DQ-176 Warehouse DQ cost: one scan per table partition for all rules, and on BigQuery each tiny rule query bills at least 10 MiB](L-DQ-176.md) - Running each rule as its own query scans the table once per rule; packing every rule of a table into one pass (one countIf per rule over one partition) scans it once, which matters on a large ClickHouse table read with…
+* [L-DQ-177 $1 in a rule specification's REG_REPLACE works inside MDM and is written as the text '$1' by a Data Integration mapping](L-DQ-177.md) - In MDM enrichment `REG_REPLACE(x,'^([0-9]+) EAST ','$1 E ')` puts the captured text back; the same rule specification in a mapping writes the characters `$1`.
 
 # Retired or disputed
 

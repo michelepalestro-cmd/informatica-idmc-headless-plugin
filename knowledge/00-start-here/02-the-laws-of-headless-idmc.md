@@ -157,11 +157,11 @@ Resolve `<pod>-ing`, `-cai`, `-mdm`, `-dqprofile`, `-dqcloud-api`, `idmc-api.<do
 `hdm.<domain>` and a bogus control; a name with no DNS is a genuine absence. Stop hunting only on a uniform 404 across
 many plausible shapes, with no 405 anywhere and each shape matching its twin; any 405 means keep going. One DNS sweep
 turned a whole product's "UI-only" verdict into a wrong-host error: Database Ingestion answers on `<pod>-ing`, not on the
-pod host. MDM model deploy is the opposite case: eighteen shapes, a uniform 404 and no 405, so the route does not exist.
+pod host. MDM model authoring fell the same way: eighteen shapes were a uniform 404, and the console's own metadata API did it.
 
 - **Test:** the stopping rule, recorded with host, header, path shapes and date.
 - **See:** [Pods, Hosts & Service Planes](../01-login-and-orgs/01-pods-hosts-service-planes.md) §4 ·
-  L-AUTH-008 (2026-07-26), L-METHOD-029, L-DBMI-001, L-MDM-005.
+  L-AUTH-008 (2026-07-26), L-METHOD-029, L-DBMI-001, L-MDM-005, L-MDM-132.
 
 ### Law 8. No HEAD or OPTIONS: probe a write verb with an empty POST, and vary the Content-Type
 
@@ -339,7 +339,7 @@ Still UI-only, or unsolved headless, on 2026-10-03. Each item is a dated verdict
 
 - **Test:** before accepting one, run the ladder in law 19, and record the confirmation text of the click.
 - **See:** [UI Automation with Playwright](../14-working-with-claude/04-ui-automation-with-playwright.md) §1,
-  [Capability Map](03-capability-map.md) · L-UI-001 (2026-09-29), L-MDM-005, L-MDM-007, L-DQ-010,
+  [Capability Map](03-capability-map.md) · L-UI-001 (2026-09-29), L-MDM-007, L-DQ-010,
   L-CDGC-061, L-CDGC-066, L-CDGC-047, L-CAI-010, L-CAI-078, L-CDI-070, L-IPU-035, L-CONN-005.
 
 ### Law 18. An import creates design objects only: secure, bind, deploy, publish and tag them separately

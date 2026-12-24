@@ -1,5 +1,5 @@
 # Lessons: Data Quality & Profiling
-176 lessons: 157 current, 4 disputed, 15 superseded; evidence dated 2026-06-27 to 2026-11-19.
+177 lessons: 158 current, 4 disputed, 15 superseded; evidence dated 2026-06-27 to 2026-12-24.
 
 Topic docs: [DQ Assets](01-dq-assets-rule-specs-cleanse-dictionaries-verifiers.md) · [Profiling - What Is Headless](02-profiling-what-is-headless.md) · [CLAIRE DQ Agent](03-claire-dq-agent-file-based-profiling-cleansing.md) · [DQ Scorecards](04-dq-scorecards-warehouse-pattern-and-data-profiling-scorecards.md) · [Overturned Beliefs](../lessons/overturned-beliefs.md)
 
@@ -590,6 +590,10 @@ A sign-up form with one address field expected 'street, city, ST 12345' but user
 ### L-DQ-161  An IDMC name-cleansing capitalization step lowercased the letter after an apostrophe: 'siobhán O'NEILL' became 'Siobhán O'neill'
 **Kind:** GOTCHA · **Proven:** 2026-11-10 · **Evidence:** 1 of 10 scripted user stories; the other stories, including accented names, passed
 In a sign-up -> CDC -> cleanse/match golden-record pipeline, the name standardization handled accents correctly but treated the apostrophe as part of the word, so O'NEILL came out O'neill. The same class of defect is documented for CAI and plain INITCAP (L-CAI-086, L-CDI-104): treat straight and curly apostrophes and hyphens as word delimiters in the capitalization logic, and include O'/Mc/Mac and hyphenated names in the test set before loading real customers. Refines L-CDI-104.
+
+### L-DQ-177  $1 in a rule specification's REG_REPLACE works inside MDM and is written as the text '$1' by a Data Integration mapping
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** One rule specification run in both engines; the version with look-around right on 57,518 of 57,518 rows in a mapping, not yet run inside MDM (2026-12-24)
+In MDM enrichment `REG_REPLACE(x,'^([0-9]+) EAST ','$1 E ')` puts the captured text back; the same rule specification in a mapping writes the characters `$1`. Do not use capture groups in the replacement: use look-behind and look-ahead, for example `(?<=^[0-9]{1})` alternatives and `(?=\\1$)`, so that only the part to change is matched. It then gives the same result in both.
 
 ### L-DQ-162  Pause address verification while entity ids are still being merged and re-keyed; after the migration run it once on the final master for 'no result or changed address' only
 **Kind:** DECISION · **Proven:** 2026-11-12 · **Evidence:** Master address methods: mostly certified, a few million by verifier or suggestion, tens of thousands not verified; all paid results kept; 3 IDMC schedules + 2 external starters identified

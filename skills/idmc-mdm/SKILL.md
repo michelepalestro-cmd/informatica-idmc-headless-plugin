@@ -25,11 +25,14 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 - Master a table into golden records.
 - Load, search and export MDM records headless.
 - Tune match and merge.
+- Set up MDM for their own kind of record, end to end, and load millions.
 
 ## How to work
 1. Know which plane does what (doc 01: runtime vs design).
 2. Model and match-merge (doc 03); follow the repeatable playbook for the dataset type (doc 05).
-3. Ingest, search, export and clean up records (doc 02); prove counts before and after merge.
+3. New domain or bulk load: follow doc 06 step by step. First write down every field, record type and existing rule; test
+   on marked copies; ask the owner before the real load.
+4. Ingest, search, export and clean up records (doc 02); prove counts before and after merge.
 
 ## Read (in this order when unsure)
 | Need | File |
@@ -39,14 +42,14 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 | Records: ingest, search, export, cleanup | `knowledge/10-mdm/02-mdm-records-ingest-search-export-cleanup.md` |
 | Business 360 modeling and match-merge | `knowledge/10-mdm/03-business-360-modeling-match-merge.md` |
 | P360 vs MDM SaaS, licensing | `knowledge/10-mdm/04-p360-vs-mdm-saas-licensing-notes.md` |
+| **Set up MDM headless, end to end; bulk load** | `knowledge/10-mdm/06-set-up-mdm-headless-end-to-end.md` |
 | Mastering a table: repeatable playbook | `knowledge/10-mdm/05-mastering-a-table-repeatable-playbook.md` |
 
 ## Tools (`--help` on each)
-- `toolkit/lib/idmc_session.py`: the org-aware login and org proof. Its command line only runs GETs, and it has no
-  `mdm` plane: `Session().hosts()["mdm"]` gives the `<pod>-mdm` host, but MDM search, ingest and delete calls (POST,
-  DELETE) are hand-built in Python with the headers `knowledge/10-mdm/02-mdm-records-ingest-search-export-cleanup.md`
-  lists (Bearer JWT from `Session().jwt()`, IDS-SESSION-ID, X-INFA-ORG-ID). Gate every write like the other tools: a
-  dry run that prints the call first, then `--execute` only after `--expect-org` matches (`idmc_http.WriteGate`).
+- `toolkit/lib/idmc_mdm.py`: read and save model objects, list the entities behind a taskflow, start a job, follow its
+  steps and counts. Writes are dry runs until `--execute --expect-org <orgIdV3>`.
+- Record search, ingest and delete are hand-built calls: host `Session().hosts()["mdm"]` and headers as in
+  `knowledge/10-mdm/02-mdm-records-ingest-search-export-cleanup.md`, gated with `idmc_http.WriteGate`.
 - MCP tools, when `/informatica-idmc-headless:connect-mcp` has connected the org's servers (`mcp__plugin_informatica-idmc-headless_idmc__*`): `cust_*` (fuzzy customer
   search, golden record, related records; needs MDM)
 - No MDM licence: `toolkit/demos/customer_master_csv/` (clean, deduplicate, customer ids with plain CDI mappings)

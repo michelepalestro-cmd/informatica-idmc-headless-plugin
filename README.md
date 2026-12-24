@@ -36,7 +36,7 @@ plain words; Claude builds, runs, checks and fixes the work in your IDMC org wit
 website. It works both ways IDMC can be reached: the **REST APIs** and **Informatica's managed MCP servers**, and it
 picks the right one per task ([MCP or API?](#informaticas-mcp-servers)).
 
-Its purpose is to let anyone set up IDMC without the trial and error: it carries **2,383 field lessons** from real
+Its purpose is to let anyone set up IDMC without the trial and error: it carries **2,399 field lessons** from real
 builds (what works, what does not, the error that fooled everyone and its fix), so Claude starts from what is already
 known instead of rediscovering it.
 

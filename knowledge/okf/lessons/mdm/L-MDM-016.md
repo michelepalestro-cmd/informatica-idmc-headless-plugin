@@ -8,6 +8,8 @@ x-idmc-kind: "WALL"
 generated: {"by": "idmc-mp/kb", "at": "2026-07-26"}
 verified: [{"by": "process:idmc-field-probe", "at": "2026-07-26"}]
 stale_after: "2026-11-23"
+status: "deprecated"
+superseded_by: "/lessons/mdm/L-MDM-133.md"
 sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidence)", "title": "Field evidence", "author": "process:idmc-field-probe"}]
 ---
 

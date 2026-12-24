@@ -718,6 +718,84 @@
    ],
    "sha256": "ea6ff1834da28ef3"
   },
+  "toolkit/lib/idmc_mdm.py": {
+   "classes": [
+    {
+     "doc": "",
+     "line": 36,
+     "methods": [
+      "call",
+      "get"
+     ],
+     "name": "Mdm"
+    }
+   ],
+   "cli_subcommands": [
+    "get",
+    "run",
+    "save",
+    "status",
+    "targets"
+   ],
+   "doc": "idmc_mdm.py - MDM SaaS (Business 360) headless: read and save model objects, see which entities a taskflow",
+   "functions": [
+    {
+     "doc": "",
+     "line": 52,
+     "name": "q",
+     "signature": "text"
+    },
+    {
+     "doc": "The refusals MDM lists, else the start of the answer.",
+     "line": 56,
+     "name": "problems",
+     "signature": "resp"
+    },
+    {
+     "doc": "",
+     "line": 62,
+     "name": "cmd_get",
+     "signature": "m, a"
+    },
+    {
+     "doc": "",
+     "line": 74,
+     "name": "cmd_save",
+     "signature": "m, a"
+    },
+    {
+     "doc": "",
+     "line": 100,
+     "name": "cmd_targets",
+     "signature": "m, a"
+    },
+    {
+     "doc": "",
+     "line": 110,
+     "name": "cmd_run",
+     "signature": "m, a"
+    },
+    {
+     "doc": "",
+     "line": 125,
+     "name": "cmd_status",
+     "signature": "m, a"
+    },
+    {
+     "doc": "",
+     "line": 148,
+     "name": "parser",
+     "signature": ""
+    },
+    {
+     "doc": "",
+     "line": 177,
+     "name": "main",
+     "signature": ""
+    }
+   ],
+   "sha256": "4bc31e9df4154ee9"
+  },
   "toolkit/lib/idmc_metering.py": {
    "classes": [],
    "cli_subcommands": [

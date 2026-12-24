@@ -1,5 +1,5 @@
 # Lessons: MDM
-131 lessons: 118 current, 2 disputed, 11 superseded; evidence dated 2026-07-04 to 2026-11-19. Every lesson is generic; its sources are mapped outside the generic zone.
+146 lessons: 131 current, 2 disputed, 13 superseded; evidence dated 2026-07-04 to 2026-12-24. Every lesson is generic; its sources are mapped outside the generic zone.
 Related: [MDM Runtime vs Design](01-mdm-saas-runtime-vs-design.md) · [MDM Records](02-mdm-records-ingest-search-export-cleanup.md) · [Business 360 Modeling & Match-Merge](03-business-360-modeling-match-merge.md) · [P360 vs MDM SaaS & Licensing](04-p360-vs-mdm-saas-licensing-notes.md)
 
 ## Current
@@ -16,13 +16,9 @@ The MDM runtime is `https://<pod>-mdm.<domain>.informaticacloud.com/business-ent
 **Kind:** ROUTE · **Proven:** 2026-09-28 · **Evidence:** record ingest with this set (2026-07-08); MDM search with a cdlg_app JWT (2026-09-28)
 Log in with `POST https://<domain>.informaticacloud.com/identity-service/api/v1/Login` (`sessionId`, `orgId`), mint a JWT with `GET https://<domain>.informaticacloud.com/identity-service/api/v1/jwt/Token?client_id=cdlg_app&nonce=<n>` and header `IDS-SESSION-ID: <sessionId>`, then send `Authorization: Bearer <jwt>`, `IDS-SESSION-ID: <sessionId>` and `X-INFA-ORG-ID: <orgIdV3>` on every MDM call; Bearer alone returns 401 on writes. The JWT expires 30 minutes after it is minted, whatever the activity: re-mint it from the cached identity session (about 0.5 s, no password) at about 25 minutes or on a 401. The MDM session itself times out after 30 minutes idle.
 
-### L-MDM-004  The MDM runtime plane is headless; the design plane is the Business 360 UI
+### L-MDM-004  The documented MDM runtime plane is headless; the design plane is built for the Business 360 UI
 **Kind:** LAW · **Proven:** 2026-07-27 · **Evidence:** 18 design-plane route shapes 404 with no 405 (2026-07-26/27); runtime calls 201/200 (2026-07-08, 2026-09-28)
-Headless: record ingest, read by id, source-record (entity-xref) updates, record search and export, Reference 360 search, and the MCP fuzzy match. UI only: business-entity model authoring (fields, field groups, keys), publishing or deploying the model, registering source systems, match models, merge and survivorship rules (source ranking, trust), running match/merge and other jobs, and steward decisions. Plan the design clicks explicitly and script everything after them.
-
-### L-MDM-005  No public REST route publishes, deploys or authors a business entity: stop hunting
-**Kind:** OVERTURNED · **Proven:** 2026-07-27 · **Evidence:** sweep of 18 shapes with bogus twins (2026-07-26/27)
-Six deploy shapes (`/business-entity/public/api/v1/{deploy,deployment,model/deploy,publish}`, `/mdm-config/api/v1/deploy`, `/data360/mdm/api/v1/deploy`) all return `404 CMN00005`, and twelve model-authoring host and path shapes (`.../model/businessEntity`, `/mdm-model/`, `/business-entity/{private,internal}/api/v1/businessEntities`, `/data360/businessentity/`, hosts `<pod>-mdm-model`, `<pod>-b360`, `<pod>-cs` and others) return 404 or NXDOMAIN, each matching its bogus twin, with no 405 anywhere. A uniform 404 without a 405 means the route does not exist. Holding the MDM Designer role and dozens of MDM privileges does not change that. Supersedes L-MDM-063.
+Headless: record ingest, read by id, source-record (entity-xref) updates, record search and export, Reference 360 search, and the MCP fuzzy match. No documented route, normally done in the UI: business-entity model authoring (fields, field groups, keys), publishing or deploying the model, registering source systems, match models, merge and survivorship rules (source ranking, trust), running match/merge and other jobs, and steward decisions. Plan the design clicks explicitly and script everything after them. Correction 2026-12-24: model objects and job starts do work over undocumented console routes (L-MDM-132, L-MDM-133).
 
 ### L-MDM-006  Address a business entity by its runtime id (for example c360.person), never by its design GUID
 **Kind:** OVERTURNED · **Proven:** 2026-07-08 · **Evidence:** 404 with the design GUID, 200 with the runtime id on the same live runtime; hundreds of active records already present (2026-07-06); 201 ingests (2026-07-08)
@@ -63,10 +59,6 @@ BUSINESS_ENTITY, MDM_SRC_SYSTEM, REFERENCE_ENTITY and RULE_SPECIFICATION objects
 ### L-MDM-015  Calling MDM services from the console page context is blocked: use REST from outside or drive the UI
 **Kind:** GOTCHA · **Proven:** 2026-07-06 · **Evidence:** 302 plus a CSP block (2026-07-06)
 Direct calls to MDM job, process-template or license services from a page context redirect (302) to an internal host and are blocked by the page's CSP (`connect-src 'self'`) and missing X-INFA and CSRF headers. UI clicks were the reliable path for MDM job operations.
-
-### L-MDM-016  Ingress, match/merge and other MDM job runs have no public route
-**Kind:** WALL · **Proven:** 2026-07-26 · **Evidence:** 404 on every job and flow shape (2026-07-09 and 2026-07-26)
-`/data360/ingress/api/v1/jobs` returns 404 on GET and POST, and 11 job and flow shapes plus 5 x360 and config shapes (`/mdm/.../job`, `/business-entity/.../match`, `/cmx/.../match` and others) returned 404 although `execute.mdm.flows`, `manage.mdm.jobs` and `view.mdm.x360` were granted. Running match and merge, ingress and reindex jobs is a Business 360 Console action. An ingested record lands as a source record; the master record does not re-survive until a job runs.
 
 ### L-MDM-017  MDM process assets have no Run button: runs come from landing data, job schedules or the API/CLI
 **Kind:** LAW · **Proven:** 2026-07-06 · **Evidence:** menus of 74 items inspected in a Customer 360 project (2026-07-06)
@@ -484,7 +476,75 @@ A dedupe key on events (entity, type, date, amount) kept the first source that w
 **Kind:** GOTCHA · **Proven:** 2026-10-18 · **Evidence:** a production mastering build, 2026-10: measured per source family on recorded transaction events
 A same-date, same-amount guard meant to collapse fan-out duplicates would have removed 30-85 % of the events from sources that record only the month and round the amount, because many genuinely different events share both. Measure each source's date precision and amount rounding before choosing a dedupe key, carry a date-precision code, and apply coarse keys only to sources whose dates are day-precise.
 
+### L-MDM-132  The MDM model can be written over REST: the console's metadata API reads, creates and updates its objects
+**Kind:** OVERTURNED · **Proven:** 2026-12-24 · **Evidence:** A business entity with about 120 fields, its cleaning mapping and group, and several job definitions saved and read back in a live org (2026-12-23/24)
+`GET`, `POST` and `PUT https://<pod>-mdm.<domain>.informaticacloud.com/metadata/api/v2/objects/<type>[/<guid>]` with the three-header set of L-MDM-003 work for businessEntity, enrichmentProviderMapping, enrichmentScenarioGroup and jobDefinition; other types (matchConfig, sourceSystem, sourceRankingTemplate) were read the same way. POST creates, PUT updates and needs the live `_meta` in the body. A refusal lists every fault in `errorDetail.details[].message`. The route is the console's own and undocumented, so it can change with a release: export the object first and read it back after. Tool: `toolkit/lib/idmc_mdm.py`. Overturns L-MDM-005, whose sweep tried other paths.
+
+### L-MDM-133  MDM jobs start over REST once a job definition exists: POST /job/public/api/v1/jobInstance/<process type>
+**Kind:** OVERTURNED · **Proven:** 2026-12-24 · **Evidence:** Ingress and Match and Merge jobs started and followed to SUCCESS without the console (2026-12-23/24)
+`POST <mdm host>/job/public/api/v1/jobInstance/Ingress` (or `/MatchMerge`) with `{"jobDefinitionId": "<definition guid>"}` answers 200 with the job `id`. Follow it with `GET <mdm host>/ui-config-app/api/services/job/api/v2/jobInstance/<id>?details=true`: `_meta.state`, then each step with its times and record counts. The definition is made once in the Business 360 Console or saved as a jobDefinition object (L-MDM-132). Start a job once; after an unclear answer look in My Jobs before starting it again. Overturns L-MDM-016.
+
+### L-MDM-134  The fast (FEP) connector lists only entities without a namespace prefix
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Same mapping generator against a namespaced entity (no target), a predefined entity and a plain-id copy (both recognised) (2026-12-23)
+`fetchTaskflowEntities` returned no target for an entity whose id was `<namespace>.<entity>` in a custom namespace, although the same generated mapping was recognised for a predefined `c360.*` entity. A copy of the same model saved with a plain id (no dot, no namespace) was recognised at once. Decide the entity id before the first record: records do not move between entities.
+
+### L-MDM-135  Importing an MDM entity or enrichment package can end in a bare 'Internal error': save the object through the metadata API instead
+**Kind:** ERROR · **Proven:** 2026-12-24 · **Evidence:** Same payload refused by the import and saved through the metadata API (2026-12-23)
+A v3 package import of a plain-id entity and of an enrichment group ended in `Internal error` with no field named. Posting the same payload to `/metadata/api/v2/objects/<type>` (L-MDM-132) either saved it or listed each fault by field. Two faults seen that way: an empty `ownerRole`, which must be left out, and an enrichment `version` other than 2.
+
+### L-MDM-136  An ingress job loads nothing unless the taskflow accepts jobInstanceId and hands it to the mapping
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Ingress failed without the hand-over and loaded with it (2026-12-23)
+The ingress job passes `jobInstanceId` to the taskflow. Give the taskflow an input of that name, give the mapping an in-out parameter `jobInstanceId`, and assign one to the other in the data task step; then publish the taskflow. Run the taskflow only through the MDM job, never by itself.
+
+### L-MDM-137  The ingress job definition's taskflow field is TASKFLOWS, not TASKFLOW as in the job template
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Job definition saved with both names; only TASKFLOWS ran (2026-12-23)
+In a jobDefinition saved over REST, `flowFrsRefParameters[0].name` must be `TASKFLOWS`. With the template's `TASKFLOW` the definition saves without complaint and the job does not find the taskflow.
+
+### L-MDM-138  Every import gives a new taskflow or rule specification a new id: look it up again before you wire it
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Cloned taskflows and new rule specifications read back under other ids than those sent (2026-12-23/24)
+The id sent in the package is not the id the org stores for a new object. Read it back with `POST /public/core/v3/lookup` (path and type), then use it in the job definition, the mapping or the entity. Wiring the sent id gives a job that points at nothing.
+
+### L-MDM-139  MDM ingress has a large fixed cost per job: 200,000 records took the same load step as 20,000
+**Kind:** PERF · **Proven:** 2026-12-24 · **Evidence:** Timed jobs in a trial org (2026-12-24)
+Load step 380 s for 20,000 records and 379 s for 200,000 (17 mapped columns, no match rules, cleaning done before MDM). Whole job: 592 s (34 records a second) against 743 s (269 a second). Four jobs of 20,000 at the same time took 622 s together, 3.8 times one job. The agent needed seconds, so a bigger agent does not help. Load with few, large jobs; Informatica documents 25 to 50 million records a job and five ingress jobs at once per org. Untested: jobs of millions, and several large jobs at once.
+
+### L-MDM-140  First load with your own master key: map it to businessId and MDM groups the records without a match job
+**Kind:** RECIPE · **Proven:** 2026-12-24 · **Evidence:** 127,220 masters from 200,000 records, as expected; 179 of 179 sampled records under the right master (2026-12-24)
+When the source data already has a master key, map it to the target field `businessId`. Records that share it merge straight into one master; a new key starts a new master; a record sent again under the same source key is updated in place. This avoids the match job's limits for the first load. It also carries every error of your key into MDM, so test the key first. Never use the prefix of MDM's own id format.
+
+### L-MDM-141  A Match and Merge run can join records only two at a time and then skip them as already matched
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Invented triples and 951 marked copies in one match model (2026-12-23); cause not found
+With three or more copies of one entity, one run joined pairs and left the rest: three equal records ended as 2 + 1, and a second run skipped them as already matched. On 951 copies of 300 entities 95.8 % of the joined pairs were right but only 35.4 % of the true pairs were found. Test with groups of three to ten copies, not with pairs, before trusting a match model.
+
+### L-MDM-142  A placeholder in a match key ruins the fuzzy index: records without the key all look alike
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Job counters of a 61,000-record match run (2026-12-23); the cause is likely, not proven
+Records without a business key carried `NONE|<record key>`. The rule was exact, but candidates are picked by a fuzzy index, to which those texts look alike: 353 million candidate pairs for 81,586 matches, and over 18,000 records reached the comparison limit and were not fully compared. Leave a missing key empty or use short values that share no text.
+
+### L-MDM-143  MDM has one source ranking per field, with no exception by record type: let a failing quality rule lower the bad value
+**Kind:** LAW · **Proven:** 2026-12-24 · **Evidence:** Ranking model read; four sources with bad values in the best source: 10 of 10 fields took the next source (2026-12-23). Rules by type tested outside MDM only (2026-12-24)
+A field cannot prefer source A for one kind of record and source B for another. Write a quality rule that takes the record type as a second input and fails a value that is impossible for that type; the failed value ranks lower and the next source wins.
+
+### L-MDM-144  After saving cleaning rules, MDM applies the old ones for about a minute
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Test records stored with the old and the new rules within about a minute of a save (2026-12-23)
+Right after an enrichment or rule change some MDM servers still used the previous version, and records that arrived then were stored uncleaned. They are not cleaned later (L-MDM-098). Send a test record until it comes back clean, then load.
+
+### L-MDM-145  Match, search index, ingress and file import jobs need Informatica's own processes published in the org
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** Jobs refused before and started after publishing (2026-12-23)
+In a fresh org the processes behind the jobs (MDMMatchMerge, MDMSearchIndex, MDMIngress, MDEFileImport) were present but not published, and no job could start. Publish them in Application Integration; undo by unpublishing.
+
+### L-MDM-146  Moving a cleaning rule from MDM to the mapping can change its result: test each rule in the engine that will run it
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** A rule right inside MDM damaged 115,020 of 300,000 test addresses when run in the mapping, and a partial check reported all clean (2026-12-24)
+The same rule specification runs in two engines, inside MDM enrichment and inside a Data Integration mapping, and they are not equal (L-DQ-177). Prove a rule with a file-to-file mapping that reads real records plus injected faults, and compare every row with separate code. Compare the whole value: a check for street words passed while the house number was gone.
+
 ## Superseded / overturned (kept so nobody re-learns them)
+
+### L-MDM-005  No public REST route publishes, deploys or authors a business entity: stop hunting, overturned 2026-12-24
+**Was believed:** 2026-07-26 to 2026-12-23 · **Overturned by:** L-MDM-132
+Six deploy shapes (`/business-entity/public/api/v1/{deploy,deployment,model/deploy,publish}`, `/mdm-config/api/v1/deploy`, `/data360/mdm/api/v1/deploy`) all return `404 CMN00005`, and twelve model-authoring host and path shapes (`.../model/businessEntity`, `/mdm-model/`, `/business-entity/{private,internal}/api/v1/businessEntities`, `/data360/businessentity/`, hosts `<pod>-mdm-model`, `<pod>-b360`, `<pod>-cs` and others) return 404 or NXDOMAIN, each matching its bogus twin, with no 405 anywhere. A uniform 404 without a 405 means the route does not exist. Holding the MDM Designer role and dozens of MDM privileges does not change that. Supersedes L-MDM-063.
+
+### L-MDM-016  Ingress, match/merge and other MDM job runs have no public route, overturned 2026-12-24
+**Was believed:** 2026-07-09 to 2026-12-23 · **Overturned by:** L-MDM-133
+`/data360/ingress/api/v1/jobs` returns 404 on GET and POST, and 11 job and flow shapes plus 5 x360 and config shapes (`/mdm/.../job`, `/business-entity/.../match`, `/cmx/.../match` and others) returned 404 although `execute.mdm.flows`, `manage.mdm.jobs` and `view.mdm.x360` were granted. Running match and merge, ingress and reindex jobs is a Business 360 Console action. An ingested record lands as a source record; the master record does not re-survive until a job runs.
 
 ### L-MDM-059  A record-API 404 'metadata ... cannot be found during load' means the business entity is not deployed, overturned 2026-07-08
 **Was believed:** 2026-07-04 to 2026-07-06 · **Overturned by:** L-MDM-006

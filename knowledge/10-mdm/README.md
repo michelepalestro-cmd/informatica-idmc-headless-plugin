@@ -11,8 +11,8 @@ No MDM or DQ licence and a customer file? [Customer master from a CSV](../../too
 cleans, deduplicates and assigns customer ids with plain CDI mappings.
 
 **The law:** the runtime plane on `<pod>-mdm.<domain>` (pod label + `-mdm`, no `/saas`) is headless; model design,
-source systems, match models, survivorship, publish and job runs are Business 360 UI steps with no public route
-(L-MDM-002, L-MDM-004, L-MDM-005). MDM runs in the pod, not on a Secure Agent (L-MDM-001).
+source systems, match models and survivorship have no documented route, but the console's own metadata API saves them and
+jobs start over REST (L-MDM-002, L-MDM-004, L-MDM-132, L-MDM-133). MDM runs in the pod, not on a Secure Agent (L-MDM-001).
 
 ## What works (headless)
 
@@ -25,6 +25,9 @@ source systems, match models, survivorship, publish and job runs are Business 36
 | Soft-delete records | `DELETE .../entity/<be>/<id>?sourceSystem=<src>`; bulk in waves of ~6 parallel calls (~500/min) | L-MDM-029, L-MDM-070 |
 | Reference 360 search | `POST .../rdm-service/external/v1/search` (validator reached) | L-MDM-026 |
 | Clone design objects | v3 export/import package (BUSINESS_ENTITY, MDM_SRC_SYSTEM, REFERENCE_ENTITY, RULE_SPECIFICATION), multipart upload | L-MDM-013, L-MDM-014 |
+| Read or save model objects | `toolkit/lib/idmc_mdm.py get / save <type>` on `/metadata/api/v2/objects/<type>` (undocumented) | L-MDM-132 |
+| Start and follow a job | `toolkit/lib/idmc_mdm.py run / status` on `/job/public/api/v1/jobInstance/<process type>` | L-MDM-133 |
+| Load in bulk | mapping with the FEP connector -> taskflow -> ingress job: 200,000 records in 743 s | L-MDM-136, L-MDM-139 |
 | Fuzzy master lookup | Customer Identification MCP: `search_master_record`, `get_master_record_details` (documented) | L-MDM-027 |
 | Master a warehouse table with IDMC | parameterized CDI mappings: Cleanse/Verifier -> match on sorted input with variable ports -> sorted-Aggregator survivorship -> Router to a steward queue; one taskflow | L-MDM-075, L-MDM-081 |
 
@@ -32,8 +35,8 @@ source systems, match models, survivorship, publish and job runs are Business 36
 
 | Wall | Workaround | Lesson |
 |---|---|---|
-| No REST deploy/publish/model authoring (`404 CMN00005`, matching bogus twins) | plan the Modeler session (Save, plus Publish if your release shows it); prove with the ingest gate | L-MDM-005, L-MDM-007 |
-| Ingress, match/merge, reindex job runs: no public route | Business 360 Console: New > Jobs > Match and Merge > Save > Run (headed browser to automate) | L-MDM-016, L-MDM-036 |
+| The documented deploy and publish shapes answer `404 CMN00005` | the console's metadata API; prove the model with the ingest gate | L-MDM-132, L-MDM-007 |
+| A job has no definition yet | Business 360 Console: New > Jobs > Match and Merge > Save > Run (headed browser to automate) | L-MDM-036, L-MDM-133 |
 | Job runs are invisible to headless signals | My Jobs (`/ui-config-app/main/jobs`) is the ground truth | L-MDM-018 |
 | Design GUID in the record path: 404 "cannot be found during load" | use the runtime id (for example `c360.person`) | L-MDM-006 |
 | `.../entity/<be>/search` 404/405/403 | `/search/public/api/v1/search` or the MCP fuzzy match | L-MDM-028 |
@@ -97,4 +100,5 @@ source systems, match models, survivorship, publish and job runs are Business 36
 - [03 Business 360 modeling & match-merge](03-business-360-modeling-match-merge.md): design clicks, jobs, survivorship, stand-in.
 - [04 P360 vs MDM SaaS & licensing](04-p360-vs-mdm-saas-licensing-notes.md): which product, record licensing, metering.
 - [05 Mastering a table](05-mastering-a-table-repeatable-playbook.md): archetypes, the ten steps, acceptance gates.
+- [06 Set up MDM headless, end to end](06-set-up-mdm-headless-end-to-end.md): the whole road from an empty org to a bulk load, with its gates.
 - [lessons.md](lessons.md): every MDM lesson with evidence; grep it before any call.

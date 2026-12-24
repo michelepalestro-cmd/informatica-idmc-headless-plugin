@@ -142,6 +142,7 @@
 * [L-ENV-143 v3 list envelopes differ per resource: schedule is {schedules:[]}, securityLog is {entries:[]}, userGroups is a bare array](L-ENV-143.md) - `GET /public/core/v3/schedule` returns `{"schedules":[...]}`, not an array; each schedule carries `id`, `scheduleFederatedId`, `timeZoneId` (not `timezone`), integer `dayOfMonth`, `weekDay` and booleans `sun`..`sat`.
 * [L-ENV-144 Org encryption key rotation interval: GET/PATCH /public/core/v3/key/rotationSettings (Key Admin role)](L-ENV-144.md) - `GET <baseApiUrl>/public/core/v3/key/rotationSettings` (INFA-SESSION-ID) returns {orgId, validRotationIntervals:["90_DAYS","120_DAYS","180_DAYS","365_DAYS"], rotationInterval}.
 * [L-ENV-145 Mutable columns in a replacing table's sort key fork entities when corrected, and a load-time version lets a worse re-ingest win](L-ENV-145.md) - On a ClickHouse ReplacingMergeTree golden table whose ORDER BY included mutable attributes (locality, normalized address), correcting one of them did not update the row: it inserted a second live row under a new sort ke…
+* [L-ENV-146 A local Control Tower serves new pages with old routes until it is restarted](L-ENV-146.md) - The tower reads its HTML from disk on every request but loads its Python routes once at start-up.
 
 # Retired or disputed
 

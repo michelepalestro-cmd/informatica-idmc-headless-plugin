@@ -120,6 +120,7 @@ documented or inferred only.
 | `idmc_objects.py` | 197 | v3 object list/search/census, references, path lookup, v2 detail GETs, v2 <-> v3 id resolution. | no |
 | `idmc_export_import.py` | 234 | v3 export -> package; upload -> start -> poll -> per-object result -> log; REUSE / OVERWRITE with a NEW/EXISTS preview (connections and runtime environments EXISTS/MISSING); exits 1 unless the job ends SUCCESSFUL. | import |
 | `idmc_package_edit.py` | 260 | Offline package surgery: replace or regex-edit a file (nested zips too), drop objects, remap an id, and fix `exportMetadata.v2.json` and `exportPackage.chksum`. | local file only |
+| `idmc_mdm.py` | 187 | MDM SaaS: read and save model objects, entities behind a taskflow, start an ingress or match job, follow its steps. | yes |
 | `idmc_mttask.py` | 254 | Mapping tasks: show, clone a template task (upsert by name), change `customQuery` safely, run via `/api/v2/job`, read logs. | yes |
 | `idmc_taskflow_schedule.py` | 227 | Linear taskflows and schedules: upsert, create or end schedules, bind/unbind (also task level), audit, snapshot/restore, run. | yes |
 | `idmc_runtime_selections.py` | 162 | Runtime-environment services and connectors: show, set with a diff and a "never select all" guard, restore. | yes |

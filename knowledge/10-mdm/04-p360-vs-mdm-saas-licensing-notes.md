@@ -136,7 +136,7 @@ section 3).
 |---|---|---|
 | Is this org on P360 Cloud Edition or on MDM SaaS? | Read the privileges and design objects; ignore `products[]` | L-MDM-055, L-MDM-011 |
 | Can the whole MDM flow be automated? | Run time yes (ingest, read, search, export); design and job runs are Business 360 UI steps | L-MDM-004 |
-| Can a script deploy the model? | No public route; plan one Modeler step (its exact form, Save or Publish, is disputed) and prove it with the ingest gate | L-MDM-005, L-MDM-007 |
+| Can a script deploy the model? | Yes, over the console's own metadata API, which is undocumented; prove it with the ingest gate | L-MDM-132, L-MDM-007 |
 | Does the MDM license cover the integration and CAI work? | Only for data moving into or out of MDM | L-MDM-056 |
 | What does a record cost in IPUs? | MDM is record-licensed; record-processing cost is unknown until measured with before/after metering | L-MDM-057 |
 | Can P360 be automated over REST? | No: marker files, the ActiveVOS console and support tickets | L-MDM-055 |

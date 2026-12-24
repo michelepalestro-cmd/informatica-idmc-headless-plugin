@@ -9,7 +9,8 @@ is deployed; checking whether an org holds MDM at all.
 
 **Key rules:**
 - The runtime plane on `<pod>-mdm.<domain>` is headless (ingest, read, entity-xref, search, export); model design,
-  publish and job runs are Business 360 UI steps with no public route (L-MDM-004, L-MDM-005).
+  publish and job runs have no documented route, but model objects and job starts work over the console's own routes
+  (L-MDM-132, L-MDM-133).
 - Address a business entity by its runtime id (for example `c360.person`), never its design GUID (L-MDM-006).
 - Prove an entity live with the ingest POST gate plus a fake-entity control; a 403 on GET proves nothing
   (L-MDM-008, L-MDM-009).
@@ -43,11 +44,11 @@ is deployed; checking whether an org holds MDM at all.
 | Search and export master records | runtime | yes | `POST.../search/public/api/v1/search` (10,000 per query) | L-MDM-025 |
 | Reference 360 lookup | runtime | yes | `POST.../rdm-service/external/v1/search` | L-MDM-026 |
 | Fuzzy identity match | MCP | yes | Customer Identification MCP server | L-MDM-027 |
-| Author or change a business entity model | design | no (clone only) | Business 360 Modeler; or migrate a same-type template | L-MDM-005, L-MDM-013 |
+| Author or change a business entity model | design | yes (undocumented) | `toolkit/lib/idmc_mdm.py save`; or migrate a same-type template; or the Modeler | L-MDM-132, L-MDM-013 |
 | Publish or deploy the model | design | no | Modeler (Save or Publish, see section 4) | L-MDM-007 (disputed) |
 | Register source systems | design | no | Business 360 Console or Modeler | L-MDM-004 |
 | Match models, merge and survivorship rules | design | no | Modeler | L-MDM-038 |
-| Run match/merge, ingress, reindex jobs | design | no | Business 360 Console, or job schedules; public design notes name an Egress job route, `POST.../job/public/api/v1/jobInstance/Egress` (unproven) | L-MDM-016, L-MDM-096 |
+| Run match/merge and ingress jobs | design | yes | `POST.../job/public/api/v1/jobInstance/<process type>` with a job definition id (`idmc_mdm.py run`); Egress on the same route is reported, not proven | L-MDM-133, L-MDM-096 |
 | Steward decisions | design | no | Customer 360 steward UI | L-MDM-004 |
 
 The durable plan: do the design clicks once, deliberately, then script everything at run time (L-MDM-004).
@@ -100,7 +101,7 @@ My Jobs); source-system ids follow a similar dotted form (for example `c360.<sys
 |---|---|---|
 | UI inspection of a deployed entity | The entity's menu offered Properties and Automapping only, no Publish; the model was runtime-effective on Save; only match models carry a Published state | Direct observation on an org with a deployed entity |
 | Route sweeps and write-ups | Business 360 Modeler Publish is one click that gates all the 360 apps (sequence: Person, then Supplier, then Product) | Inferred; the sweep org had nothing modeled, so the button was never seen |
-| Everyone | There is no public REST route that deploys or publishes a model | Proven: 18 shapes, 404 without a single 405 (L-MDM-005) |
+| Metadata API (2026-12-24) | An entity saved over `/metadata/api/v2/objects/businessEntity` took records with no Modeler step | Proven in one org (L-MDM-132); 18 other route shapes stay 404 (L-MDM-005, superseded) |
 
 What to do: plan one Modeler step (Save, plus Publish if your release offers it for the entity), capture the
 confirmation text as the receipt, and then prove the result headless with the gate in section 5. Business 360 Explore
@@ -139,8 +140,8 @@ built on this gate reports DEFERRED and exits 0 until the entity is live, then f
 
 | Observation | Meaning | Lesson |
 |---|---|---|
-| Uniform 404 across many shapes, no 405 | The route does not exist: stop hunting | L-MDM-005 |
-| Any 405 | The route exists with another verb: keep going | L-MDM-005 |
+| Uniform 404 across many shapes, no 405 | These shapes do not exist; the route may have another name: read what the console itself calls | L-MDM-005, L-MDM-132 |
+| Any 405 | The route exists with another verb: keep going | L-MDM-132 |
 | 404 `CMN00005` | Generic not-found on the MDM host; bogus siblings return it too | L-MDM-010 |
 | 403 with an `errorId` next to a bogus sibling's 404 `CMN00005` | The route exists; the caller lacks a role | L-MDM-010 |
 | 400 `RDM.0040044` on an empty POST | The validator was reached: the verb exists | L-MDM-026 |
@@ -199,7 +200,7 @@ integration user. The serving and activation patterns are in
 | A record-API 404 "metadata... cannot be found" means the entity is not deployed | 2026-07-04 to 07-06 | L-MDM-006 (L-MDM-059) |
 | MDM is undeployed because ~30 REST endpoints return 404 | to 2026-07-06 | L-MDM-018 (L-MDM-060) |
 | A 403 on GET entity means the entity exists | to 2026-07-26 | L-MDM-009 (L-MDM-062) |
-| A deploy verb must exist somewhere: keep hunting | to 2026-07-26 | L-MDM-005 (L-MDM-063) |
+| A deploy verb must exist somewhere: keep hunting | to 2026-07-26 | L-MDM-005 (L-MDM-063); overturned again by L-MDM-132 |
 | The `<pod>-mdm` host is not mounted | 2026-07-26 | L-MDM-010 (L-MDM-064) |
 | MDM is not licensed (products[]) | 2026-07-04 to 07-06 | L-MDM-011 (L-MDM-066) |
 | The clone route is closed (MigrationSvc_025) | 2026-07-26 | L-MDM-014 (L-MDM-068) |

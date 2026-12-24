@@ -8,8 +8,8 @@ native MDM is not ready, including write-back and erasure?
 running a golden-record stand-in; writing golden values back to source systems or erasing a person.
 
 **Key rules:**
-- Design, publish and job runs are Business 360 UI steps; My Jobs is the only place their runs show (L-MDM-005,
-  L-MDM-016, L-MDM-018).
+- Design objects can be saved and jobs started and followed over REST (L-MDM-132, L-MDM-133); My Jobs shows every run
+  (L-MDM-018). The whole road: [06 Set up MDM headless](06-set-up-mdm-headless-end-to-end.md).
 - A surname + street-number key merges different people at one address: add the first initial, and change every copy
   of the key together (batch, real-time view, the application itself) (L-MDM-072, L-MDM-073).
 - Measure divergence and collisions before promising reconciliation or fuzzy matching (L-MDM-044, L-MDM-045).
@@ -45,8 +45,8 @@ All on `https://<pod>-mdm.<domain>.informaticacloud.com` (L-MDM-048).
 
 | Surface | Path | What it does | Headless equivalent |
 |---|---|---|---|
-| Business 360 Modeler (inside the Console) | `/ui-config-app` | Business entities, field groups, keys, source systems, match models, merge and survivorship rules, publish | None (L-MDM-005); design objects can be cloned by migration (L-MDM-013) |
-| Business 360 Console | `/ui-config-app`, My Jobs at `/ui-config-app/main/jobs` | Explore (projects, process assets, job definitions), job creation and runs, job schedules, job history | None for runs (L-MDM-016) |
+| Business 360 Modeler (inside the Console) | `/ui-config-app` | Business entities, field groups, keys, source systems, match models, merge and survivorship rules, publish | The console's metadata API (L-MDM-132); design objects can be cloned by migration (L-MDM-013) |
+| Business 360 Console | `/ui-config-app`, My Jobs at `/ui-config-app/main/jobs` | Explore (projects, process assets, job definitions), job creation and runs, job schedules, job history | `idmc_mdm.py run` and `status` (L-MDM-133) |
 | Customer 360 | `/ui-x360-app/app/c360/` | Search, master and source records, survivorship details, merge and unmerge, workflow inbox, file import, reports, My Jobs | Search, ingest and read are headless; steward decisions are not |
 | Multidomain MDM, Supplier 360, Product 360, Reference 360 | `/ui-x360-app/app/mde`, `/s360`, `/p360`, `/rdm-ui/` | Domain apps | Reference 360 search is headless (L-MDM-026) |
 

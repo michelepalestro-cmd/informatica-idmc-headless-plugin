@@ -390,9 +390,9 @@ address entities by runtime id (for example `c360.person`), never by design GUID
 | Delete a record | P (route, 2026-07-08) · D (soft-delete semantics) | `DELETE /business-entity/public/api/v1/entity/<runtimeId>/<id>?sourceSystem=<src>` | L-MDM-029 |
 | Reference 360 lookup | P 2026-07-26 (the validator answered) | `POST /rdm-service/external/v1/search` | L-MDM-026 |
 | Fuzzy identity match | D | MCP `searchcustomer` → `search_master_record`, then `get_master_record_details` | L-MDM-027 |
-| Author or change a business entity | UI (Modeler) · P (clone, July) | v3 package of `BUSINESS_ENTITY`, `MDM_SRC_SYSTEM`, reference entities | [MDM SaaS - Runtime vs Design](../10-mdm/01-mdm-saas-runtime-vs-design.md) · L-MDM-005, L-MDM-013 |
-| Publish or deploy the model | UI · X (Save or Publish) | prove it with the ingest POST gate and a fake-entity control | L-MDM-005, L-MDM-007, L-MDM-008 |
-| Run match/merge, ingress, reindex jobs | UI · U (an Egress job route is reported) | the Business 360 Console, or job schedules; for a bulk file snapshot, client notes name `POST <pod>-mdm/job/public/api/v1/jobInstance/Egress` (L-MDM-096) | [Business 360 Modeling](../10-mdm/03-business-360-modeling-match-merge.md) · L-MDM-016 |
+| Author or change a business entity | P (console API, December) · UI (Modeler) · P (clone, July) | `toolkit/lib/idmc_mdm.py save`; v3 package of `BUSINESS_ENTITY`, `MDM_SRC_SYSTEM`, reference entities | [MDM SaaS - Runtime vs Design](../10-mdm/01-mdm-saas-runtime-vs-design.md) · L-MDM-132, L-MDM-013 |
+| Publish or deploy the model | P (saving the entity was enough) · UI | prove it with the ingest POST gate and a fake-entity control | L-MDM-132, L-MDM-007, L-MDM-008 |
+| Run match/merge and ingress jobs | P · UI | `toolkit/lib/idmc_mdm.py run`, the Business 360 Console, or job schedules; for a bulk file snapshot, client notes name `POST <pod>-mdm/job/public/api/v1/jobInstance/Egress` (L-MDM-096) | [Business 360 Modeling](../10-mdm/03-business-360-modeling-match-merge.md) · L-MDM-133 |
 
 ## 16. Managed MCP, CLAIRE and CLAIRE GPT
 

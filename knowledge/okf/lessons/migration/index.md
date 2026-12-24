@@ -120,6 +120,7 @@
 * [L-MIG-130 Convert synchronization tasks (DSS) to data transfer tasks (DTT): test parity, then /dtt/dss/convert/<assetId>](L-MIG-130.md) - `GET <serverUrl>/dtt/dss/convert/test/<dssAssetId>` (IDS-SESSION-ID) returns {assetId, assetName, dttparity, errors[]} where errors explain why a sync task is not convertible.
 * [L-MIG-131 v3 objects q grammar: lowercase and/or only (AND gives 400 V3API_ObjectsListError_04); name and path are not filterable; offset/page are ignored](L-MIG-131.md) - On `GET <baseApiUrl>/public/core/v3/objects`, `q=location=="<project>/<folder>" and type=="MTT"` works but the same with uppercase `AND` answers 400 V3API_ObjectsListError_04 'Query parse error'.
 * [L-MIG-132 On an import poll timeout or an interrupted call, never start a second import: read the job back first](L-MIG-132.md) - An import is an asynchronous job (L-MIG-011): when the poll times out, the client is killed or the start call fails without a clear answer, the job may still be running or may already have committed.
+* [L-MIG-133 Delete an empty folder with DELETE /frs/v1/Folders('<id>'); the Documents entity set answers FRS_284](L-MIG-133.md) - After moving every asset out of a folder, `DELETE https://<pod>.<domain>.informaticacloud.com/frs/v1/Folders('<folderId>')` with header `IDS-SESSION-ID: <v2 session>` answers 204 and the folder is gone from the v3 objec…
 
 # Retired or disputed
 

@@ -8,6 +8,8 @@ x-idmc-kind: "OVERTURNED"
 generated: {"by": "idmc-mp/kb", "at": "2026-07-27"}
 verified: [{"by": "process:idmc-field-probe", "at": "2026-07-27"}]
 stale_after: "2026-11-24"
+status: "deprecated"
+superseded_by: "/lessons/mdm/L-MDM-132.md"
 sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidence)", "title": "Field evidence", "author": "process:idmc-field-probe"}]
 ---
 

@@ -69,7 +69,7 @@ Success: **201** `{"approvalRequired":false,"id":"MDM...","businessId":"MDM..."}
 | Address the entity by runtime id | Design GUID: 404 "metadata ... cannot be found during load" |
 
 What happens next: the record lands as a **source record**. The master record does not re-survive until a match/merge
-job runs (a Business 360 Console action or a job schedule, L-MDM-016). Records show in the Customer 360 UI only once
+job runs (from the Business 360 Console, a job schedule or REST, L-MDM-133). Records show in the Customer 360 UI only once
 they are search-indexed (L-MDM-031).
 
 **Not idempotent.** A re-post of the same source record created new master ids. Keep a client-side

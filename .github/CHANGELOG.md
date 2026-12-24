@@ -3,6 +3,12 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
+## Unreleased: MDM SaaS set-up, headless
+
+- New guide `knowledge/10-mdm/06-set-up-mdm-headless-end-to-end.md`: from an empty org to a bulk load, with eight gates.
+- New `toolkit/lib/idmc_mdm.py`: read and save MDM model objects, start and follow jobs; the `idmc-mdm` skill uses both.
+- 16 lessons: L-MDM-132..146, L-DQ-177. L-MDM-005 and L-MDM-016 ("no route") are overturned by live calls.
+
 ## 2.7.0 (2026-12-16): Salesforce dirty-to-golden blueprint, end-to-end lineage, Control Tower fixes
 
 - New blueprint [`toolkit/demos/salesforce_dirty_to_golden`](../toolkit/demos/salesforce_dirty_to_golden/README.md) (`sfg_`):

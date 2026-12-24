@@ -2,7 +2,7 @@
 
 # Field lessons: error signatures and their causes
 
-337 current KB lessons that name an error code, an HTTP status or an error message, out of 2383 lessons.
+336 current KB lessons that name an error code, an HTTP status or an error message, out of 2399 lessons.
 Each row points at its lesson id in `knowledge/lessons/lessons.jsonl`, where the full text and the evidence are.
 
 **Grep this file for your error string first**; then open the lesson. The evidence is dated: re-probe in your
@@ -287,18 +287,17 @@ own org before you rely on it, and your org's live answer wins.
 | Signature | Lesson | What it means / the fix |
 |---|---|---|
 | `401` | L-MDM-003 Authenticate MDM calls with the identity three-header set; the JWT lives 30 minutes from grant | Log in with `POST https://<domain>.informaticacloud.com/identity-service/api/v1/Login` (`sessionId`, `orgId`), mint a JWT with `GET https://<domain>.informaticacloud.com/identity-service/api/v1/jwt/Token?client_id=cdlg_app&nonce=… |
-| `404` | L-MDM-005 No public REST route publishes, deploys or authors a business entity: stop hunting | Six deploy shapes (`/business-entity/public/api/v1/{deploy,deployment,model/deploy,publish}`, `/mdm-config/api/v1/deploy`, `/data360/mdm/api/v1/deploy`) all return `404 CMN00005`, and twelve model-authoring host and path shapes (… |
 | `404` | L-MDM-006 Address a business entity by its runtime id (for example c360.person), never by its design GUID | The record API addresses entities by their runtime metadata id, such as `c360.person`: `GET https://<pod>-mdm.<domain>.informaticacloud.com/business-entity/public/api/v1/entity/c360.person/<recordId>`. Using the design or FRS GUI… |
 | `404` | L-MDM-008 Gate on the ingest POST, with a fake entity name as the control | `POST https://<pod>-mdm.<domain>.informaticacloud.com/business-entity/public/api/v1/entity/<be>?sourceSystem=<src>` returns 404 "The requested metadata with GUID <be> cannot be found during load" while nothing is deployed under t… |
 | `403` | L-MDM-009 A 403 on GET entity/<be>/<id> fires before the metadata lookup and proves nothing; data360 businessEntities is a fake 200 | `GET .../business-entity/public/api/v1/entity/<be>/<id>` returns 403 identically for a nonsense entity name, because the access check runs before the metadata lookup, so a 403 proves only that the plane is real. On the `idmc-api`… |
 | `404`, `403` | L-MDM-010 The -mdm host is live even when one prefix 404s: a 403 with an errorId beside a bogus 404 is a role gap | On one pod, `/business-360/*` returned 404 and the host was declared unmounted. DNS resolved and `/business-entity/public/api/v1/entity/<be>/search` returned 403 "Authorization Client Error" with an errorId while a bogus sibling… |
 | `MigrationSvc_041` | L-MDM-013 Clone MDM design objects through the migration package (design layer only) | BUSINESS_ENTITY, MDM_SRC_SYSTEM, REFERENCE_ENTITY and RULE_SPECIFICATION objects travel in v3 migration packages: export a same-type template, retarget namespace, GUID, name and FRS id, recompute the checksums, upload with `POST… |
 | `MigrationSvc_025` | L-MDM-014 The import route is open with multipart/form-data; MigrationSvc_025 was a JSON content-type trap | `POST /public/core/v3/import/package` with `Content-Type: application/json` returns `404 MigrationSvc_025 "Import request with identifier [package] doesnt exist"`, which reads like a closed route. With `multipart/form-data` (file… |
-| `404` | L-MDM-016 Ingress, match/merge and other MDM job runs have no public route | `/data360/ingress/api/v1/jobs` returns 404 on GET and POST, and 11 job and flow shapes plus 5 x360 and config shapes (`/mdm/.../job`, `/business-entity/.../match`, `/cmx/.../match` and others) returned 404 although `execute.mdm.f… |
 | `400` | L-MDM-020 Ingest 400 signatures: a wrapped body, an integer trustScore, a field that is not in the model | A body wrapped in `fields`/`attributes`/`record` returns 400 "not allowed by the data model"; an integer `trustScore` returns 400 "Enter a valid [null]"; a field that is not in the model (for example a computed or invented field)… |
 | `405`, `404` | L-MDM-026 Reference 360 search is live on /rdm-service/external/v1/search | `POST https://<pod>-mdm.<domain>.informaticacloud.com/rdm-service/external/v1/search` with an empty body returns `400 RDM.0040044 "No input given to required..."` (the validator was reached, so the verb exists), GET returns 405 a… |
 | `'Cannot load the data'` | L-MDM-047 'Cannot load the data' on Add Job Schedule means the MDM schedule service is degraded | When the Business 360 Add Job Schedule form shows "Cannot load the data. Try again later ... contact Informatica Global Customer Support" and Save fails with "Enter a value", the schedule service backend is failing. It is not a s… |
 | `404` | L-MDM-070 Bulk soft-delete of MDM SaaS records: sourceSystem=c360.default.system | `DELETE https://<pod>-mdm.<domain>.informaticacloud.com/business-entity/public/api/v1/entity/<businessEntity>/<id>?sourceSystem=c360.default.system` with headers `IDS-SESSION-ID` and `X-INFA-ORG-ID: <orgIdV3>` returns 200 `{appro… |
+| `'Internal error'` | L-MDM-135 Importing an MDM entity or enrichment package can end in a bare 'Internal error': save the object through the metadata API instead | A v3 package import of a plain-id entity and of an enrichment group ended in `Internal error` with no field named. Posting the same payload to `/metadata/api/v2/objects/<type>` (L-MDM-132) either saved it or listed each fault by… |
 
 ## CLAIRE & MCP
 
