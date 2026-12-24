@@ -1,5 +1,5 @@
 # Lessons: MDM
-146 lessons: 131 current, 2 disputed, 13 superseded; evidence dated 2026-07-04 to 2026-12-24. Every lesson is generic; its sources are mapped outside the generic zone.
+147 lessons: 132 current, 2 disputed, 13 superseded; evidence dated 2026-07-04 to 2026-12-24. Every lesson is generic; its sources are mapped outside the generic zone.
 Related: [MDM Runtime vs Design](01-mdm-saas-runtime-vs-design.md) · [MDM Records](02-mdm-records-ingest-search-export-cleanup.md) · [Business 360 Modeling & Match-Merge](03-business-360-modeling-match-merge.md) · [P360 vs MDM SaaS & Licensing](04-p360-vs-mdm-saas-licensing-notes.md)
 
 ## Current
@@ -535,6 +535,10 @@ In a fresh org the processes behind the jobs (MDMMatchMerge, MDMSearchIndex, MDM
 ### L-MDM-146  Moving a cleaning rule from MDM to the mapping can change its result: test each rule in the engine that will run it
 **Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** A rule right inside MDM damaged 115,020 of 300,000 test addresses when run in the mapping, and a partial check reported all clean (2026-12-24)
 The same rule specification runs in two engines, inside MDM enrichment and inside a Data Integration mapping, and they are not equal (L-DQ-177). Prove a rule with a file-to-file mapping that reads real records plus injected faults, and compare every row with separate code. Compare the whole value: a check for street words passed while the house number was gone.
+
+### L-MDM-147  A validation rule listed on a business entity does nothing until it has a provider mapping and a place in an objective group
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** 12 planted faults: 0 caught before, 9 after; bad value kept in 8 of 12 two-source pairs before, 1 of 12 after (2026-12-24)
+On an org with the version 2 enrichment service, `options.validationConfiguration.dqRuleAssociations` on the entity is not what runs. Each check needs its own `enrichmentProviderMapping` (with `Severity`, `downgradeTrustScores`, `validationErrorMessages`) and an execution block in an `enrichmentScenarioGroup` whose triggers include INGRESS_SYNC and API_SYNC. A package import creates both (group `<entity>_default_migration_scenario_group`); an entity saved straight through `/metadata/api/v2/objects/businessEntity` gets neither, and every record then reports `validation: PASSED`. Fix: read the group and mappings of an imported entity, rename them to yours and POST them. With Severity ERROR the API refuses a bad record (400), bulk ingress loads it as FAILED, and the trust downgrade lets another source win. Test with records broken on purpose, one per rule.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

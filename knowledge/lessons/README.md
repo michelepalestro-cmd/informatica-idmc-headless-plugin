@@ -1,8 +1,8 @@
 # Lessons Learned
 
-> **Summary.** Every lesson this KB rests on: **2,399 lessons** in 16 domain files, each with a stable id
+> **Summary.** Every lesson this KB rests on: **2,400 lessons** in 16 domain files, each with a stable id
 > (`L-<DOM>-<NNN>`), a kind, a date, the evidence that proved it and one to six sentences of generic, placeholder-only
-> text. 2,191 are current, 186 are superseded (kept so nobody re-learns them) and 22 are disputed. The topic docs cite
+> text. 2,192 are current, 186 are superseded (kept so nobody re-learns them) and 22 are disputed. The topic docs cite
 > these ids; [Overturned Beliefs](overturned-beliefs.md) lists every belief that fell and what replaced it.
 
 Last verified: 2026-11-19, against lessons.jsonl (evidence dates 2026-06-27 to 2026-12-24 across all files).
@@ -55,14 +55,14 @@ Counts are the `### L-` headings in each file.
 | [07 Application Integration (CAI)](../07-app-integration/lessons.md) | `CAI` | 214 | 197 | 16 | 1 | 2026-07-01 to 2026-11-19 |
 | [08 Data Quality & Profiling](../08-data-quality/lessons.md) | `DQ` | 177 | 158 | 15 | 4 | 2026-06-27 to 2026-12-24 |
 | [09 Catalog & Governance (CDGC)](../09-catalog-lineage/lessons.md) | `CDGC` | 269 | 241 | 26 | 2 | 2026-06-27 to 2026-12-16 |
-| [10 MDM](../10-mdm/lessons.md) | `MDM` | 146 | 131 | 13 | 2 | 2026-07-04 to 2026-12-24 |
+| [10 MDM](../10-mdm/lessons.md) | `MDM` | 147 | 132 | 13 | 2 | 2026-07-04 to 2026-12-24 |
 | [11 CLAIRE & MCP](../11-mcp-claire/lessons.md) | `MCP` | 163 | 147 | 14 | 2 | 2026-07-04 to 2026-12-16 |
 | [12 Migration & Org Management](../12-deploy-migrate/lessons.md) | `CLEAN` (37), `MIG` (133) | 170 | 152 | 17 | 1 | 2026-07-04 to 2026-12-16 |
 | [13 IPU, Metering & Licensing](../13-ipu-cost/lessons.md) | `IPU` | 68 | 59 | 7 | 2 | 2026-06-28 to 2026-11-19 |
 | [14 Environment & Ops](../14-working-with-claude/lessons-environment-ops.md) | `ENV` | 146 | 143 (26 general) | 3 | 0 | 2026-07-04 to 2026-12-16 |
 | [14 UI Automation](../14-working-with-claude/lessons-ui-automation.md) | `UI` | 37 | 30 | 6 | 1 | 2026-07-06 to 2026-10-26 |
 | [14 Claude Working Methods](../14-working-with-claude/lessons.md) | `METHOD` | 172 | 164 (14 general) | 8 | 0 | 2026-07-04 to 2026-12-16 |
-| **Total** | 16 prefixes | **2,399** | **2,191** | **186** | **22** | 2026-06-27 to 2026-12-24 |
+| **Total** | 16 prefixes | **2,400** | **2,192** | **186** | **22** | 2026-06-27 to 2026-12-24 |
 
 The source of truth is [lessons.jsonl](lessons.jsonl), one JSON object per line, in this folder; the `knowledge/<job>/lessons*.md`
 files are the readable view. Each line has the fields `id`, `domain`, `kind`, `title`, `text`, `evidence`, `date`, `status` and `supersedes_id`
@@ -72,7 +72,7 @@ files are the readable view. Each line has the fields `id`, `domain`, `kind`, `t
 
 | Kind | Means | Count |
 |---|---|---|
-| `GOTCHA` | a trap: something that looks like one thing and is another | 837 |
+| `GOTCHA` | a trap: something that looks like one thing and is another | 838 |
 | `RECIPE` | a proven multi-step procedure | 327 |
 | `ROUTE` | an exact verb, host, path, headers and body with the success signal and read-back | 211 |
 | `PROCESS` | an end-to-end way of working | 160 |
