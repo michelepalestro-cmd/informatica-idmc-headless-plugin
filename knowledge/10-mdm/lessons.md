@@ -1,5 +1,5 @@
 # Lessons: MDM
-147 lessons: 132 current, 2 disputed, 13 superseded; evidence dated 2026-07-04 to 2026-12-24. Every lesson is generic; its sources are mapped outside the generic zone.
+165 lessons: 150 current, 2 disputed, 13 superseded; evidence dated 2026-07-04 to 2026-12-25. Every lesson is generic; its sources are mapped outside the generic zone.
 Related: [MDM Runtime vs Design](01-mdm-saas-runtime-vs-design.md) · [MDM Records](02-mdm-records-ingest-search-export-cleanup.md) · [Business 360 Modeling & Match-Merge](03-business-360-modeling-match-merge.md) · [P360 vs MDM SaaS & Licensing](04-p360-vs-mdm-saas-licensing-notes.md)
 
 ## Current
@@ -539,6 +539,78 @@ The same rule specification runs in two engines, inside MDM enrichment and insid
 ### L-MDM-147  A validation rule listed on a business entity does nothing until it has a provider mapping and a place in an objective group
 **Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** 12 planted faults: 0 caught before, 9 after; bad value kept in 8 of 12 two-source pairs before, 1 of 12 after (2026-12-24)
 On an org with the version 2 enrichment service, `options.validationConfiguration.dqRuleAssociations` on the entity is not what runs. Each check needs its own `enrichmentProviderMapping` (with `Severity`, `downgradeTrustScores`, `validationErrorMessages`) and an execution block in an `enrichmentScenarioGroup` whose triggers include INGRESS_SYNC and API_SYNC. A package import creates both (group `<entity>_default_migration_scenario_group`); an entity saved straight through `/metadata/api/v2/objects/businessEntity` gets neither, and every record then reports `validation: PASSED`. Fix: read the group and mappings of an imported entity, rename them to yours and POST them. With Severity ERROR the API refuses a bad record (400), bulk ingress loads it as FAILED, and the trust downgrade lets another source win. Test with records broken on purpose, one per rule.
+
+### L-MDM-148  Fields of an existing MDM SaaS entity can be added, lengthened, shortened and removed over the metadata API
+**Kind:** ROUTE · **Proven:** 2026-12-24 · **Evidence:** live API answers, 2026-12-24
+PUT /metadata/api/v2/objects/businessEntity/<id> with the live _meta answered 204 for each change on an entity without real data. So build the entity from a schema file and compare it line by line after every change.
+
+### L-MDM-149  Test MDM source ranking on files before moving survivorship into a mapping
+**Kind:** PATTERN · **Proven:** 2026-12-24 · **Evidence:** file test on three regions, 2026-12-24; not run inside MDM
+Play one source order per field, newest first within a source, on exported evidence and compare with today's winner. A plain ranking matched a hand-written agreement rule on over 99 % of entities. Facts that need many records (a bad source in one region) go in as a flag that a quality rule reads.
+
+### L-MDM-150  A repeating field group with block survivorship keeps or loses its whole row
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** design review of a live model, 2026-12-24; behaviour from the block setting, not tested
+Single-valued facts that come from different sources belong at the root of the entity, where each field has its own ranking.
+
+### L-MDM-151  Bulk export out of MDM SaaS: an Egress job around a mapping with a Business 360 FEP source
+**Kind:** PATTERN · **Proven:** 2026-12-24 · **Evidence:** 276,222 records to a flat file in 312 s, 0 failed; 2,082 sampled values equal to the record API (2026-12-24). Root fields only; field groups not tested
+Build a mapping whose source is the FEP connector on the entity (with the jobInstanceId in-out parameter), wrap it in a taskflow, publish Informatica's MDMEgress process, create a job definition on template b360.egress.etl (TARGET_ENTITY, TASKFLOWS) and start it with POST job/public/api/v1/jobInstance/Egress. Run alone, the mapping task fails with 'Invalid/Default JobInstanceId'. Steps are Stage, then Extract.
+
+### L-MDM-152  Percent-encode a business ID before reading a record
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** same record 404 raw, 200 encoded (2026-12-24)
+A business ID holding '#' answers 404 on the record API unless it is encoded (%23): the record exists.
+
+### L-MDM-153  An MDM check refuses every record when its input types do not match
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** mixed inputs numeric: 400; all text: 201; 20 of 20 planted faults then caught (2026-12-24)
+'Element should be of type [String]' on every POST means a check's input types are wrong, not the record. In the rule specification declare number inputs as decimal. In the enrichment provider use numeric when all inputs are numbers, and text for all inputs when numbers and text are mixed. After a change, servers keep the old check for a few minutes: repeat a clean record many times before judging.
+
+### L-MDM-154  Read a connector's real field names headless, also for an MDM list
+**Kind:** ROUTE · **Proven:** 2026-12-25 · **Evidence:** 2026-12-25: 300 + 450 list rows of 150 records loaded and read back right
+GET {serverUrl}/api/v2/connection/target/<v2 connection id>/fields?objectName=<path>&validateFields=false (header icSessionId) returns names, types and metaExtensions of every field; '/field/<name>' and the browse routes do not. For a Business 360 FEP list object <entity>.<Group> the fields have plain names (eventYear) and only the parent link carries the group: <Group>_parentId (nativeName <Group>.parentId). parentId holds the root record's sourcePKey. Refines L-CDI-017. List the lists first with GET {mdm}/metadata/api/v1/objects/<entity>/flatSchema?flatAssetType=BusinessEntity; the bare group name answers 'Object(s) not found'.
+
+### L-MDM-155  Merge and unmerge MDM SaaS records over the public API
+**Kind:** ROUTE · **Proven:** 2026-12-25 · **Evidence:** 20 of 20 made-up groups, 7 checks each, 2026-12-25
+POST {mdm}/business-entity/public/api/v1/entity-group/<entity> with an array of up to 10 {sourcePKey, sourceSystem} or {businessId} joins them and answers the surviving businessId; POST .../entity-group/<entity>/<businessId> with the records to take out splits them. A late record joined with {businessId} + its key kept the master's id. Survivorship is recomputed at once in both directions. Overturns 'merge is UI-only'.
+
+### L-MDM-156  MDM SaaS matching on exact rules misses every record with a blank match field, even with nullIndicator 1
+**Kind:** GOTCHA · **Proven:** 2026-12-25 · **Evidence:** 390 made-up records, two sets, 2026-12-25; both the index type and the helper changed against the older model, only the helper between the two sets
+A rule parcel + county + unit found 65 of 390 records: only those with a unit. Fill a helper field that is never blank (NONE when there is no unit) and match on that: 390 of 390, no wrong answer. Index identifiers with indexKey Code (Console type 'Code'), not Address_Part1. Test rules first with POST {mdm}/match-ng-pair-gen/public/api/v1/searchmatch/<entity>?matchmodel=<id>&version=1, which answers in seconds, before running a match job.
+
+### L-MDM-157  Removing a source's value over REST makes the master value blank for good
+**Kind:** GOTCHA · **Proven:** 2026-12-25 · **Evidence:** 7 variants tried, only replace worked (2026-12-25)
+PATCH op remove, or PUT without the field, counts as 'this source says blank' and the blank survives by source rank, even after a lower source sends its value again. To retire an outdated value, replace it with the winning one and keep the old one in a history field group.
+
+### L-MDM-158  nullIndicator 2 = equal or missing, and a different value blocks the match
+**Kind:** RECIPE · **Proven:** 2026-12-25 · **Evidence:** Search Match probe of 6 settings (2026-12-25)
+In an exact match rule, nullIndicator 0 and 1 both need the value on both sides; 2 also accepts a missing value on the stored record and still refuses a different one, which gives a never-join rule. antiIndicator 1 means must differ.
+
+### L-MDM-159  Relationship records go in one by one, about 3 a second
+**Kind:** PERF · **Proven:** 2026-12-25 · **Evidence:** 2026-12-25
+POST business-entity/public/api/v1/relationship/<relationshipId> with 12 threads: 299 links in 86 s. Sending the same pair again returns the same id. The Business 360 FEP connector failed to read a relationship whose two ends are the same business entity (entry already exists in the collection). For millions of links keep the parent id as a field and load that in bulk.
+
+### L-MDM-160  An unranked field uses the entity's default source order
+**Kind:** GOTCHA · **Proven:** 2026-12-25 · **Evidence:** 26 fields changed, confirmed address wins in the test (2026-12-25)
+A verified-address source placed last in the entity's default ranking loses to every raw source on each field without its own ranking. Give the address fields their own SourceRanking with its template, verified source first, and send only confirmed answers under that source.
+
+### L-MDM-161  A list entry without its own key is added again on every write
+**Kind:** GOTCHA · **Proven:** 2026-12-25 · **Evidence:** 26 of 26 test records right after three writes from two sources; without a key every copy stayed (2026-12-25)
+Adding an entry to a field group (a repeating list) twice keeps both, even with identical values. Send your own fixed key as the entry's _id (REST) or as the list row's source primary key (bulk): the entry is then updated, also when another source sends it. Build the key in the mapping and reuse the key MDM already holds.
+
+### L-MDM-162  An ingress job files every row under its own source system
+**Kind:** GOTCHA · **Proven:** 2026-12-24 · **Evidence:** entity-member showed the default system for all three rows (2026-12-24)
+A sourceSystem column in the file is ignored: rows of three sources all landed under the job's Source_System, so source ranking could not work. Run one job, or one run, per source.
+
+### L-MDM-163  Match keys that pass on invented records can split one real entity in four: test them on real source records before the load
+**Kind:** GOTCHA · **Proven:** 2026-12-25 · **Evidence:** File test on 51,000 random real entities, 218,526 records with a key: whole entities 38,042 -> 44,885 of 50,939; wrong joins 4 -> 1 (2026-12-25)
+Keys built and proven on invented duplicates joined 2,907 of 2,907 cases, then split 25 % of real entities. Five causes, all fixed in the mapping before MDM: (1) the record's type was used as its unit when no unit was given, and sources disagree on type; only a unit, a building or an 'unknown unit' may keep records apart; (2) a unit pattern without a word boundary read NORTHWEST as unit RTHWEST; (3) one source puts the region code in front of the number; (4) two numbering systems for one entity at one address: learn number B = number A where they meet and translate it for every record, unless B points to two entities; (5) street ending missing, spelled out, or followed by a direction. Predict the result on files first: union the records that share a key, and count entities split and entities joined wrongly, before any load.
+
+### L-MDM-164  Saving the business entity can drop its link to the match model, and the match job then fails with 'BusinessEntity ... is not valid'
+**Kind:** GOTCHA · **Proven:** 2026-12-25 · **Evidence:** Seen on one test entity; a second copy with the setting ran its jobs (2026-12-25)
+A match job that worked fails after a save of the entity through the metadata API when the saved body lacks the setting that says a match configuration is attached (matchConfigReferred). Read the entity back after each save and compare that setting. Keep a second test copy of the entity whose match rules are never touched.
+
+### L-MDM-165  Without a data steward, a rule is finished only when a problem has an outcome that happens by itself
+**Kind:** PATTERN · **Proven:** 2026-12-25 · **Evidence:** 7 mismatch rules with outcomes in one mapping: 20,047 of 20,047 rows equal to separate code (2026-12-25)
+List every problem with where it is caught and what then happens: refuse the value so the next source wins, correct it with a known factor, keep it in the history but out of use, or hold the record back and try it again on every load. A bare flag is not an outcome. When two values contradict each other, use a third fact to decide which is refused (area against lot: does the area fit the number of rooms?). Unclear cases become a new tested rule, not a review queue. Test with planted faults and compare each output with separate code.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

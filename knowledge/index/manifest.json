@@ -89,10 +89,10 @@
  "generated_by": "toolkit/tools/build_toolkit_index.py",
  "hashes": {
   "capabilities.json": "ae0f9e17deaf6a20",
-  "lessons.jsonl": "16b28c194f302e06",
+  "lessons.jsonl": "544fb4c359739953",
   "toolkit.json": "9e214f602df868a8"
  },
- "lesson_count": 2400,
+ "lesson_count": 2426,
  "operations": [
   {
    "domain": "core",

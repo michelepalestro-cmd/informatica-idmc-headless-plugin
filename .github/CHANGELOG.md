@@ -7,7 +7,9 @@ Releases of the `informatica-idmc-headless` plugin. The knowledge base's own his
 
 - New guide `knowledge/10-mdm/06-set-up-mdm-headless-end-to-end.md`: from an empty org to a bulk load, with eight gates.
 - New `toolkit/lib/idmc_mdm.py`: read and save MDM model objects, start and follow jobs; the `idmc-mdm` skill uses both.
-- 16 lessons: L-MDM-132..146, L-DQ-177. L-MDM-005 and L-MDM-016 ("no route") are overturned by live calls.
+- The guide now covers 0 to 1: which tool does which step (REST, console API, generator, MCP, person), lists, ranking and match
+  rules, working without a steward, bulk export and the test order.
+- 43 lessons: L-MDM-132..165, L-DQ-177..180, L-CDI-337..340, L-IPU-073. L-MDM-005 and L-MDM-016 ("no route") are overturned by live calls.
 
 ## 2.7.0 (2026-12-16): Salesforce dirty-to-golden blueprint, end-to-end lineage, Control Tower fixes
 

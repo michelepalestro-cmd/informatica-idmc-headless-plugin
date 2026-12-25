@@ -2,7 +2,7 @@
 
 # Field lessons: error signatures and their causes
 
-336 current KB lessons that name an error code, an HTTP status or an error message, out of 2400 lessons.
+340 current KB lessons that name an error code, an HTTP status or an error message, out of 2426 lessons.
 Each row points at its lesson id in `knowledge/lessons/lessons.jsonl`, where the full text and the evidence are.
 
 **Grep this file for your error string first**; then open the lesson. The evidence is dated: re-probe in your
@@ -170,6 +170,8 @@ own org before you rely on it, and your org's live answer wins.
 | `500` | L-CDI-313 Rule-based errorMsg triage table mined from production failures | Substring rules on the activityLog `errorMsg`: 'was stopped by user' (not an error: a manual stop), 'another instance of the task is currently running' (the previous run overran its slot), 'is not recognized' (Snowflake type mism… |
 | `500` | L-CDI-328 v2 detail by federated id works only for mapping tasks: mttask/frs/<id>; dsstask/<frsId> and workflow/<frsId> give 500 | `GET <serverUrl>/api/v2/mttask/frs/<v3 object id>` returns the mapping task (documented; the bare `mttask/<frsId>` also answered but is not guaranteed). The same trick fails for other types: `GET /api/v2/dsstask/<frsId>` and `/ap… |
 | `XFER_200` | L-CDI-332 Reorganize a project into run-order step folders headless, keeping ids, task links and history | To make a pipeline readable in Explore: (1) read the taskflow's `tasks[]` (`GET /api/v2/workflow/<id>`) for the run order; (2) create one folder per step with `POST /public/core/v3/projects/<projectId>/folders {name, description}… |
+| `'User does not have permission to execute the asset referenced by the transformation'` | L-CDI-338 Under the IDMC scheduler, 'User does not have permission to execute the asset referenced by the transformation' means the DQ mapping task was never started over the API since its import | Signature: a linear taskflow started by an IDMC schedule (activity log runContextType SCHEDULER) fails each mapping task that uses a Data Quality asset in 2-4 s, before it reaches the agent (no agentId, no session log), with 'Fai… |
+| `TT_11023` | L-CDI-339 A text date from a flat file needs the session's format, or the row is dropped | The default session format is MM/DD/YYYY HH24:MI:SS.US: a date without microseconds arrived as NULL, TT_11023 dropped the row, and the task ended as a warning (state 2) with the other targets loaded. Compare rows per target, not… |
 
 ## Mass Ingestion & CDC
 
@@ -250,6 +252,7 @@ own org before you rely on it, and your org's live answer wins.
 | `401` | L-DQ-131 The cloud Address Verification service also serves /api/v1/info and an OpenAPI document; the catalog JWT is accepted as its Bearer | Besides `POST .../dataquality/addressverification/api/v1/process` (L-DQ-015), the service's OpenAPI lists only `GET /api/v1/info` (service status), `GET /api/v1/welcome` and the process call, with one security scheme, a Bearer JW… |
 | `PROFILE_SVC_00004`, `500` | L-DQ-133 A profile's SQL Override is stored in a 4,000-character column: a longer override fails the create with 500 PROFILE_SVC_00004; split the columns across profiles | A Data Profiling profile on a relational (JDBC V2) source can read through an SQL Override (source.advancedOptions['SQL Override']), which lets one profile sample a large table in place (a hash or granule filter in the query) wit… |
 | `'java.io.IOException: Premature EOF'` | L-DQ-148 A profile reading ClickHouse through an SQL override fails 'java.io.IOException: Premature EOF' when the override's own max_memory_usage cap is too small: ClickHouse killed the query (code 241) | A JDBC V2 profile whose SQL Override ends in `SETTINGS max_memory_usage = 4000000000` failed with `[FATAL] java.io.IOException: Premature EOF` about 90 s into the run. The profile job says nothing more. ClickHouse's `system.query… |
+| `V3API_007`, `APP_13404`, `400`, `403` | L-DQ-179 Schedule a Data Profiling profile headless: bind runtimeOptions.scheduleId to the v3 schedule's scheduleFederatedId | Create the schedule with `POST /public/core/v3/schedule` {name, status:'enabled', interval:'Weekly', frequency:1, timeZoneId:'UTC', startTime:'<YYYY-MM-DD>T<HH:MM>:00.000Z' on a 5-minute boundary, weekDay:false, dayOfMonth:0, mon… |
 
 ## Catalog & Governance (CDGC)
 
@@ -298,6 +301,7 @@ own org before you rely on it, and your org's live answer wins.
 | `'Cannot load the data'` | L-MDM-047 'Cannot load the data' on Add Job Schedule means the MDM schedule service is degraded | When the Business 360 Add Job Schedule form shows "Cannot load the data. Try again later ... contact Informatica Global Customer Support" and Save fails with "Enter a value", the schedule service backend is failing. It is not a s… |
 | `404` | L-MDM-070 Bulk soft-delete of MDM SaaS records: sourceSystem=c360.default.system | `DELETE https://<pod>-mdm.<domain>.informaticacloud.com/business-entity/public/api/v1/entity/<businessEntity>/<id>?sourceSystem=c360.default.system` with headers `IDS-SESSION-ID` and `X-INFA-ORG-ID: <orgIdV3>` returns 200 `{appro… |
 | `'Internal error'` | L-MDM-135 Importing an MDM entity or enrichment package can end in a bare 'Internal error': save the object through the metadata API instead | A v3 package import of a plain-id entity and of an enrichment group ended in `Internal error` with no field named. Posting the same payload to `/metadata/api/v2/objects/<type>` (L-MDM-132) either saved it or listed each fault by… |
+| `404` | L-MDM-152 Percent-encode a business ID before reading a record | A business ID holding '#' answers 404 on the record API unless it is encoded (%23): the record exists. |
 
 ## CLAIRE & MCP
 

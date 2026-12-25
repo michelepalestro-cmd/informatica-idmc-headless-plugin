@@ -1,5 +1,5 @@
 # Lessons: IPU, Metering & Licensing
-68 lessons: 59 current, 2 disputed, 7 superseded; evidence dated 2026-06-28 to 2026-11-19.
+69 lessons: 60 current, 2 disputed, 7 superseded; evidence dated 2026-06-28 to 2026-11-19.
 
 Every lesson is generic (placeholders `<pod>`, `<domain>`, `<serverUrl>`, `<agent_home>`, `<reId>`, `<agentId>`, `<connId>`, `<orgIdV3>`). Where a lesson came from a proof in one org or pod, re-test it in yours. Provenance (sources, raw ids) is kept outside this zone.
 
@@ -252,6 +252,10 @@ Asset and job-level metering exports take an optional meterId (omit = all meters
 ### L-IPU-072  Update a sub-org's licences: PUT /public/core/v3/license/org/<subOrgId> is a full overwrite; GET, edit, PUT back
 **Kind:** RECIPE · **Reported:** 2026-11-19 · **Evidence:** Public third-party code read 2026-11-19 (confidence high: code plus its tests, change notes or live-check notes, or vendor documentation bundled in the repository); not probed here
 Logged in to the PARENT org as an admin, `PUT <baseApiUrl>/public/core/v3/license/org/<subOrgId22>` with {customLicenses:[{licenseDef, licenseType TRIAL|SUBSCRIPTION|FREE|NONE, expirationDate}], assignedEditions:[{edition, expirationDate}], customLimits:[{limitDefinition, value (-1 = unlimited)}]} replaces the sub-org's licences with exactly what is sent. Anything omitted is removed, so always GET the same path first, modify the returned object and PUT it back; keep the GET as a rollback copy.
+
+### L-IPU-073  Two tools that count IDMC jobs in one shared local ledger stop each other: give each purpose its own budget
+**Kind:** GOTCHA · **Proven:** 2026-11-14 · **Evidence:** proven 2026-11-14: 89 profiling jobs pushed the shared ledger past a cap of 24 and the builder refused
+A local job ledger with a cap (for example `JOB_CAP = <n>` checked before each run) that several tools write to lets one tool's burst use up another's allowance: a batch of profiling jobs pushed the shared count past the cap, and an unrelated builder refused to run although its own work was small. Fix: one budget per purpose, written next to its cap, and every IDMC job (profiles included) recorded in the ledger with its purpose; the org's monthly job cap stays the outer limit. Refines L-IPU-043 (budget jobs per lane).
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

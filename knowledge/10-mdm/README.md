@@ -28,6 +28,10 @@ jobs start over REST (L-MDM-002, L-MDM-004, L-MDM-132, L-MDM-133). MDM runs in t
 | Read or save model objects | `toolkit/lib/idmc_mdm.py get / save <type>` on `/metadata/api/v2/objects/<type>` (undocumented) | L-MDM-132 |
 | Start and follow a job | `toolkit/lib/idmc_mdm.py run / status` on `/job/public/api/v1/jobInstance/<process type>` | L-MDM-133 |
 | Load in bulk | mapping with the FEP connector -> taskflow -> ingress job: 200,000 records in 743 s | L-MDM-136, L-MDM-139 |
+| Export in bulk | FEP source mapping -> taskflow -> Egress job: 276,222 records in 312 s | L-MDM-151 |
+| Join or split records | `POST .../business-entity/public/api/v1/entity-group/<entity>[/<businessId>]`, up to 10 records | L-MDM-155 |
+| Try match rules in seconds | `POST .../match-ng-pair-gen/public/api/v1/searchmatch/<entity>?matchmodel=<id>&version=1` | L-MDM-156 |
+| Load a list under a record | second FEP target `<entity>.<Group>`, `<Group>_parentId` = parent's source key | L-MDM-154, L-MDM-161 |
 | Fuzzy master lookup | Customer Identification MCP: `search_master_record`, `get_master_record_details` (documented) | L-MDM-027 |
 | Master a warehouse table with IDMC | parameterized CDI mappings: Cleanse/Verifier -> match on sorted input with variable ports -> sorted-Aggregator survivorship -> Router to a steward queue; one taskflow | L-MDM-075, L-MDM-081 |
 
@@ -64,6 +68,8 @@ jobs start over REST (L-MDM-002, L-MDM-004, L-MDM-132, L-MDM-133). MDM runs in t
 
 ## Top traps
 
+- Keys proven on invented records split real entities -> run them on real source records, on files, first (L-MDM-163).
+- Several sources in one ingress job -> all filed under one source, ranking is dead -> one job per source (L-MDM-162).
 - 404 "metadata with GUID ... cannot be found during load" on a live runtime -> design GUID used -> runtime id
   (L-MDM-006).
 - 403 on `GET entity/<be>/<id>` -> access check runs before the lookup, proves nothing; `data360/mdm/.../businessEntities`

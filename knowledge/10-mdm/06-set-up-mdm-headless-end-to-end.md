@@ -20,11 +20,33 @@ nothing or loads damaged values.
 [Modeling and match-merge](03-business-360-modeling-match-merge.md) · [Licensing](04-p360-vs-mdm-saas-licensing-notes.md) ·
 [Mastering a table](05-mastering-a-table-repeatable-playbook.md) · [Lessons: MDM](lessons.md)
 
-**Last verified:** 2026-12-24, one trial org, one custom entity, 300,000 test records. Steps marked *untested* were not run.
+**Last verified:** 2026-12-25, one trial org, one custom entity, 276,222 records in and out, plus a match test on invented and real records. Steps marked *untested* were not run.
 
 > **Summary.** Know the data, fix the licence questions, build the model from an exported template, set winners and rules,
 > prove cleaning and matching on invented records, then load through a Data Integration mapping started by an MDM ingress
 > job. 200,000 records loaded in 743 seconds; the load step has a large fixed cost, so few large jobs beat many small ones.
+
+---
+
+## 0. Which tool does which step
+
+Nothing in this guide needs a click, except what is marked *person*. Order of choice: a documented REST call, then the
+console's own API (undocumented: export first, read back after), then the console itself. MCP plays a small part in MDM.
+
+| Step | Tool | Where |
+|---|---|---|
+| Sign in, prove the org | REST, `toolkit/check_login.py`, `toolkit/lib/idmc_session.py`; the session lasts about 20 to 30 minutes, so long scripts sign in again | L-MDM-003 |
+| Password, licence, access key | *person* | |
+| Secure Agent and connections | agent on a VM (*person* gives the install token), connection over REST | [Secure Agent](../02-secure-agent/README.md) |
+| Sources, entity, lists, ranking, checks, match model | console API, `toolkit/lib/idmc_mdm.py get / save` | L-MDM-132, L-MDM-148 |
+| Cleaning rules | rule specifications as an import package over REST | section 4 |
+| Publish Informatica's MDM processes | Application Integration REST | L-MDM-145 |
+| Mappings for cleaning, loading, exporting | `toolkit/mapgen` (generator), deployed over REST | section 6 |
+| Load, match, merge, index, export jobs | REST, `toolkit/lib/idmc_mdm.py run / status` | L-MDM-133, L-MDM-151 |
+| One record: write, read, search | REST | [Records](02-mdm-records-ingest-search-export-cleanup.md) |
+| Join and split two records by hand | REST | L-MDM-155 |
+| Try a match rule in seconds | REST, Search Match | L-MDM-156 |
+| Look up a master from an assistant | MCP, Customer Identification server: `search_master_record`, `get_master_record_details` (documented, *untested* here). No MCP tool was found that models, loads or exports | L-MDM-027 |
 
 ---
 
@@ -121,3 +143,46 @@ Other ways in: the File Import screen or API (27 records a second for 20,000, cl
 8. A stop rule and a way back exist: marked batches, a list of what was sent, no resend without a check.
 
 Load the best-known record type first, one source at a time, and read back after every batch.
+
+## 8. Lists under a record (sales, taxes, source ids)
+
+1. Make a field group in the entity for each list. Facts with one value per record stay at the root, where each field has its
+   own ranking (L-MDM-150).
+2. Load a list as a second target of the same mapping: object `<entity>.<Group>`, with `<Group>_parentId` holding the parent's
+   source key. Read the real field names first (L-MDM-154).
+3. Give each entry a fixed key of your own, or every load adds it again (L-MDM-161). Build that key in the mapping: one event
+   told by three sources is one entry.
+4. Dates from text files need the session's format, or rows vanish with only a warning (L-CDI-339).
+5. Links between records of one entity load at about 3 a second: keep the parent's id as a field as well (L-MDM-159).
+
+## 9. Ranking and match rules that hold up
+
+- One job per source, or ranking cannot work (L-MDM-162). Rank every field that differs from the entity's default (L-MDM-160).
+- Give verified addresses their own source, ranked first on address fields, and send only confirmed answers (L-DQ-180).
+- Keep the match rules exact and few, on keys the mapping prepares: *same number and same unit*, and *same address and same
+  unit*. Add the other key with `nullIndicator: 2`: equal or missing joins, different blocks (L-MDM-158).
+- No key field may be blank by accident: use a helper value (L-MDM-156).
+- Then test the keys on real source records, by file, before any load (L-MDM-163). Invented records prove the rules; only real
+  records prove the keys.
+- Replace a value, never remove it (L-MDM-157).
+
+## 10. Without a steward
+
+Write a table: problem, where it is caught, what happens by itself, state. A rule is finished when it has an outcome and a
+test, not when it raises a flag (L-MDM-165). One record: a check in MDM, so the next source wins. Many records compared: the
+mapping.
+
+## 11. The bulk road out
+
+`Business 360 FEP source -> mapping -> taskflow -> MDMEgress process -> Egress job` (L-MDM-151). Prove it before the first real
+load: data that cannot leave is not yours. Compare a sample with the record API. Encode business ids that hold `#` (L-MDM-152).
+
+## 12. Test order that found the most
+
+1. Each rule on files, against separate code, with planted faults.
+2. Invented duplicates and near neighbours, in every region and type.
+3. Match keys on real records, on files.
+4. A few regions of real records in a test copy, exported and compared with today's data.
+5. All regions. Then the gates of section 7.
+
+Keep a second test copy whose match rules nobody edits: saving an entity can drop its match link (L-MDM-164).
