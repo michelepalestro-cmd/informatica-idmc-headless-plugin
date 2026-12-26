@@ -59,6 +59,7 @@
 * [L-IPU-070 Metering export caps: 5 active jobs per org, SUMMARY/JOB windows up to 180 days, ZIP kept 3 days, PARTIAL_SUCCESS is downloadable](L-IPU-070.md) - Vendor docs: an org can have at most 5 active metering export jobs (status CREATED or PROCESSING), so queue further requests.
 * [L-IPU-071 Global meter IDs for single-meter ASSET or job-level metering exports](L-IPU-071.md) - Asset and job-level metering exports take an optional meterId (omit = all meters); the ids are global vendor constants, not org ids.
 * [L-IPU-072 Update a sub-org's licences: PUT /public/core/v3/license/org/<subOrgId> is a full overwrite; GET, edit, PUT back](L-IPU-072.md) - Logged in to the PARENT org as an admin, `PUT <baseApiUrl>/public/core/v3/license/org/<subOrgId22>` with {customLicenses:[{licenseDef, licenseType TRIAL|SUBSCRIPTION|FREE|NONE, expirationDate}], assignedEditions:[{editi…
+* [L-IPU-073 Two tools that count IDMC jobs in one shared local ledger stop each other: give each purpose its own budget](L-IPU-073.md) - A local job ledger with a cap (for example `JOB_CAP = <n>` checked before each run) that several tools write to lets one tool's burst use up another's allowance: a batch of profiling jobs pushed the shared count past th…
 
 # Retired or disputed
 

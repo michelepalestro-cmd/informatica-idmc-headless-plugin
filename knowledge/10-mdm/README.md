@@ -99,6 +99,10 @@ jobs start over REST (L-MDM-002, L-MDM-004, L-MDM-132, L-MDM-133). MDM runs in t
 - Blocking on one coarse key explodes into hundreds of millions of pairs -> union of tighter blocks, proven lossless
   (L-MDM-124).
 
+- A minimum or maximum rule goes before the quality downgrade -> a bad value can win -> ranking plus a check, or refuse it
+  before the load (L-MDM-166 (documented)).
+- Router used like `elif` -> rows are duplicated -> conditions that exclude each other (L-CDI-341).
+
 ## Go deeper
 
 - [01 Runtime vs design](01-mdm-saas-runtime-vs-design.md): hosts, auth, runtime id, the deploy gate, entitlement.
@@ -107,4 +111,5 @@ jobs start over REST (L-MDM-002, L-MDM-004, L-MDM-132, L-MDM-133). MDM runs in t
 - [04 P360 vs MDM SaaS & licensing](04-p360-vs-mdm-saas-licensing-notes.md): which product, record licensing, metering.
 - [05 Mastering a table](05-mastering-a-table-repeatable-playbook.md): archetypes, the ten steps, acceptance gates.
 - [06 Set up MDM headless, end to end](06-set-up-mdm-headless-end-to-end.md): the whole road from an empty org to a bulk load, with its gates.
+- [07 From SQL and Python to CDI and MDM](07-from-sql-and-python-to-cdi-and-mdm.md): every feature as code, both ways, with a worked example.
 - [lessons.md](lessons.md): every MDM lesson with evidence; grep it before any call.

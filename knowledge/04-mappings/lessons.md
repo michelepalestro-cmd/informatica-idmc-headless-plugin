@@ -1,5 +1,5 @@
 # Lessons: Mappings & Mapping Tasks (CDI)
-298 lessons: 278 current, 1 disputed, 19 superseded; evidence dated 2026-06-27 to 2026-12-25. Topic docs: [knowledge/04-mappings](.).
+299 lessons: 279 current, 1 disputed, 19 superseded; evidence dated 2026-06-27 to 2026-12-26. Topic docs: [knowledge/04-mappings](.).
 
 ## Current
 
@@ -1268,6 +1268,10 @@ The default session format is MM/DD/YYYY HH24:MI:SS.US: a date without microseco
 ### L-CDI-340  An empty text field of a flat file arrives as NULL, so x='' is false in a mapping expression
 **Kind:** GOTCHA · **Proven:** 2026-12-25 · **Evidence:** 9,952 of 20,044 rows equal before the change, 20,044 of 20,044 after (2026-12-25)
 A test such as IIF(state<>'' AND state<>other, ...) gives NULL, not false, for an empty field, and the whole result goes wrong without an error. Test ISNULL(x) first, or turn it into '' in an early expression. Compare every row of the mapping with separately written code: the job itself ends as a success.
+
+### L-CDI-341  A Router is not CASE or elif: a row goes to every group whose condition it meets
+**Kind:** GOTCHA · **Documented:** 2026-12-26 · **Evidence:** Data Integration help: Router groups, Join condition, Rank fields (read 26 December 2026) [doc]; overlapping Router groups ran on purpose in the generator's SCD2 example
+A row that meets several Router group conditions is passed on several times, once per group, so a word-for-word translation of CASE or if / elif / else can duplicate rows without an error. Write conditions that exclude each other, or compute one branch number first with DECODE(TRUE, ...) and use one group per number. Rows that meet no condition go to the default group, and are dropped when that group is not connected. Two related differences from code: the Joiner never matches NULL to NULL, unlike pandas merge, and RANKINDEX gives ties the same number and skips the next (1, 1, 3), so RANKINDEX = 1 can return two rows.
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

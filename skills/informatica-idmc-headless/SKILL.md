@@ -86,6 +86,7 @@ calls the same servers). Full table: `knowledge/11-mcp-claire/05-mcp-vs-rest-whe
 | Profiling, DQ rules, scorecards | `idmc-data-quality` | `knowledge/08-data-quality/` |
 | Catalog, glossary, lineage (data governance) | `idmc-governance` | `knowledge/09-catalog-lineage/` |
 | MDM, golden records | `idmc-mdm` | `knowledge/10-mdm/` |
+| Move SQL or Python to CDI or MDM; explain a feature as code | `idmc-code-to-mdm` | `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md` |
 | CLAIRE, MCP servers | `idmc-claire-mcp` | `knowledge/11-mcp-claire/` |
 | Promote dev to prod, org-to-org migration, cleanup | `idmc-deploy` | `knowledge/12-deploy-migrate/` |
 | IPU, metering, job caps, cost | `idmc-ipu` | `knowledge/13-ipu-cost/` |

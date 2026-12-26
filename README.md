@@ -36,7 +36,7 @@ plain words; Claude builds, runs, checks and fixes the work in your IDMC org wit
 website. It works both ways IDMC can be reached: the **REST APIs** and **Informatica's managed MCP servers**, and it
 picks the right one per task ([MCP or API?](#informaticas-mcp-servers)).
 
-Its purpose is to let anyone set up IDMC without the trial and error: it carries **2,426 field lessons** from real
+Its purpose is to let anyone set up IDMC without the trial and error: it carries **2,430 field lessons** from real
 builds (what works, what does not, the error that fooled everyone and its fix), so Claude starts from what is already
 known instead of rediscovering it.
 
@@ -69,6 +69,7 @@ Say it in plain words; Claude picks the skill, the API or MCP route, and the les
 | Data quality, profiling, cleaning | `idmc-data-quality` | `add-dq`, `clean-data` | "find the duplicates in `<table>` and clean them" |
 | Catalog, glossary, lineage (CDGC) | `idmc-governance` | `catalog` | "scan `<source>` and show lineage to the report" |
 | Master data (MDM) | `idmc-mdm` | | "master the customer table into golden records" |
+| From SQL or Python to CDI and MDM | `idmc-code-to-mdm` | | "what would this dedupe script be in MDM?" |
 | MCP servers and CLAIRE | `idmc-claire-mcp` | `connect-mcp` | "connect Claude to our managed MCP servers" |
 | Deploy, promote, migrate | `idmc-deploy` | `promote` | "promote project `<X>` from dev to prod" |
 | IPU cost and job caps | `idmc-ipu` | `ipu-report` | "what used our IPUs this month?" |

@@ -13,7 +13,7 @@ nothing or loads damaged values.
   These are console routes, not documented ones: export first, read back after.
 - The entity id has no dot in it, or the fast connector will not see it (L-MDM-134).
 - Order: ranking, quality rules, cleaning, match model, then the first record. Nothing is applied later to records that
-  are already in (L-MDM-098, L-MDM-144).
+  are already in (L-MDM-098, L-MDM-144). For a later ranking change, a Reprocess Master Data job is documented (L-MDM-167, *untested*).
 - Test every rule in the engine that will run it, against the whole value (L-MDM-146, L-DQ-177).
 
 **Related:** [Runtime vs design](01-mdm-saas-runtime-vs-design.md) · [Records](02-mdm-records-ingest-search-export-cleanup.md) ·

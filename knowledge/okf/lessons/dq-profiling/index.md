@@ -158,6 +158,9 @@
 * [L-DQ-175 Make rule results comparable: NULL counts as a failure unless the rule allows it, uniqueness counts surplus copies, and findings are not run failures](L-DQ-175.md) - Define the counting once for every engine.
 * [L-DQ-176 Warehouse DQ cost: one scan per table partition for all rules, and on BigQuery each tiny rule query bills at least 10 MiB](L-DQ-176.md) - Running each rule as its own query scans the table once per rule; packing every rule of a table into one pass (one countIf per rule over one partition) scans it once, which matters on a large ClickHouse table read with…
 * [L-DQ-177 $1 in a rule specification's REG_REPLACE works inside MDM and is written as the text '$1' by a Data Integration mapping](L-DQ-177.md) - In MDM enrichment `REG_REPLACE(x,'^([0-9]+) EAST ','$1 E ')` puts the captured text back; the same rule specification in a mapping writes the characters `$1`.
+* [L-DQ-178 Run the IDMC match as an independent second opinion before the first merge publish of a SQL dedupe rule](L-DQ-178.md) - When duplicates are merged by a SQL rule (key groups by address and parcel), run an IDMC match mapping on the same records before the rule's first publish in each partition, and compare: homes both judge, merges both ma…
+* [L-DQ-179 Schedule a Data Profiling profile headless: bind runtimeOptions.scheduleId to the v3 schedule's scheduleFederatedId](L-DQ-179.md) - Create the schedule with `POST /public/core/v3/schedule` {name, status:'enabled', interval:'Weekly', frequency:1, timeZoneId:'UTC', startTime:'<YYYY-MM-DD>T<HH:MM>:00.000Z' on a 5-minute boundary, weekDay:false, dayOfMo…
+* [L-DQ-180 An Address Verification answer with status C (corrected) can be a different street: keep it only when house number and street name are unchanged](L-DQ-180.md) - Refines L-DQ-015.
 
 # Retired or disputed
 

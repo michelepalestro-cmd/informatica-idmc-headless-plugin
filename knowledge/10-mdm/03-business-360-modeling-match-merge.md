@@ -133,7 +133,10 @@ Budget real time for this: it is a working session in the Modeler, not one click
   non-null for external ids, earliest for first-seen dates, recompute for derived scores.
 - **Change control.** Editing a published match model creates a new model version and a re-index.
 - **Write time only.** Trust and DQ rules apply when a record is created or updated, never retroactively: records
-  loaded before survivorship was configured keep default behaviour until re-ingested (L-MDM-098).
+  loaded before survivorship was configured keep default behaviour until re-ingested (L-MDM-098), or until a
+  Reprocess Master Data job recalculates the winners (documented, not tried here, L-MDM-167).
+- **Order.** Survivorship rule, source ranking, source update date, then MDM dates. A rule also goes before a quality
+  downgrade (documented, L-MDM-166).
 - **In Customer 360.** Survivorship details (rules, rankings, trust scores) can be shown per record; a steward can
   override survivorship (the chosen value gets the highest trust), merge masters manually, and unmerge source records
   (patch records follow their source records).

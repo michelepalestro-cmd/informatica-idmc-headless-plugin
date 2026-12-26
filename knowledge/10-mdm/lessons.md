@@ -1,5 +1,5 @@
 # Lessons: MDM
-165 lessons: 150 current, 2 disputed, 13 superseded; evidence dated 2026-07-04 to 2026-12-25. Every lesson is generic; its sources are mapped outside the generic zone.
+168 lessons: 153 current, 2 disputed, 13 superseded; evidence dated 2026-07-04 to 2026-12-26. Every lesson is generic; its sources are mapped outside the generic zone.
 Related: [MDM Runtime vs Design](01-mdm-saas-runtime-vs-design.md) · [MDM Records](02-mdm-records-ingest-search-export-cleanup.md) · [Business 360 Modeling & Match-Merge](03-business-360-modeling-match-merge.md) · [P360 vs MDM SaaS & Licensing](04-p360-vs-mdm-saas-licensing-notes.md)
 
 ## Current
@@ -611,6 +611,18 @@ A match job that worked fails after a save of the entity through the metadata AP
 ### L-MDM-165  Without a data steward, a rule is finished only when a problem has an outcome that happens by itself
 **Kind:** PATTERN · **Proven:** 2026-12-25 · **Evidence:** 7 mismatch rules with outcomes in one mapping: 20,047 of 20,047 rows equal to separate code (2026-12-25)
 List every problem with where it is caught and what then happens: refuse the value so the next source wins, correct it with a known factor, keep it in the history but out of use, or hold the record back and try it again on every load. A bare flag is not an outcome. When two values contradict each other, use a third fact to decide which is refused (area against lot: does the area fit the number of rooms?). Unclear cases become a new tested rule, not a review queue. Test with planted faults and compare each output with separate code.
+
+### L-MDM-166  A survivorship rule goes before source ranking and before a quality downgrade, so a bad value can win a minimum or maximum
+**Kind:** GOTCHA · **Documented:** 2026-12-26 · **Evidence:** Business 360 help, Configure Survivorship: order of execution, rule types, rules and guidelines (read 26 December 2026) [doc]; not tried in an org
+Documented order for picking a winner: survivorship rule on the field, source ranking, the source's last update date, last update in MDM, newest record in MDM; each step is used only when the one before is a tie. The only rule types are decay, maximum and minimum, and they take precedence over a trust score lowered by a data quality rule. So a check that fails a year of 0 does not stop that 0 from winning a minimum rule: use a check with ranking on such fields, or refuse the value before the load. Send the source's own update date, or load order decides between equal ranks. Edits made by a person survive only when the source Informatica Customer 360 is ranked first. Refines L-MDM-143.
+
+### L-MDM-167  The Reprocess Master Data job recalculates winners after a survivorship change; cleaning is still not redone
+**Kind:** FACT · **Documented:** 2026-12-26 · **Evidence:** Vendor webinar slides, Business 360 Console part 2, slide 52 (January 2025) [doc]; not tried in an org
+Define and run a Reprocess Master Data job after changing source ranking or survivorship rules: it recalculates the trust scores of active and deleted master records from the current configuration, so a full re-ingest may not be needed for a ranking change. Nothing found says that it reruns cleaning on records that are already in. Try it on a marked test copy and compare the winners before relying on it. Refines L-MDM-098.
+
+### L-MDM-168  Documented match limits: 10,000 candidates per record, 1,000 members per master after the first run, 25 match models
+**Kind:** FACT · **Documented:** 2026-12-26 · **Evidence:** Vendor webinar slides, Business 360 Console part 2, slides 14, 17, 30 and 49 (January 2025) [doc]; check in your org
+Matching compares source records, not masters, and a pair that meets one declarative rule is not checked against the next. By default up to 10,000 candidates are used; after the first match and merge a master can have at most 1,000 members; at most 25 match models can be created. Match only, merge only and reset match are separate job choices, so the pairs can be read before anything is merged. Keep an ingress job at 25 to 50 million records and a source key at 255 characters or fewer. A shared placeholder key can reach these limits (L-MDM-142).
 
 ## Superseded / overturned (kept so nobody re-learns them)
 

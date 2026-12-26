@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True                 # the in-process tests import too
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 TESTS = []
 SKILLS = ["informatica-idmc-headless", "idmc-secure-agent", "idmc-connections", "idmc-cdi", "idmc-cdc", "idmc-cai", "idmc-data-quality",
-          "idmc-governance", "idmc-mdm", "idmc-claire-mcp", "idmc-deploy", "idmc-ipu"]
+          "idmc-governance", "idmc-mdm", "idmc-code-to-mdm", "idmc-claire-mcp", "idmc-deploy", "idmc-ipu"]
 COMMANDS = ["connect", "health-check", "new-pipeline", "fix-error", "save-lesson", "tune-agent", "optimize",
             "promote", "add-dq", "catalog", "ipu-report", "clean-data", "connect-mcp",
             "control-tower", "okf", "local-import-clean", "switch-org"]
@@ -496,6 +496,46 @@ def _():
     assert rc == 0 and "ALL CHECKS PASSED" in out, out[-800:]
     q = json.loads(re.search(r"match quality: (\{.*\})", out).group(1))
     assert q["precision"] == 1.0 and q["recall"] >= 0.95, q
+
+
+@test("US-22 code to MDM: the guide's Python and SQL agree on every row, and its mapping spec builds")
+def _():
+    import sqlite3
+    doc = read("knowledge", "10-mdm", "07-from-sql-and-python-to-cdi-and-mdm.md")
+    block = {k: re.search(r"```%s\n(.*?)```" % k, doc, re.S).group(1) for k in ("python", "sql", "json")}
+    cols = ("source", "source_key", "name", "email", "phone", "updated_at")
+    rows = [("WEB", "w1", "Ann Lee", " ANN@example.com ", "(555) 555-0101", "2026-03-01"),
+            ("CRM", "c1", " Ann B Lee ", "ann@example.com", "", "2026-01-01"),            # trusted, but no phone
+            ("CRM", "c2", "Ann Lee-Old", "ann@example.com", None, "2025-01-01"),
+            ("WEB", "w2", None, "bo@example.com", "555-555-0102", "2026-02-01"),
+            ("WEB", "w3", "Bo", "bo@example.com", "555-555-0103", "2026-01-15"),
+            ("WEB", "w4", "No Mail", "  ", "555-555-0104", "2026-01-01"), ("CRM", "c3", "Null Mail", None, None, "2026-01-01")]
+    ns = {}
+    exec(block["python"], ns)
+    golden, xref, review = ns["master"]([dict(zip(cols, r)) for r in rows])
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE contacts (%s)" % ", ".join(cols))
+    db.executemany("INSERT INTO contacts VALUES (?,?,?,?,?,?)", rows)
+    db.executescript(block["sql"])
+    for name, got in (("golden", golden), ("xref", xref), ("review", review)):
+        assert db.execute("SELECT * FROM %s ORDER BY 1, 2" % name).fetchall() == got, name + ": SQL and Python differ"
+    assert golden == [("ann@example.com", "Ann B Lee", "5555550101"), ("bo@example.com", "Bo", "5555550102")], golden
+    win = re.search(r"```sql\n-- winner:\n(.*?)```", doc, re.S).group(1)      # section 6.1: each step breaks the tie above it
+    db.execute("CREATE TABLE source_values (master_id, value, failed_check, src_rank, source_updated, mdm_updated, mdm_created)")
+    db.executemany("INSERT INTO source_values VALUES (?,?,?,?,?,?,?)", [
+        ("check", "bad", 1, 1, 9, 9, 9), ("check", "ok", 0, 2, 1, 1, 1), ("rank", "ok", 0, 1, 1, 1, 1), ("rank", "bad", 0, 2, 9, 9, 9),
+        ("source", "ok", 0, 1, 2, 1, 1), ("source", "bad", 0, 1, 1, 9, 9), ("mdm", "ok", 0, 1, 1, 2, 1), ("mdm", "bad", 0, 1, 1, 1, 9),
+        ("new", "ok", 0, 1, 1, 1, 2), ("new", "bad", 0, 1, 1, 1, 1), ("null", None, 0, 1, 9, 9, 9), ("null", "ok", 0, 2, 1, 1, 1)])
+    won = db.execute(win.strip().rstrip(";")).fetchall()
+    assert len(won) == 6 and {v for _, v in won} == {"ok"}, won
+    sys.path.insert(0, p("toolkit", "mapgen"))
+    from idmc_mapgen.compile import build
+    from idmc_mapgen.spec import load_spec
+    prof = {"org": {"guid": "o" * 22}, "folder": {"project": "P", "projectGuid": "p" * 22, "name": "F", "guid": "f" * 22},
+            "connections": {"FF": {"guid": "c" * 22, "name": "files", "repoHandle": "x", "kind": "FF"}}}
+    spec = json.loads(block["json"])
+    spec["profile"] = prof
+    assert build(load_spec(spec)), "the mapping spec does not build"
 
 
 @test("US-18 updates keep user data: nothing tells Claude to write inside the plugin")

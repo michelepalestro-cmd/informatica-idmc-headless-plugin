@@ -89,10 +89,10 @@
  "generated_by": "toolkit/tools/build_toolkit_index.py",
  "hashes": {
   "capabilities.json": "ae0f9e17deaf6a20",
-  "lessons.jsonl": "544fb4c359739953",
+  "lessons.jsonl": "e61ce4fd43fb162f",
   "toolkit.json": "9e214f602df868a8"
  },
- "lesson_count": 2426,
+ "lesson_count": 2430,
  "operations": [
   {
    "domain": "core",
@@ -200,6 +200,11 @@
    "description": "Use for Informatica IDMC CLAIRE GPT and managed MCP servers: turn the org's MCP servers into Claude Code tools (/informatica-idmc-headless:connect-mcp and the plugin's read-only-by-default MCP bridge), list and call the org's MCP servers, MCP OAuth clients, agent-style async orchestration and custom shims, CLAIRE prompting patterns, and choosing MCP vs REST. Also for connecting Claude or other AI agents to Informatica, and Informatica's own Claude plugin.",
    "name": "idmc-claire-mcp",
    "path": "skills/idmc-claire-mcp/SKILL.md"
+  },
+  {
+   "description": "Use to move SQL or Python data code to Informatica IDMC CDI, Data Quality or MDM: turn a script, notebook, stored procedure or dbt model into mappings, rule specifications, match rules and survivorship, or explain any CDI or MDM feature as SQL or Python. Also for 'what is ROW_NUMBER, pandas merge or COALESCE in CDI or MDM' and replacing a home-made dedupe script.",
+   "name": "idmc-code-to-mdm",
+   "path": "skills/idmc-code-to-mdm/SKILL.md"
   },
   {
    "description": "Use for Informatica IDMC connections to any database, warehouse, cloud store, file system or application (Snowflake, BigQuery, Databricks, PostgreSQL, Oracle, SQL Server, JDBC, Salesforce, SharePoint, S3, Azure, flat files and more): create, test, update and delete connections headless, find a connector's settings, and fix a connection that fails its test or a job (the four gates).",

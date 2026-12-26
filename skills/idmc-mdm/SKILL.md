@@ -44,6 +44,7 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 | P360 vs MDM SaaS, licensing | `knowledge/10-mdm/04-p360-vs-mdm-saas-licensing-notes.md` |
 | **Set up MDM headless, end to end; bulk load** | `knowledge/10-mdm/06-set-up-mdm-headless-end-to-end.md` |
 | Mastering a table: repeatable playbook | `knowledge/10-mdm/05-mastering-a-table-repeatable-playbook.md` |
+| Coming from SQL or Python (skill `idmc-code-to-mdm`) | `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md` |
 
 ## Tools (`--help` on each)
 - `toolkit/lib/idmc_mdm.py`: read and save model objects, list the entities behind a taskflow, start a job, follow its
