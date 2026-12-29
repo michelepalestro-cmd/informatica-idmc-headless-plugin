@@ -73,7 +73,7 @@ that holds the login file. It reports:
    | WARNING with 0 rows | a failure | treat as FAILED (L-CDI-060) |
 
 4. **Search the lessons** for the exact error code or text: `knowledge/lessons/error-index.md`, then
-   `grep -i "<error text>" knowledge/lessons/lessons.jsonl`, or run `/informatica-idmc-headless:fix-error`.
+   `python3 toolkit/okf_tower/okf.py search "<error text>"`, or run `/informatica-idmc-headless:fix-error`.
 5. **Hosted Agent outage:** follow L-ENV-100: confirm (APP_105060 on every hosted connection, L-AGENT-117), list the
    tasks on the hosted runtime, save each full task body to an undo file, rebind the tasks and the connections they
    use to a Secure Agent, re-run, and undo when the hosted runtime is back.

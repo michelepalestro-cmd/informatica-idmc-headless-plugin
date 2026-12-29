@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """okf.py: use the IDMC MP lessons as an Open Knowledge Format (OKF v0.3) bundle. Standard library only.
 
-  okf.py search "<words or an error code>" [--all] [--n 8]   best lessons first, with trust tier and freshness
+  okf.py search "<words or an error code>" [--domain cdi,mdm] [--all] [--n 8]   best lessons first, trust tier + freshness
   okf.py get L-CDI-020                                      one lesson: frontmatter signals + body
   okf.py stale [--domain cdi] [--ids L-..,L-..]             lessons whose review date has passed
   okf.py verify L-CDI-020 --evidence "<what proved it>" [--by human:<name>]
@@ -36,7 +36,8 @@ def line(c):
 
 
 def cmd_search(a):
-    res = O.Bundle().search(a.q, a.n, current_only=not a.all)
+    doms = [d.strip() for d in (a.domain or "").split(",") if d.strip()]
+    res = O.Bundle().search(a.q, a.n, current_only=not a.all, domains=doms or None)
     out("\n".join(line(c) for c in res) or "no lesson matches; try fewer words, or the exact error code")
 
 
@@ -76,7 +77,10 @@ def cmd_verify(a):
 def cmd_save(a):
     d = O.LOCAL / "lessons" / "local"
     d.mkdir(parents=True, exist_ok=True)
-    n = 1 + max([int(m.group(1)) for p in d.glob("L-LOCAL-*.md") if (m := re.search(r"(\d+)$", p.stem))] or [0])
+    used = [int(m.group(1)) for p in d.glob("L-LOCAL-*.md") if (m := re.search(r"(\d+)$", p.stem))]
+    if O.LEGACY_LOCAL.is_file():
+        used += [int(m.group(1)) for m in re.finditer(r'"id"\s*:\s*"L-LOCAL-(\d+)"', O.LEGACY_LOCAL.read_text(encoding="utf-8"))]
+    n = 1 + max(used or [0])
     lid = f"L-LOCAL-{n:03d}"
     t = O.iso()
     fm = {"type": "IDMC Lesson", "title": a.title, "description": re.split(r"(?<=[.!?])\s", a.text.strip())[0],
@@ -186,6 +190,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("search"); p.add_argument("q"); p.add_argument("--all", action="store_true")
+    p.add_argument("--domain", help="only these areas, comma-separated (cdi,mdm,...)")
     p.add_argument("--n", type=int, default=8); p.set_defaults(f=cmd_search)
     p = sp.add_parser("get"); p.add_argument("id"); p.set_defaults(f=cmd_get)
     p = sp.add_parser("stale"); p.add_argument("--domain"); p.add_argument("--ids"); p.add_argument("--n", type=int, default=30)

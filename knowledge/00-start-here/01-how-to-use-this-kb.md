@@ -223,8 +223,8 @@ material, never in the plugin.
 
 ## 9. How to update the KB
 
-- **Using the plugin:** save what you learn with `/informatica-idmc-headless:save-lesson`. It goes to `~/.idmc_toolkit/lessons-local.jsonl`
-  on your computer, which the skills search next time; the plugin folder is replaced on every update, so never edit it.
+- **Using the plugin:** save what you learn with `/informatica-idmc-headless:save-lesson`. It is saved as an OKF lesson in `~/.idmc_toolkit/okf-local/`
+  on your computer, which `okf.py search` (and so every skill) finds next time; the plugin folder is replaced on every update, so never edit it.
 - **Contributing to the shared KB:** follow [CONTRIBUTING.md](../../.github/CONTRIBUTING.md): search first, write the lesson
   generically (placeholders, numbers without names, never a secret), keep overturned beliefs as superseded lessons, run
   the tools it lists (counts, error index, tests, secret scan), and open a pull request or an issue.

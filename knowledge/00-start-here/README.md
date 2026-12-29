@@ -46,4 +46,4 @@ someone else's public code and has not been proven live yet.
 - [The laws of headless IDMC](02-the-laws-of-headless-idmc.md): a 200 can be fake, logins are scarce, read back every write.
 - [Capability map](03-capability-map.md): can I do X without the UI, and how.
 - [Glossary](05-glossary.md) and [how to use this knowledge base](01-how-to-use-this-kb.md).
-- Search everything at once: `grep -i "<error or thing>" knowledge/lessons/lessons.jsonl`.
+- Search everything at once: `python3 toolkit/okf_tower/okf.py search "<error or thing>"` (OKF bundle: trust tier + freshness per hit).

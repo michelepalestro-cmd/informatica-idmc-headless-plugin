@@ -177,7 +177,7 @@
  ],
  "plugin": {
   "name": "informatica-idmc-headless",
-  "version": "2.7.0"
+  "version": "2.8.0"
  },
  "schema_version": 1,
  "skills": [
@@ -200,11 +200,6 @@
    "description": "Use for Informatica IDMC CLAIRE GPT and managed MCP servers: turn the org's MCP servers into Claude Code tools (/informatica-idmc-headless:connect-mcp and the plugin's read-only-by-default MCP bridge), list and call the org's MCP servers, MCP OAuth clients, agent-style async orchestration and custom shims, CLAIRE prompting patterns, and choosing MCP vs REST. Also for connecting Claude or other AI agents to Informatica, and Informatica's own Claude plugin.",
    "name": "idmc-claire-mcp",
    "path": "skills/idmc-claire-mcp/SKILL.md"
-  },
-  {
-   "description": "Use to move SQL or Python data code to Informatica IDMC CDI, Data Quality or MDM: turn a script, notebook, stored procedure or dbt model into mappings, rule specifications, match rules and survivorship, or explain any CDI or MDM feature as SQL or Python. Also for 'what is ROW_NUMBER, pandas merge or COALESCE in CDI or MDM' and replacing a home-made dedupe script.",
-   "name": "idmc-code-to-mdm",
-   "path": "skills/idmc-code-to-mdm/SKILL.md"
   },
   {
    "description": "Use for Informatica IDMC connections to any database, warehouse, cloud store, file system or application (Snowflake, BigQuery, Databricks, PostgreSQL, Oracle, SQL Server, JDBC, Salesforce, SharePoint, S3, Azure, flat files and more): create, test, update and delete connections headless, find a connector's settings, and fix a connection that fails its test or a job (the four gates).",
@@ -240,6 +235,11 @@
    "description": "Use for Informatica IDMC Secure Agent and runtime environment work: install or register an agent headless, run it as a service, size and tune it (memory, heap, DTM pool, two agents on a host), pick the services and connectors a runtime environment needs, and fix agent or engine errors. For creating or fixing connections use idmc-connections. Also for setting up the agent that runs Informatica jobs on a server or VM.",
    "name": "idmc-secure-agent",
    "path": "skills/idmc-secure-agent/SKILL.md"
+  },
+  {
+   "description": "Use to turn SQL or Python data code into Informatica IDMC: a script, notebook, stored procedure, pandas/PySpark job or dbt model rebuilt as CDI mappings, Data Quality rule specifications, or MDM match and survivorship rules, proven against the old code's output. Also to explain any CDI, Data Quality or MDM feature as SQL or Python ('what is ROW_NUMBER, a pandas merge or COALESCE in IDMC?'), to decide which parts should stay in code, and to replace a home-made cleanup or dedupe script.",
+   "name": "idmc-sql-python",
+   "path": "skills/idmc-sql-python/SKILL.md"
   },
   {
    "description": "Use when working with Informatica IDMC / IICS without its UI, or planning, deploying, optimizing or troubleshooting IDMC - REST or MCP calls to CDI, CAI, CDQ, CDGC, MDM, DBMI/CDC, Secure Agents, runtime environments, connections, mappings, taskflows, profiling, data quality rules, catalog, IPU metering - or when an IDMC call returns 401, 403, 404, 405, 500, APP_10519, APP_105060, a zero-byte 200, or readyToRun false. Also the starting point for anything Informatica, Informatica Cloud or IICS: setting it up, logging in (/informatica-idmc-headless:connect), connecting the org's MCP servers as tools (/informatica-idmc-headless:connect-mcp), or any error.",

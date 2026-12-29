@@ -22,7 +22,7 @@ sys.dont_write_bytecode = True                 # the in-process tests import too
 ENV = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
 TESTS = []
 SKILLS = ["informatica-idmc-headless", "idmc-secure-agent", "idmc-connections", "idmc-cdi", "idmc-cdc", "idmc-cai", "idmc-data-quality",
-          "idmc-governance", "idmc-mdm", "idmc-code-to-mdm", "idmc-claire-mcp", "idmc-deploy", "idmc-ipu"]
+          "idmc-governance", "idmc-mdm", "idmc-sql-python", "idmc-claire-mcp", "idmc-deploy", "idmc-ipu"]
 COMMANDS = ["connect", "health-check", "new-pipeline", "fix-error", "save-lesson", "tune-agent", "optimize",
             "promote", "add-dq", "catalog", "ipu-report", "clean-data", "connect-mcp",
             "control-tower", "okf", "local-import-clean", "switch-org"]
@@ -261,8 +261,9 @@ def _():
     rows = [r for _, r in lessons() if r["status"] == "current"]
     for s in SKILLS[1:]:
         t = read("skills", s, "SKILL.md")
-        doms = re.findall(r'"domain": "([a-z-]+)"', t)
-        assert doms, s + ": names no lesson domain"
+        m = re.search(r'okf\.py" search "[^"]*" --domain ([a-z,-]+)', t)
+        assert m, s + ": does not look lessons up in the OKF bundle with okf.py search --domain"
+        doms = m.group(1).split(",")
         for d in doms:
             assert d in DOMAINS, "%s: unknown domain %s" % (s, d)
             assert sum(1 for r in rows if r["domain"] == d) >= 10, "%s: fewer than 10 current %s lessons" % (s, d)
@@ -444,7 +445,7 @@ def _():
 @test("US-03 health-check: read-only command, uses the session tool and the lessons")
 def _():
     t = read("commands", "health-check.md")
-    assert "Read-only" in t and "idmc_session.py" in t and "lessons.jsonl" in t
+    assert "Read-only" in t and "idmc_session.py" in t and "okf.py\" search" in t
 
 
 @test("US-04 fix-error: every error the skill promises to handle has a current lesson")
@@ -456,12 +457,40 @@ def _():
         assert hits >= 1, "no current lesson for " + sig
 
 
-@test("US-05 save-lesson: the command writes the lessons.jsonl shape outside the plugin")
+@test("US-05 save-lesson: the command saves an OKF lesson outside the plugin")
 def _():
     t = read("commands", "save-lesson.md")
-    for k in LESSON_KEYS:
-        assert "`%s`" % k in t, "save-lesson does not name field " + k
-    assert "~/.idmc_toolkit/lessons-local.jsonl" in t and "Never write into the plugin folder" in t
+    for k in ("search", "save --domain", "--kind", "--title", "--text", "--evidence", "verify"):
+        assert k in t, "save-lesson does not use okf.py " + k
+    assert "~/.idmc_toolkit/okf-local/" in t and "Never write into the plugin folder" in t
+
+
+@test("OKF: every skill and lesson command looks lessons up in the OKF bundle, none greps lessons.jsonl")
+def _():
+    files = [("skills", s, "SKILL.md") for s in SKILLS] + [("commands", c) for c in ("fix-error.md", "health-check.md", "save-lesson.md")]
+    for f in files:
+        t = read(*f)
+        assert "okf.py" in t, "/".join(f) + ": no okf.py lookup"
+        assert not re.search(r'grep -i "<[^>]+>" "?\$\{CLAUDE_PLUGIN_ROOT\}/knowledge/lessons/lessons\.jsonl', t), "/".join(f) + ": still greps lessons.jsonl"
+
+
+@test("OKF: search --domain filters, and lessons saved before 2.8 (lessons-local.jsonl) are still found")
+def _():
+    import tempfile
+    with tempfile.TemporaryDirectory() as h:
+        with open(os.path.join(h, "lessons-local.jsonl"), "w", encoding="utf-8") as f:
+            f.write(json.dumps({"id": "L-LOCAL-001", "domain": "cdi", "kind": "GOTCHA", "title": "Qwxz legacy lesson",
+                                "text": "Qwxz fails. Fix it.", "evidence": "", "date": "2026-12-01", "status": "current",
+                                "supersedes_id": ""}) + "\n")
+        env = dict(os.environ, IDMC_TOOLKIT_HOME=h)
+        okf = p("toolkit", "okf_tower", "okf.py")
+        out = subprocess.run([sys.executable, "-I", okf, "search", "qwxz"], capture_output=True, text=True, env=env).stdout
+        assert "L-LOCAL-001" in out, "legacy local lesson not found: " + out
+        out = subprocess.run([sys.executable, "-I", okf, "search", "qwxz", "--domain", "mdm"], capture_output=True, text=True, env=env).stdout
+        assert "L-LOCAL-001" not in out, "--domain mdm still returned a cdi lesson"
+        out = subprocess.run([sys.executable, "-I", okf, "save", "--domain", "cdi", "--title", "t", "--text", "x."],
+                             capture_output=True, text=True, env=env).stdout
+        assert "L-LOCAL-002" in out, "save reused a legacy lesson id: " + out
 
 
 @test("US-06 new pipeline: the generator compiles real mappings offline (retail demo, 13 steps)")

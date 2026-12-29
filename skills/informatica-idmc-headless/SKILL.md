@@ -38,11 +38,13 @@ read-back still apply, and a tie or no match means ask the user. Whole-repo map:
 ## Before any IDMC call (in this order)
 1. **Open the job's cheat sheet** (`knowledge/<job>/README.md`, via the router `knowledge/00-start-here/README.md`):
    what works, what doesn't, the fastest safe path and the top traps, each with its lesson id.
-2. **Search the lessons (Law 1)** for the exact thing or error:
-   `grep -i "<thing or error>" "${CLAUDE_PLUGIN_ROOT}/knowledge/lessons/lessons.jsonl"` (one JSON lesson per line: `id`,
-   `domain`, `kind`, `title`, `text`, `evidence`, `status` current / disputed / superseded). For an error code or
-   message, look in `knowledge/lessons/error-index.md` first, then grep `lessons.jsonl`. Also grep the user's own
-   `~/.idmc_toolkit/lessons-local.jsonl` if it exists.
+2. **Search the lessons (Law 1) in the OKF bundle** for the exact thing or error:
+   `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<thing or error>" [--domain cdi,mdm,...]`, then `okf.py get <id>` for the full lesson.
+   Every hit carries its trust tier (unverified / machine-confirmed / human-reviewed), freshness (fresh / STALE with
+   its review date) and lifecycle (superseded lessons are hidden unless `--all`). Prefer fresh, current lessons; a
+   STALE lesson is a lead: re-probe it in this org and record the proof with `okf.py verify <id> --evidence "..."`.
+   For an error code or message, look in `knowledge/lessons/error-index.md` first. The search also covers the user's
+   own lessons (`~/.idmc_toolkit/okf-local/` and older `~/.idmc_toolkit/lessons-local.jsonl`).
    A lesson marked Reported or Documented is not proven live: say so.
 3. **Establish the org (Law 0):** `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/check_login.py"`; take `products[].baseApiUrl`
    as the base, never hand-build a pod host.
@@ -86,7 +88,7 @@ calls the same servers). Full table: `knowledge/11-mcp-claire/05-mcp-vs-rest-whe
 | Profiling, DQ rules, scorecards | `idmc-data-quality` | `knowledge/08-data-quality/` |
 | Catalog, glossary, lineage (data governance) | `idmc-governance` | `knowledge/09-catalog-lineage/` |
 | MDM, golden records | `idmc-mdm` | `knowledge/10-mdm/` |
-| Move SQL or Python to CDI or MDM; explain a feature as code | `idmc-code-to-mdm` | `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md` |
+| Turn SQL or Python code into CDI mappings, DQ rules or MDM; explain a feature as code | `idmc-sql-python` | `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md` |
 | CLAIRE, MCP servers | `idmc-claire-mcp` | `knowledge/11-mcp-claire/` |
 | Promote dev to prod, org-to-org migration, cleanup | `idmc-deploy` | `knowledge/12-deploy-migrate/` |
 | IPU, metering, job caps, cost | `idmc-ipu` | `knowledge/13-ipu-cost/` |
@@ -104,9 +106,9 @@ Informatica's official wording or a documented limit, answer from the lessons an
 one connection test), say which parts are field evidence, and point to https://docs.informatica.com.
 
 ## When you learn something
-This plugin's folder is replaced on every update, so never write into it. Append the new lesson (same shape as
-`knowledge/lessons/lessons.jsonl`, generic: no org ids, hosts, people or secrets) to `~/.idmc_toolkit/lessons-local.jsonl`
-(`/informatica-idmc-headless:save-lesson`), and grep that file too in Law 1. Keep the user's own ids in their blueprint `config.json`
+This plugin's folder is replaced on every update, so never write into it. Save the new lesson as an OKF concept
+(generic: no org ids, hosts, people or secrets) with `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" save --domain <area> --kind GOTCHA --title "..." --text "..." --evidence "..."`
+or `/informatica-idmc-headless:save-lesson`; it lands in `~/.idmc_toolkit/okf-local/` and `okf.py search` finds it in Law 1. Keep the user's own ids in their blueprint `config.json`
 (outside the plugin), never in a lesson. To share a lesson with everyone, open an issue or pull request on the
 plugin's GitHub repo (`.github/CONTRIBUTING.md`).
 

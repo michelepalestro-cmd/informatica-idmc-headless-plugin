@@ -9,9 +9,13 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 (two folders above this skill's folder). Use `python3` (on Windows `python` or `py`).
 
 ## Ground rules (from the core `informatica-idmc-headless` skill; they always apply)
-- **Lessons first.** Before any call or design choice, search the lessons:
-  `grep -i "<thing or error>" "${CLAUDE_PLUGIN_ROOT}/knowledge/lessons/lessons.jsonl"` (this area: `"domain": "agent"`),
-  then `knowledge/02-secure-agent/lessons.md` and the user's own `~/.idmc_toolkit/lessons-local.jsonl`.
+- **Lessons first (OKF).** Before any call or design choice, look the step or error up in the lesson bundle:
+  `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<thing or error>" --domain agent`
+  (drop `--domain` to search every area). Open the best hit with `okf.py get <id>`. Each hit shows its trust tier
+  (unverified / machine-confirmed / human-reviewed) and freshness: prefer fresh, current lessons; a STALE one is a lead,
+  not a fact, so re-probe it in this org and record the proof with `okf.py verify <id> --evidence "<what you saw>"`.
+  The search also covers the user's own lessons (`~/.idmc_toolkit/okf-local/`, and older `lessons-local.jsonl`).
+  Then the area's `knowledge/02-secure-agent/lessons.md`.
 - **Prove the org first.** `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/check_login.py"` (one login attempt per run: retries
   lock the account). Take every host from `products[].baseApiUrl`; never hand-build a pod URL.
 - **The user's systems are the right systems.** Never steer to another technology; ask if none is named.
@@ -57,5 +61,6 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
   runtime environments; selection changes only when the client allows writes), `trouble_*` (agent health)
 
 ## When you learn something
-Append a generic lesson (no org ids, hosts, people or secrets; same shape as `knowledge/lessons/lessons.jsonl`) to
-`~/.idmc_toolkit/lessons-local.jsonl`, or run `/informatica-idmc-headless:save-lesson`. Never write inside the plugin folder.
+Save it as a generic OKF lesson (no org ids, hosts, people or secrets) on this machine:
+`python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" save --domain agent --kind GOTCHA --title "..." --text "..." --evidence "..."`,
+or run `/informatica-idmc-headless:save-lesson`. It lands in `~/.idmc_toolkit/okf-local/`; never write inside the plugin folder.

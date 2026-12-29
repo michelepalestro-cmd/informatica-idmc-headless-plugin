@@ -8,7 +8,7 @@ This repo is one Claude Code plugin, `informatica-idmc-headless`, for working wi
 
 - Map of every file, with a find-it-by-question table: `knowledge/INDEX.md` (generated; never edit by hand).
 - Router for "I want to do X": `knowledge/00-start-here/README.md`. Rules every session follows: `knowledge/RULES.md`.
-- Search the field lessons before anything else: `grep -i "<error or thing>" knowledge/lessons/lessons.jsonl`, or `python3 toolkit/tools/search_lessons.py`.
+- Search the field lessons before anything else, in the OKF bundle: `python3 toolkit/okf_tower/okf.py search "<error or thing>" [--domain cdi]` (trust tier + freshness per hit; `get <id>` for one lesson).
 - Errors (401, 403, 404, 405, 500, zero-byte 200): `knowledge/00-start-here/04-error-triage.md`.
 
 ## Layout
@@ -26,5 +26,5 @@ This repo is one Claude Code plugin, `informatica-idmc-headless`, for working wi
 ## Rules when editing this repo
 
 - Keep everything generic: no org ids, hosts, IPs, customer or people names, emails, tokens (use `<pod>`, `<orgIdV3>`...). See `.github/CONTRIBUTING.md`.
-- Lessons: one JSON line in `knowledge/lessons/lessons.jsonl` plus the job folder's `lessons*.md`, then `python3 toolkit/tools/sync_lesson_counts.py` and `python3 toolkit/tools/build_skill_field_lessons.py`.
+- Lessons: one JSON line in `knowledge/lessons/lessons.jsonl` plus the job folder's `lessons*.md`, then `python3 toolkit/tools/sync_lesson_counts.py`, `python3 toolkit/tools/build_skill_field_lessons.py` and rebuild the OKF bundle (`python3 toolkit/okf_tower/build_okf.py knowledge/lessons/lessons.jsonl knowledge/okf`).
 - Before a PR: `python3 toolkit/tests/run_tests.py` (must print `ALL PASSED`) and `python3 toolkit/tools/secret_scan.py` (`CLEAN`). Regenerate the index with `python3 toolkit/tools/build_index.py`.

@@ -3,13 +3,21 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
-## Unreleased: MDM SaaS set-up, headless
+## 2.8.0 (2026-12-29): MDM SaaS set-up, SQL and Python to IDMC, every skill on OKF
+
+- Every skill, `/fix-error`, `/health-check`, `/save-lesson`, `RULES.md` and `CLAUDE.md` now look lessons up in the OKF bundle
+  (`toolkit/okf_tower/okf.py search "<thing>" --domain <area>`, then `get <id>`) instead of grepping `lessons.jsonl`: each hit shows its
+  trust tier and freshness, superseded lessons are hidden, and a STALE lesson is re-probed and recorded with `okf.py verify`.
+- `okf.py search --domain cdi,mdm` keeps results to the skill's own areas. Lessons saved before 2.8 in `~/.idmc_toolkit/lessons-local.jsonl`
+  load as OKF concepts, so nothing saved earlier is lost; new lessons are saved with `okf.py save` to `~/.idmc_toolkit/okf-local/`.
+- Skill `idmc-code-to-mdm` is renamed `idmc-sql-python` ("SQL or Python code to IDMC: CDI, Data Quality, MDM"): it covers mappings and
+  rule specifications as well as MDM.
 
 - New guide `knowledge/10-mdm/06-set-up-mdm-headless-end-to-end.md`: from an empty org to a bulk load, with eight gates.
 - New `toolkit/lib/idmc_mdm.py`: read and save MDM model objects, start and follow jobs; the `idmc-mdm` skill uses both.
 - The guide now covers 0 to 1: which tool does which step (REST, console API, generator, MCP, person), lists, ranking and match
   rules, working without a steward, bulk export and the test order.
-- New skill `idmc-code-to-mdm` and guide `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md`: SQL and Python mapped to every CDI, Data
+- New skill `idmc-sql-python` (first named `idmc-code-to-mdm`) and guide `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md`: SQL and Python mapped to every CDI, Data
   Quality and MDM feature and back (all 38 transformations of Informatica's list), one example in Python, SQL and as a mapping (tested to agree), traps, and the move step by step.
 - 47 lessons: L-MDM-132..168, L-DQ-177..180, L-CDI-337..341, L-IPU-073. L-MDM-005 and L-MDM-016 ("no route") are overturned by live calls.
 

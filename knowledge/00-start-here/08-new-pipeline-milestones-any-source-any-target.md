@@ -63,7 +63,7 @@ rung 7 (Python) is only for when none of them works.
 
 | # | Rung | How | KB |
 |---|---|---|---|
-| 1 | Search the evidence | `grep -i "<thing>" knowledge/lessons/lessons.jsonl`, the [Capability Map](03-capability-map.md), [Overturned Beliefs](../lessons/overturned-beliefs.md). A wall is a dated verdict; many walls were later overturned | Law 9 |
+| 1 | Search the evidence | `python3 toolkit/okf_tower/okf.py search "<thing>"`, the [Capability Map](03-capability-map.md), [Overturned Beliefs](../lessons/overturned-beliefs.md). A wall is a dated verdict; many walls were later overturned | Law 9 |
 | 2 | Re-probe in this org | the right host and header for the plane, a bogus twin, the item status inside a 200; another release or org may differ | Laws 2-8 |
 | 3 | Another plane or API version | v2, v3, FRS, the service's own host (`-ing`, CAI, catalog, MDM), managed MCP | Laws 2, 22 |
 | 4 | Clone instead of create | have the object made once in the UI (or find one), export it as a v3 package, edit and re-import it; that is how mappings, mapplets, taskflows, CAI processes and DQ assets are built headless. Example: profiling a database over JDBC V2 was recorded as blocked, then worked by cloning a working profile body (L-DQ-128) | Law 16, [Editing Packages Safely](../12-deploy-migrate/02-editing-packages-safely.md) |
@@ -290,7 +290,7 @@ Ask the user before the first run: it is a job and uses IPUs.
 1. Run, then poll the activity log for **your** `runId` until it has an end time and success (L-CDI-059). Read the
    `*Utc` times (L-AUTH-094).
 2. On a failure, read the first `[ERROR]` line of the session log, then [Error Triage](04-error-triage.md) and
-   `grep -i "<error>" knowledge/lessons/lessons.jsonl`.
+   `python3 toolkit/okf_tower/okf.py search "<error>"`.
 3. Prove the output: target row count against the source, a two-way diff of 0, and a second run that changes nothing
    when the source did not change. For a large table, compare an order-free checksum per unit inside IDMC (L-MIG-086).
 4. Retry only what can succeed on retry: transport and capacity errors yes, data and permission errors no (L-CDI-287).

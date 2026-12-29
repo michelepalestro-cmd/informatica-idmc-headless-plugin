@@ -9,9 +9,13 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 (two folders above this skill's folder). Use `python3` (on Windows `python` or `py`).
 
 ## Ground rules (from the core `informatica-idmc-headless` skill; they always apply)
-- **Lessons first.** Before any call or design choice, search the lessons:
-  `grep -i "<thing or error>" "${CLAUDE_PLUGIN_ROOT}/knowledge/lessons/lessons.jsonl"` (this area: `"domain": "mdm"`),
-  then `knowledge/10-mdm/lessons.md` and the user's own `~/.idmc_toolkit/lessons-local.jsonl`.
+- **Lessons first (OKF).** Before any call or design choice, look the step or error up in the lesson bundle:
+  `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<thing or error>" --domain mdm`
+  (drop `--domain` to search every area). Open the best hit with `okf.py get <id>`. Each hit shows its trust tier
+  (unverified / machine-confirmed / human-reviewed) and freshness: prefer fresh, current lessons; a STALE one is a lead,
+  not a fact, so re-probe it in this org and record the proof with `okf.py verify <id> --evidence "<what you saw>"`.
+  The search also covers the user's own lessons (`~/.idmc_toolkit/okf-local/`, and older `lessons-local.jsonl`).
+  Then the area's `knowledge/10-mdm/lessons.md`.
 - **Prove the org first.** `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/check_login.py"` (one login attempt per run: retries
   lock the account). Take every host from `products[].baseApiUrl`; never hand-build a pod URL.
 - **The user's systems are the right systems.** Never steer to another technology; ask if none is named.
@@ -44,7 +48,7 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 | P360 vs MDM SaaS, licensing | `knowledge/10-mdm/04-p360-vs-mdm-saas-licensing-notes.md` |
 | **Set up MDM headless, end to end; bulk load** | `knowledge/10-mdm/06-set-up-mdm-headless-end-to-end.md` |
 | Mastering a table: repeatable playbook | `knowledge/10-mdm/05-mastering-a-table-repeatable-playbook.md` |
-| Coming from SQL or Python (skill `idmc-code-to-mdm`) | `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md` |
+| Coming from SQL or Python (skill `idmc-sql-python`) | `knowledge/10-mdm/07-from-sql-and-python-to-cdi-and-mdm.md` |
 
 ## Tools (`--help` on each)
 - `toolkit/lib/idmc_mdm.py`: read and save model objects, list the entities behind a taskflow, start a job, follow its
@@ -56,5 +60,6 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 - No MDM licence: `toolkit/demos/customer_master_csv/` (clean, deduplicate, customer ids with plain CDI mappings)
 
 ## When you learn something
-Append a generic lesson (no org ids, hosts, people or secrets; same shape as `knowledge/lessons/lessons.jsonl`) to
-`~/.idmc_toolkit/lessons-local.jsonl`, or run `/informatica-idmc-headless:save-lesson`. Never write inside the plugin folder.
+Save it as a generic OKF lesson (no org ids, hosts, people or secrets) on this machine:
+`python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" save --domain mdm --kind GOTCHA --title "..." --text "..." --evidence "..."`,
+or run `/informatica-idmc-headless:save-lesson`. It lands in `~/.idmc_toolkit/okf-local/`; never write inside the plugin folder.

@@ -50,8 +50,8 @@ that. The README's "Create any IDMC asset" table says where each asset type star
    check that catches it), and `knowledge/00-start-here/12-run-it-in-production.md` (the Day-2 runbook)
 6. `knowledge/00-start-here/04-error-triage.md` when anything fails
 7. The blueprint's `README.md` then `BUILD.md` (`toolkit/demos/<name>/`)
-8. Before any IDMC call, search the lessons first: `grep -i "<thing>" knowledge/lessons/lessons.jsonl` and the user's own
-   `~/.idmc_toolkit/lessons-local.jsonl`
+8. Before any IDMC call, search the lessons first in the OKF bundle: `python3 toolkit/okf_tower/okf.py search "<thing>"`
+   (trust tier and freshness per hit; it also covers the user's own lessons in `~/.idmc_toolkit/`)
 
 This KB ships inside the `informatica-idmc-headless` Claude Code plugin (skills in `skills/`, playbook in `knowledge/00-start-here/`): nothing else to install.
 
@@ -81,6 +81,6 @@ This KB ships inside the `informatica-idmc-headless` Claude Code plugin (skills 
 - **Never delete what you can't restore.** Export (v3 export package) before deleting IDMC objects; keep undo files.
 
 ## When you learn something
-Save it as a generic lesson (no org ids, hosts, people or secrets) in the user's `~/.idmc_toolkit/lessons-local.jsonl`
-with `/informatica-idmc-headless:save-lesson`: the plugin folder is replaced on every update, so never write into it. To share a lesson
+Save it as a generic OKF lesson (no org ids, hosts, people or secrets) in the user's `~/.idmc_toolkit/okf-local/`
+with `/informatica-idmc-headless:save-lesson` (`okf.py save`): the plugin folder is replaced on every update, so never write into it. To share a lesson
 with everyone, follow `.github/CONTRIBUTING.md` (an issue or a pull request).

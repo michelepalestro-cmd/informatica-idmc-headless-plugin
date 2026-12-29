@@ -32,7 +32,7 @@ Record each live run in the table at the bottom (date, org type, result, notes).
 | US-19 | data steward | duplicates and bad values in a large table cleaned with IDMC mappings, proven before anything changes | the data gets cleaner without slowing every rebuild | `/informatica-idmc-headless:clean-data` |
 | US-20 | new user | a messy customer CSV cleaned, de-duplicated and given customer ids by IDMC on my own Secure Agent, timed from zero | I see real value in under an hour without a DQ or MDM licence | `toolkit/demos/customer_master_csv/` (`check.py`, `BUILD.md`) |
 | US-21 | consultant with several orgs | Claude Desktop switched between my IDMC orgs in one command, signed in once per org | I move between customer and demo orgs without re-pasting clients or logging in again | `/informatica-idmc-headless:switch-org` (`toolkit/org-switcher/switch_org.py`) |
-| US-22 | SQL or Python developer | my dedupe code explained and rebuilt as CDI and MDM features | I can move to IDMC without guessing, and prove the result is the same | skill `idmc-code-to-mdm` |
+| US-22 | SQL or Python developer | my dedupe code explained and rebuilt as CDI and MDM features | I can move to IDMC without guessing, and prove the result is the same | skill `idmc-sql-python` |
 
 ## Live checklists
 

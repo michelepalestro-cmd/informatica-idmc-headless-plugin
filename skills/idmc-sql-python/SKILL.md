@@ -1,17 +1,21 @@
 ---
-name: idmc-code-to-mdm
-description: "Use to move SQL or Python data code to Informatica IDMC CDI, Data Quality or MDM: turn a script, notebook, stored procedure or dbt model into mappings, rule specifications, match rules and survivorship, or explain any CDI or MDM feature as SQL or Python. Also for 'what is ROW_NUMBER, pandas merge or COALESCE in CDI or MDM' and replacing a home-made dedupe script."
+name: idmc-sql-python
+description: "Use to turn SQL or Python data code into Informatica IDMC: a script, notebook, stored procedure, pandas/PySpark job or dbt model rebuilt as CDI mappings, Data Quality rule specifications, or MDM match and survivorship rules, proven against the old code's output. Also to explain any CDI, Data Quality or MDM feature as SQL or Python ('what is ROW_NUMBER, a pandas merge or COALESCE in IDMC?'), to decide which parts should stay in code, and to replace a home-made cleanup or dedupe script."
 ---
 
-# IDMC co-pilot: From SQL and Python to CDI and MDM
+# IDMC co-pilot: SQL and Python code to IDMC (CDI mappings, Data Quality rules, MDM)
 
 Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are relative to the plugin root, `${CLAUDE_PLUGIN_ROOT}`
 (two folders above this skill's folder). Use `python3` (on Windows `python` or `py`).
 
 ## Ground rules (from the core `informatica-idmc-headless` skill; they always apply)
-- **Lessons first.** Before any call or design choice, search the lessons:
-  `grep -i "<thing or error>" "${CLAUDE_PLUGIN_ROOT}/knowledge/lessons/lessons.jsonl"` (this area: `"domain": "mdm"`, `"domain": "cdi"`,
-  `"domain": "dq-profiling"`), then `knowledge/10-mdm/lessons.md` and the user's own `~/.idmc_toolkit/lessons-local.jsonl`.
+- **Lessons first (OKF).** Before any call or design choice, look the step or error up in the lesson bundle:
+  `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<thing or error>" --domain mdm,cdi,dq-profiling`
+  (drop `--domain` to search every area). Open the best hit with `okf.py get <id>`. Each hit shows its trust tier
+  (unverified / machine-confirmed / human-reviewed) and freshness: prefer fresh, current lessons; a STALE one is a lead,
+  not a fact, so re-probe it in this org and record the proof with `okf.py verify <id> --evidence "<what you saw>"`.
+  The search also covers the user's own lessons (`~/.idmc_toolkit/okf-local/`, and older `lessons-local.jsonl`).
+  Then the area's `knowledge/10-mdm/lessons.md`.
 - **Prove the org first**, before anything live: `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/check_login.py"` (one login attempt per
   run). Reading code, mapping it and building a spec need no login.
 - **Writes are dry runs** until the org guard passes (`--execute --expect-org <orgIdV3>`); say what will change first.
@@ -19,8 +23,9 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 - **Evidence, not claims:** a translation is finished when its output was compared with the old code's output.
 
 ## What users ask for
+- "Turn this SQL (or Python script) into IDMC mappings and rules."
 - "Here is my dedupe script. What would this be in MDM?"
-- Turn this SQL into a mapping.
+- "What is ROW_NUMBER / a pandas merge / COALESCE in CDI?"
 - Explain survivorship, match rules or a Joiner to someone who knows SQL or pandas.
 - Which parts of this should stay in code?
 
@@ -52,5 +57,6 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 - `toolkit/demos/customer_master_csv/`: a full Python program (`reference.py`) beside the mapping that does the same
 
 ## When you learn something
-Append a generic lesson (no org ids, hosts, people or secrets; same shape as `knowledge/lessons/lessons.jsonl`) to
-`~/.idmc_toolkit/lessons-local.jsonl`, or run `/informatica-idmc-headless:save-lesson`. Never write inside the plugin folder.
+Save it as a generic OKF lesson (no org ids, hosts, people or secrets) on this machine:
+`python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" save --domain mdm --kind GOTCHA --title "..." --text "..." --evidence "..."`,
+or run `/informatica-idmc-headless:save-lesson`. It lands in `~/.idmc_toolkit/okf-local/`; never write inside the plugin folder.

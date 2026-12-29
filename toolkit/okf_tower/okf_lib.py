@@ -20,6 +20,7 @@ from pathlib import Path
 HOME = Path(os.environ.get("IDMC_TOOLKIT_HOME", Path.home() / ".idmc_toolkit"))
 LOCAL = HOME / "okf-local"
 VERIF = LOCAL / "verifications.jsonl"
+LEGACY_LOCAL = HOME / "lessons-local.jsonl"      # lessons saved before v2.8 (one JSON line each), still searched
 HERE = Path(__file__).resolve().parent
 LESSONS_JSONL = HERE.parents[1] / "knowledge" / "lessons" / "lessons.jsonl"     # <repo>/toolkit/okf_tower/ -> <repo>
 
@@ -168,6 +169,7 @@ class Bundle:
                     continue
                 cid = fm.get("x-idmc-id") or p.stem
                 self.concepts[cid] = {"fm": fm, "body": body, "path": p, "root": root}
+        self._load_legacy_local()
         if VERIF.is_file():
             for ln in VERIF.read_text(encoding="utf-8").splitlines():
                 try:
@@ -185,6 +187,26 @@ class Bundle:
                     old = parse_ts(c["fm"].get("stale_after"))
                     if old is None or sa > old:
                         c["fm"]["stale_after"] = iso(sa)
+
+    def _load_legacy_local(self):
+        """Lessons saved as JSON lines in ~/.idmc_toolkit/lessons-local.jsonl (before v2.8) load as OKF concepts."""
+        if not LEGACY_LOCAL.is_file():
+            return
+        for ln in LEGACY_LOCAL.read_text(encoding="utf-8").splitlines():
+            try:
+                L = json.loads(ln)
+            except json.JSONDecodeError:
+                continue
+            cid = L.get("id")
+            if not cid or not L.get("title") or cid in self.concepts:
+                continue
+            text = (L.get("text") or "").strip()
+            fm = {"type": "IDMC Lesson", "title": L["title"], "description": re.split(r"(?<=[.!?])\s", text)[0] if text else "",
+                  "tags": [t for t in (L.get("domain"), (L.get("kind") or "").lower(), "local") if t], "x-idmc-id": cid,
+                  "status": "deprecated" if L.get("status") == "superseded" else "stable",
+                  "generated": {"by": "idmc-mp/agent", "at": L.get("date") or ""}}
+            body = f"# {L['title']}\n\n{text}\n" + (f"\n# Evidence\n\n{L['evidence']}\n" if L.get("evidence") else "")
+            self.concepts[cid] = {"fm": fm, "body": body, "path": LEGACY_LOCAL, "root": LEGACY_LOCAL.parent}
 
     def get(self, cid: str) -> dict | None:
         return self.concepts.get(cid)
@@ -205,13 +227,15 @@ class Bundle:
             "body": c["body"], "local_evidence": c.get("local_evidence", []),
         }
 
-    def search(self, q: str, limit: int = 10, current_only: bool = True) -> list[dict]:
+    def search(self, q: str, limit: int = 10, current_only: bool = True, domains: list[str] | None = None) -> list[dict]:
         words = [w for w in re.split(r"\W+", q.lower()) if len(w) > 1]
         exact = set(LESSON_RE.findall(q))
         scored = []
         for cid, c in self.concepts.items():
             fm = c["fm"]
             if current_only and fm.get("status", "stable") != "stable" and cid not in exact:
+                continue
+            if domains and cid not in exact and not set(domains) & set(fm.get("tags", [])):
                 continue
             title = (fm.get("title") or "").lower()
             hay = title + " " + " ".join(fm.get("tags", [])).lower() + " " + c["body"].lower()

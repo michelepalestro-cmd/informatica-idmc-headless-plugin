@@ -1,7 +1,7 @@
 # Informatica IDMC Headless Plugin for Claude Code
 
 [![tests](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml/badge.svg)](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml)
-[![version](https://img.shields.io/badge/version-2.7.0-blue)](.github/CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.8.0-blue)](.github/CHANGELOG.md)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## Install
@@ -25,9 +25,19 @@ Close Claude Code and open it again, then run:
 That's it: ask Claude for what you need in plain words. The full guide, including what to do when a login fails, is
 [Setup and login](knowledge/00-start-here/11-setup-and-login.md).
 
-**Already using `idmc-mp`?** Nothing to do. The old repository address redirects here, the marketplace keeps its
-name `idmc-mp`, and existing installs move to the new plugin name on their next update. Only the command prefix
-changes, from `/idmc-mp:` to `/informatica-idmc-headless:`.
+**Updating, or already using `idmc-mp`?** The old repository address redirects here and the marketplace keeps its
+name `idmc-mp`. Refresh it, then install the current plugin name (this also replaces an old `idmc-mp` install; if
+`/plugin update idmc-mp@idmc-mp` says "not found", this is the fix):
+
+```
+/plugin marketplace update idmc-mp
+```
+
+```
+/plugin install informatica-idmc-headless@idmc-mp
+```
+
+Restart Claude Code. The command prefix changes from `/idmc-mp:` to `/informatica-idmc-headless:`.
 
 ## About
 
@@ -69,7 +79,7 @@ Say it in plain words; Claude picks the skill, the API or MCP route, and the les
 | Data quality, profiling, cleaning | `idmc-data-quality` | `add-dq`, `clean-data` | "find the duplicates in `<table>` and clean them" |
 | Catalog, glossary, lineage (CDGC) | `idmc-governance` | `catalog` | "scan `<source>` and show lineage to the report" |
 | Master data (MDM) | `idmc-mdm` | | "master the customer table into golden records" |
-| From SQL or Python to CDI and MDM | `idmc-code-to-mdm` | | "what would this dedupe script be in MDM?" |
+| SQL or Python code to IDMC (CDI, Data Quality, MDM) | `idmc-sql-python` | | "turn this SQL or Python script into IDMC mappings and rules" |
 | MCP servers and CLAIRE | `idmc-claire-mcp` | `connect-mcp` | "connect Claude to our managed MCP servers" |
 | Deploy, promote, migrate | `idmc-deploy` | `promote` | "promote project `<X>` from dev to prod" |
 | IPU cost and job caps | `idmc-ipu` | `ipu-report` | "what used our IPUs this month?" |

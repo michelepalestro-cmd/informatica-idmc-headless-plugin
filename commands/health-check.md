@@ -8,7 +8,7 @@ Use the informatica-idmc-headless skill. On Windows, use `python` (or `py`) wher
 2. Read with `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/lib/idmc_session.py" get <plane> <path>`:
    runtime environments and agents (`v2 /api/v2/runtimeEnvironment`, `v2 /api/v2/agent`, and per agent its
    `agentEngines[]` and health), connections (`v2 /api/v2/connection`), and projects and folders (v3 objects).
-   Check each path against the lessons first: `grep -i "<path>" "${CLAUDE_PLUGIN_ROOT}/knowledge/lessons/lessons.jsonl"`.
+   Check each path against the lessons first: `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<path>"`.
 3. Run history for the last 24 hours: page `v2 "/api/v2/activity/activityLog?rowLimit=1000&offset=<n>"` (newest first;
    flatten each taskflow row's `entries[]` for its child tasks; use the `startTimeUtc`/`endTimeUtc` fields, L-CDI-063).
    List every run with `state` 3 (FAILED), every `state` 2 (WARNING) with `successTargetRows` 0 (a failure, L-CDI-060),
