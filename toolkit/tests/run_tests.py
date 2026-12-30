@@ -701,6 +701,10 @@ def _():
     man = json.loads(read(".claude-plugin", "plugin.json"))
     srv = man["mcpServers"]["idmc"]
     assert srv["args"] == ["${CLAUDE_PLUGIN_ROOT}/toolkit/lib/idmc_mcp_bridge.py"], srv
+    # Windows has no python3: the launcher must be overridable (IDMC_PYTHON=python), and the setup steps must say so
+    assert srv["command"] == "${IDMC_PYTHON:-python3}", srv
+    for doc in (("knowledge", "00-start-here", "11-setup-and-login.md"), ("commands", "connect.md")):
+        assert "setx IDMC_PYTHON python" in read(*doc), doc
     out, log = _bridge(os.path.join(tempfile.mkdtemp(), "none.env"), INIT + [_call(3, "idmc_mcp_status")])
     assert out[1]["result"]["serverInfo"]["name"] == "informatica-idmc-headless", out[1]
     assert [t["name"] for t in out[2]["result"]["tools"]] == ["idmc_mcp_status"], out[2]

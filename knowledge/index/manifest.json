@@ -177,7 +177,7 @@
  ],
  "plugin": {
   "name": "informatica-idmc-headless",
-  "version": "2.9.1"
+  "version": "2.9.2"
  },
  "schema_version": 1,
  "skills": [

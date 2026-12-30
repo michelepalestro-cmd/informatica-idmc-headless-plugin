@@ -2,7 +2,8 @@
 description: Connect Claude to your IDMC org (login file outside the plugin) and prove which org it is
 ---
 
-Use the informatica-idmc-headless skill. On Windows, use `python` (or `py`) where these steps say `python3`. Goal: the user is connected
+Use the informatica-idmc-headless skill. On Windows, use `python` (or `py`) where these steps say `python3`, and if the environment variable `IDMC_PYTHON` is not set,
+tell the user to run `setx IDMC_PYTHON python` once in a terminal and restart Claude Code, or the plugin's `idmc` MCP server cannot start. Goal: the user is connected
 to their IDMC org and the org is proven, with at most one login attempt.
 
 1. Run `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/check_login.py"` once. It checks the login file on the computer first

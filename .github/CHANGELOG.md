@@ -3,6 +3,15 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
+## 2.9.2 (2026-12-30): MCP server starts on Windows
+
+- The plugin's `idmc` MCP server was started with `python3`, which Windows does not have, so it failed with "Connection closed".
+  The launcher is now `${IDMC_PYTHON:-python3}`: unchanged on macOS and Linux; on Windows run `setx IDMC_PYTHON python` once and
+  restart Claude Code (proven: `claude mcp list` goes from Failed to connect to Connected). The setup guide and
+  `/informatica-idmc-headless:connect` tell Windows users, and a test guards the launcher and the instructions.
+- The repo no longer uses GitHub Actions (workflows kept, disabled): the README tests badge is gone, and CONTRIBUTING, SECURITY and
+  the KB guide now say the local `run_tests.py` and `secret_scan.py` runs before each push are the gate.
+
 ## 2.9.1 (2026-12-30): audit fixes
 
 - Expressions: `DATEADD` and `TO_NUMBER` are not Informatica functions (SQL Server / warehouse syntax; the generator's lint already

@@ -1,7 +1,6 @@
 # Informatica IDMC Headless Plugin for Claude Code
 
-[![tests](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml/badge.svg)](https://github.com/michelepalestro-cmd/informatica-idmc-headless-plugin/actions/workflows/tests.yml)
-[![version](https://img.shields.io/badge/version-2.9.1-blue)](.github/CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-2.9.2-blue)](.github/CHANGELOG.md)
 [![license: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## Install

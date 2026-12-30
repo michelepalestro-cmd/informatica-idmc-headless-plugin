@@ -67,11 +67,11 @@ python3 toolkit/tests/run_tests.py
 python3 toolkit/tools/secret_scan.py
 ```
 
-The tests must print `ALL PASSED` and the scan `CLEAN`. CI also runs CodeQL, bandit and detect-secrets (see
-[SECURITY.md](SECURITY.md)); if detect-secrets flags a value you have checked is not a secret, update the baseline
+The tests must print `ALL PASSED` and the scan `CLEAN`. The repo does not use GitHub Actions: these two commands, run on
+your machine before every push, are the gate. If you also run detect-secrets (see [SECURITY.md](SECURITY.md)) and it flags a value you have checked is not a secret, update the baseline
 with `detect-secrets scan --baseline .github/secrets.baseline` and say so in the pull request. The tests check the manifests (one plugin), every skill and
 command, every link and plugin path, the lessons file and its counts, that every Python file compiles and every library
-script answers `--help`, and the offline half of every user story. CI runs the same on every push and pull request.
+script answers `--help`, and the offline half of every user story.
 
 Install the secret-scan hook once per clone: `git config core.hooksPath toolkit/tools/git-hooks`. Commit with an e-mail
 you are happy to publish, for example your GitHub no-reply address:

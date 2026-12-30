@@ -217,7 +217,7 @@ as superseded. A proof from one org or pod is evidence for that org or pod only.
 | **This KB** (folders `00`–`14`) | Generic IDMC knowledge: planes and hosts, routes, bodies, error codes, walls, processes, timings, limits, lessons, scripts | Names no customer, application, person, org, org id, agent or object id, VM, IP, internal host, cloud project or tracker key. Examples use the placeholders of §4. Numbers without names are fine |
 | **Kept outside it** | Deployment-specific material: which org is which, ids, hosts, agents, application names and status, tracker history, org-specific scripts and evidence | Never linked from here; nothing in this KB depends on it |
 
-The scope rule is enforced by `toolkit/tools/secret_scan.py`, which runs in a pre-commit hook and in CI and must print
+The scope rule is enforced by `toolkit/tools/secret_scan.py`, which runs in a pre-commit hook and before every push, and must print
 CLEAN. Lesson provenance (which tracker issue, note or document proved a lesson) stays with your own deployment
 material, never in the plugin.
 

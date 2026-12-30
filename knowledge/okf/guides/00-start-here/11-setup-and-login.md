@@ -30,6 +30,9 @@ You need four things. Tick them off:
 - [ ] **Claude Code** is installed and opens. ([How to install Claude Code](https://code.claude.com/docs))
 - [ ] **Python 3.10 or newer.** To check, open a terminal window and type `python3 --version` (Windows: `py --version`).
       If it says 3.10 or higher, you are fine. If not, install it from [python.org](https://www.python.org/downloads/).
+      **Windows only:** Windows has no `python3` command, so tell the plugin to use `python`: run
+      `setx IDMC_PYTHON python` once in a terminal window, then close and reopen Claude Code. Without it the plugin's
+      `idmc` MCP server shows "Connection closed" (`claude mcp list` shows it as Failed to connect).
 - [ ] **An IDMC user name and password that work on the IDMC sign-in page.**
       If you normally sign in with your company's single sign-on (SSO) button, that will **not** work here:
       ask your IDMC admin for a "native" IDMC user with its own password. A separate service user for Claude is best.

@@ -14,12 +14,13 @@
   tools unless you chose read and write, and Claude Code still asks before each tool call.
 - Commands that change your org are dry runs until you add `--execute --expect-org <org id>`, and they refuse to run
   when the live session is in a different org.
-- A pre-commit hook and CI run `toolkit/tools/secret_scan.py`, which blocks passwords, keys, IP addresses, e-mails and
+- A pre-commit hook runs `toolkit/tools/secret_scan.py`, which blocks passwords, keys, IP addresses, e-mails and
   local paths from being committed.
 
-## Automated security checks
+## Security checks
 
-Every push and pull request runs, with read-only permissions and actions pinned to commit SHAs:
+The repo does not use GitHub Actions (the workflow files are kept, disabled). Before every push, run locally at least the
+last two rows; the others are optional tools you can install:
 
 | Check | What it enforces |
 |---|---|
