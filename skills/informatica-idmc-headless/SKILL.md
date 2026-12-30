@@ -39,7 +39,7 @@ read-back still apply, and a tie or no match means ask the user. Whole-repo map:
 1. **Open the job's cheat sheet** (`knowledge/<job>/README.md`, via the router `knowledge/00-start-here/README.md`):
    what works, what doesn't, the fastest safe path and the top traps, each with its lesson id.
 2. **Search the lessons (Law 1) in the OKF bundle** for the exact thing or error:
-   `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<thing or error>" [--domain cdi,mdm,...]`, then `okf.py get <id>` for the full lesson.
+   `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<thing or error>" [--domain cdi,mdm,...]`, then `okf.py get <id>` for the full lesson or guide (hits are lessons `L-...` and guides, cheat sheets, rules, reference and blueprints `G:...`).
    Every hit carries its trust tier (unverified / machine-confirmed / human-reviewed), freshness (fresh / STALE with
    its review date) and lifecycle (superseded lessons are hidden unless `--all`). Prefer fresh, current lessons; a
    STALE lesson is a lead: re-probe it in this org and record the proof with `okf.py verify <id> --evidence "..."`.

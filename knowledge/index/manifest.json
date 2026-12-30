@@ -56,7 +56,7 @@
    "path": "commands/new-pipeline.md"
   },
   {
-   "description": "Look up IDMC lessons in the OKF knowledge bundle: trust tier, freshness, evidence",
+   "description": "Look up IDMC lessons and guides in the OKF knowledge bundle: trust tier, freshness, evidence",
    "name": "okf",
    "path": "commands/okf.md"
   },
@@ -177,7 +177,7 @@
  ],
  "plugin": {
   "name": "informatica-idmc-headless",
-  "version": "2.8.0"
+  "version": "2.9.0"
  },
  "schema_version": 1,
  "skills": [

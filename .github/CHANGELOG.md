@@ -3,6 +3,19 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
+## 2.9.0 (2026-12-30): the whole knowledge base in OKF
+
+- The OKF bundle now holds the knowledge documents as well as the lessons: 127 concepts in `knowledge/okf/guides/` (every guide and
+  the cheat sheet of each job folder, `RULES.md`, the IICS-to-IPU and API how-to reference sections, the demo blueprints' README and BUILD),
+  each with a type, a description, area tags, a review date taken from the newest date it cites, its source path and links to the
+  lessons it cites. `build_okf.py` generates them from the source files (the sources stay as they are; edit those, then rebuild).
+- `okf.py search` returns guides (`G:<group>/<name>`) next to lessons (`L-...`), matching a guide on its title, summary and headings
+  so the short lessons are not crowded out; `okf.py get G:04-mappings/00-cheat-sheet` opens one.
+- `okf.py validate` reads `<...>` links; the bundle validates with 0 errors and 0 warnings.
+- Tests: the bundle must equal a fresh rebuild, and every knowledge document must be a concept.
+- Not converted, on purpose: generated views of the lessons (`lessons*.md`, error index, overturned beliefs, `INDEX.md`), changelogs and
+  tool files. Skills and commands keep the frontmatter Claude Code requires.
+
 ## 2.8.0 (2026-12-29): MDM SaaS set-up, SQL and Python to IDMC, every skill on OKF
 
 - Every skill, `/fix-error`, `/health-check`, `/save-lesson`, `RULES.md` and `CLAUDE.md` now look lessons up in the OKF bundle

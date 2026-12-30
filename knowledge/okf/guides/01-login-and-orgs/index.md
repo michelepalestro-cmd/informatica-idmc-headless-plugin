@@ -1,0 +1,7 @@
+# 01-login-and-orgs
+
+* [Pods, Hosts & Service Planes](01-pods-hosts-service-planes.md) (Guide) - Which host and which header does each IDMC API need? How do I build every host from the login answer? Why does a call answer 404, 401, an HTML page or an empty 200?
+* [Login, Sessions & Tokens](02-login-sessions-tokens.md) (Guide) - Which login do I call, and which session goes in which header? How do I mint a JWT? How long do sessions live, and how do I cache them? How do accounts get locked, and how do I avoid and recover from a lockout? What changes when an org moves to JWT authentication?
+* [Identify the Org Before You Write](03-identify-the-org-before-you-write.md) (Guide) - Which org am I in, and how do I prove it before a write? What are the two org id shapes and which one does each API want? How do sub-orgs, parents and shared orgs change what I can see and delete? How do I work with two orgs at once?
+* [Users, Roles & Permissions](04-users-roles-permissions.md) (Guide) - How do I create, delete and change users, groups and role bindings headless? Which roles does an automation login need? What do permission errors really mean? How do I tell what an org is entitled to run, and whether it is a trial?
+* [Login, orgs and access: cheat sheet](00-cheat-sheet.md) (Cheat Sheet) - Logging in to IDMC headless, picking the right host and header for every call, proving which org you are in before any write, and managing users, roles and entitlement reads; it applies at the start of every session and before any "not licensed" verdict.

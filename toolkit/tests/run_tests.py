@@ -474,6 +474,38 @@ def _():
         assert not re.search(r'grep -i "<[^>]+>" "?\$\{CLAUDE_PLUGIN_ROOT\}/knowledge/lessons/lessons\.jsonl', t), "/".join(f) + ": still greps lessons.jsonl"
 
 
+@test("OKF: the bundle is current: rebuilding lessons and guides from their sources gives the same files")
+def _():
+    import filecmp
+    with tempfile.TemporaryDirectory() as t:
+        rc, out = run(["toolkit/okf_tower/build_okf.py", "knowledge/lessons/lessons.jsonl", os.path.join(t, "okf")])
+        assert rc == 0, out
+        new, old = os.path.join(t, "okf"), p("knowledge", "okf")
+        def files(r):
+            return {os.path.relpath(os.path.join(d, f), r) for d, _, fs in os.walk(r) for f in fs if f != "log.md"}
+        a, b = files(new), files(old)
+        assert a == b, "bundle files differ, rebuild it: missing %s extra %s" % (sorted(a - b)[:5], sorted(b - a)[:5])
+        diff = [f for f in sorted(a) if not filecmp.cmp(os.path.join(new, f), os.path.join(old, f), shallow=False)]
+        assert not diff, "stale bundle files, rebuild with build_okf.py: %s" % diff[:5]
+    rc, out = run(["toolkit/okf_tower/okf.py", "validate"])
+    assert rc == 0 and " 0 errors" in out, out.strip()[-400:]
+
+
+@test("OKF: every guide, cheat sheet, rule set, reference section and blueprint is a concept, and search finds guides")
+def _():
+    sys.path.insert(0, p("toolkit", "okf_tower"))
+    import build_okf
+    srcs = build_okf.guide_sources(__import__("pathlib").Path(ROOT))
+    assert len(srcs) >= 100, "only %d knowledge documents found" % len(srcs)
+    for f, group, stem, _ in srcs:
+        assert os.path.isfile(p("knowledge", "okf", "guides", group, stem + ".md")), "no concept for " + str(f)
+    for d in os.listdir(p("knowledge")):
+        if re.match(r"\d\d-", d):
+            assert os.path.isfile(p("knowledge", "okf", "guides", d, "00-cheat-sheet.md")), d + ": cheat sheet missing"
+    rc, out = run(["toolkit/okf_tower/okf.py", "search", "build a mapping headless", "--n", "5"])
+    assert "G:04-mappings/" in out, "guide search: " + out[:300]
+
+
 @test("OKF: search --domain filters, and lessons saved before 2.8 (lessons-local.jsonl) are still found")
 def _():
     import tempfile

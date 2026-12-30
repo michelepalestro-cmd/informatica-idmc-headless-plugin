@@ -1,0 +1,3 @@
+# Rules every session follows
+
+* [Rules for any Claude session working with the Informatica IDMC Headless plugin](rules.md) (Rules) - Paths in inline code are relative to the plugin root. The plugin holds the knowledge base (topic folders 00-14 under knowledge/), the lessons (knowledge/lessons/), the skills and commands, and a Python toolkit (toolkit/lib/, a mapping generator in toolkit/mapgen/ and four demo blueprints in toolkit…

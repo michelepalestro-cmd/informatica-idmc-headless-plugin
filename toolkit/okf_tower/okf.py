@@ -2,7 +2,7 @@
 """okf.py: use the IDMC MP lessons as an Open Knowledge Format (OKF v0.3) bundle. Standard library only.
 
   okf.py search "<words or an error code>" [--domain cdi,mdm] [--all] [--n 8]   best lessons first, trust tier + freshness
-  okf.py get L-CDI-020                                      one lesson: frontmatter signals + body
+  okf.py get L-CDI-020 | G:04-mappings/00-cheat-sheet       one lesson or guide: frontmatter signals + body
   okf.py stale [--domain cdi] [--ids L-..,L-..]             lessons whose review date has passed
   okf.py verify L-CDI-020 --evidence "<what proved it>" [--by human:<name>]
   okf.py save --domain cdi --kind GOTCHA --title "..." --text "..." --evidence "..."   a new lesson on this machine
@@ -32,7 +32,8 @@ def out(x):
 def line(c):
     flag = "" if c["status"] == "stable" else f" [{c['status'].upper()}]"
     fr = {"stale": " STALE", "malformed": " BAD-DATE"}.get(c["freshness"], "")
-    return f"{c['id']}{flag}  {c['title']}\n    trust={c['trust']}{fr}  {c.get('description') or ''}"
+    kind = "" if (c.get("type") or "IDMC Lesson") == "IDMC Lesson" else f"[{c['type'].split(' ', 1)[-1]}] "
+    return f"{kind}{c['id']}{flag}  {c['title']}\n    trust={c['trust']}{fr}  {c.get('description') or ''}"
 
 
 def cmd_search(a):
@@ -163,8 +164,10 @@ def validate(root: Path) -> tuple[list[str], list[str]]:
         for s in O.as_list(fm.get("sources")):
             if not isinstance(s, dict) or not s.get("resource"):
                 err.append(f"{rel}: a sources entry needs `resource` (§5.1)")
-        for m in re.finditer(r"\]\(([^)\s#]+)(#[^)]*)?\)", body):
-            u = m.group(1)
+        for m in re.finditer(r"\]\((<[^>]+>|[^)\s#]+)(#[^)]*)?\)", body):
+            u = m.group(1).strip("<>").split("#")[0]
+            if not u:
+                continue
             if re.match(r"^[a-z]+:", u):
                 continue
             tp = root / u.lstrip("/") if u.startswith("/") else p.parent / u

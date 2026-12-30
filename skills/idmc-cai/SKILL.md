@@ -11,7 +11,7 @@ Part of the **informatica-idmc-headless** plugin (the IDMC co-pilot). Paths are 
 ## Ground rules (from the core `informatica-idmc-headless` skill; they always apply)
 - **Lessons first (OKF).** Before any call or design choice, look the step or error up in the lesson bundle:
   `python3 "${CLAUDE_PLUGIN_ROOT}/toolkit/okf_tower/okf.py" search "<thing or error>" --domain cai`
-  (drop `--domain` to search every area). Open the best hit with `okf.py get <id>`. Each hit shows its trust tier
+  (drop `--domain` to search every area). Hits are lessons (`L-...`) and guides, cheat sheets and blueprints (`G:...`); open the best hit with `okf.py get <id>`. Each hit shows its trust tier
   (unverified / machine-confirmed / human-reviewed) and freshness: prefer fresh, current lessons; a STALE one is a lead,
   not a fact, so re-probe it in this org and record the proof with `okf.py verify <id> --evidence "<what you saw>"`.
   The search also covers the user's own lessons (`~/.idmc_toolkit/okf-local/`, and older `lessons-local.jsonl`).

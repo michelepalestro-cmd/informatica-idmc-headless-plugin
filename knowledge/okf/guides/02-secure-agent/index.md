@@ -1,0 +1,5 @@
+# 02-secure-agent
+
+* [Secure Agent: install, run and tune](01-secure-agent-install-run-tune.md) (Guide) - How do I install, register and supervise a Secure Agent without the UI? How big must its host be? How do I change engine settings (DTM heap, DTM pool) so that they survive upgrades? How do two agents share one host? What do I check after a resize or a reboot, and where may I free disk?
+* [Runtime environments: services and connectors](02-runtime-environments-services-connectors.md) (Guide) - Which kind of runtime environment should run a task? What is really deployed on an agent? How do I select services and connectors headless, what does each selection pull in, and what does every change cost?
+* [Secure Agent and runtime environments: cheat sheet](00-cheat-sheet.md) (Cheat Sheet) - Installing, registering, supervising, sizing and tuning a Secure Agent, and choosing the services and connectors its runtime environment runs; it applies whenever work must reach a private network or an agent is slow, down or missing.

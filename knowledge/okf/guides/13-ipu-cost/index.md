@@ -1,0 +1,6 @@
+# 13-ipu-cost
+
+* [IPU model: how consumption is metered](01-ipu-model-mechanics.md) (Guide) - What is an IPU and how does each service meter against it? How is a compute hour computed? What is free and what is metered? What sits outside the IPU pool? How do I size a workload in IPUs?
+* [Metering and consumption exports](02-metering-consumption-exports.md) (Guide) - How do I read IPU consumption headless? Which export job types and windows work, and what do the errors mean? What do the CSV columns hold? What does the Administrator Metering page read, and is its '10,000' the job cap? How do I estimate usage when billed IPU reads 0, and what does an activity-log…
+* [Entitlement, licences and job caps](03-entitlement-licenses-job-caps.md) (Guide) - Is capability X licensed, entitled, selected and running, and where do I read each? What does the monthly job limit look like, and how do I see it coming? What burns jobs and what saves them? How do I keep a job ledger, guard an unknown reset date, budget a test round and run a fast mode safely? Ho…
+* [IPU cost, entitlement and job caps: cheat sheet](00-cheat-sheet.md) (Cheat Sheet) - Reading, estimating and lowering IPU consumption, answering "is X licensed?", and staying under the monthly job cap; applies to any cost report, sizing, licence question, cadence plan or "exceeded your monthly limit" failure.

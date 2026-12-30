@@ -1,0 +1,6 @@
+# 03-connections
+
+* [Connections: create, test, update, delete](01-connections-create-test-update-delete.md) (Guide) - How do I create, test, update and delete a connection over REST? Which body shape does a connector want? What does a passing test prove, and what does not? Where can a connection run?
+* [Connector notes: BigQuery, PostgreSQL, Salesforce, JDBC and flat file](02-connector-notes-bigquery-postgresql-salesforce-jdbc-flat-file.md) (Guide) - Which field names, key formats, object paths and driver locations does each connector need? Which connector traps silently lose data (truncation, ignored truncates, a failed read that empties a target)? How do I keep a small CRM target inside its storage? What does the SharePoint Online connector r…
+* [Troubleshooting: the four gates](03-troubleshooting-the-four-gates.md) (Guide) - Why does a connection test or a job fail on a Secure Agent, and in which order do I check? What does each agent, engine, adapter, driver and host signature really mean?
+* [Connections: cheat sheet](00-cheat-sheet.md) (Cheat Sheet) - Creating, testing, updating, rebinding and deleting IDMC connections over the v2 REST plane, and diagnosing why a test or run fails; it applies to every source or target the user names, and after migrations (imported connections arrive without secrets).

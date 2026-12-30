@@ -238,7 +238,11 @@ class Bundle:
             if domains and cid not in exact and not set(domains) & set(fm.get("tags", [])):
                 continue
             title = (fm.get("title") or "").lower()
-            hay = title + " " + " ".join(fm.get("tags", [])).lower() + " " + c["body"].lower()
+            if fm.get("type", "IDMC Lesson") == "IDMC Lesson":
+                text = c["body"]
+            else:   # a long guide would outscore every short lesson on word counts: match its headings and summary
+                text = (fm.get("description") or "") + " " + " ".join(re.findall(r"^#+ (.+)$", c["body"], re.M))
+            hay = title + " " + " ".join(fm.get("tags", [])).lower() + " " + text.lower()
             s = 100 if cid in exact else 0
             for w in words:
                 if w in title:

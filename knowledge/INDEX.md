@@ -1,6 +1,6 @@
 # Index of everything in this repository
 
-**Answers:** What is in this plugin (2988 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
+**Answers:** What is in this plugin (3134 files), where does each thing live, and which file do I open for a given question? One line per file or blueprint folder, taken from the files themselves.
 
 **Read when:** you are new to the repo, you cannot find where something is documented, or you are about to add a file and want to know where it belongs.
 
@@ -59,7 +59,7 @@
 | [`commands/ipu-report.md`](<../commands/ipu-report.md>) | Report IPU consumption and job usage for a period, by service and project, with the biggest savings |
 | [`commands/local-import-clean.md`](<../commands/local-import-clean.md>) | Demo: a CRM file on this PC -> local Secure Agent -> IDMC cleaning -> Salesforce, live in the Control Tower |
 | [`commands/new-pipeline.md`](<../commands/new-pipeline.md>) | Plan, build, run and prove an IDMC pipeline on the systems you name |
-| [`commands/okf.md`](<../commands/okf.md>) | Look up IDMC lessons in the OKF knowledge bundle: trust tier, freshness, evidence |
+| [`commands/okf.md`](<../commands/okf.md>) | Look up IDMC lessons and guides in the OKF knowledge bundle: trust tier, freshness, evidence |
 | [`commands/optimize.md`](<../commands/optimize.md>) | Find why an IDMC pipeline is slow or costly and propose measured fixes (concurrency, fan-out, job budget, IPU) |
 | [`commands/promote.md`](<../commands/promote.md>) | Promote IDMC assets between orgs or environments (dev -> test -> prod) with export, edit, import and validation |
 | [`commands/save-lesson.md`](<../commands/save-lesson.md>) | Save something you learned about IDMC as a reusable lesson on your machine |

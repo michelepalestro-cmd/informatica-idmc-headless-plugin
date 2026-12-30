@@ -27,4 +27,7 @@ This repo is one Claude Code plugin, `informatica-idmc-headless`, for working wi
 
 - Keep everything generic: no org ids, hosts, IPs, customer or people names, emails, tokens (use `<pod>`, `<orgIdV3>`...). See `.github/CONTRIBUTING.md`.
 - Lessons: one JSON line in `knowledge/lessons/lessons.jsonl` plus the job folder's `lessons*.md`, then `python3 toolkit/tools/sync_lesson_counts.py`, `python3 toolkit/tools/build_skill_field_lessons.py` and rebuild the OKF bundle (`python3 toolkit/okf_tower/build_okf.py knowledge/lessons/lessons.jsonl knowledge/okf`).
+- Guides, cheat sheets (`knowledge/<job>/README.md`), `RULES.md`, the IPU and API reference sections and the demo `README.md`/`BUILD.md` files are
+  OKF concepts too (`knowledge/okf/guides/`, generated: edit the source file, never the concept). After changing any of them, rebuild the
+  OKF bundle with the same command; the tests fail on a stale bundle.
 - Before a PR: `python3 toolkit/tests/run_tests.py` (must print `ALL PASSED`) and `python3 toolkit/tools/secret_scan.py` (`CLEAN`). Regenerate the index with `python3 toolkit/tools/build_index.py`.
