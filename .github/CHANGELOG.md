@@ -3,6 +3,26 @@
 Releases of the `informatica-idmc-headless` plugin. The knowledge base's own history is in
 [knowledge/reference/kb-changelog.md](../knowledge/reference/kb-changelog.md).
 
+## 2.9.1 (2026-12-30): audit fixes
+
+- Expressions: `DATEADD` and `TO_NUMBER` are not Informatica functions (SQL Server / warehouse syntax; the generator's lint already
+  rejects them). Replaced with `ADD_TO_DATE(d, 'DD', -1)` and `TO_INTEGER(...)` in the mapping design guide, the SQL/Python guide,
+  L-CDI-103, L-CDI-107, the lessons file and the API reference; `TRIM(x)` became `LTRIM(RTRIM(x))` (L-CDI-104 and the design guide).
+- L-CDI-103 said a NULL operand makes `||` NULL; the field observation (L-CDI-212) is that `||` treats NULL as empty and returns NULL
+  only when every operand is NULL. Corrected in the lesson, the lessons file and the SQL/Python guide's function table.
+- SQL/Python guide (`idmc-sql-python`): new sections for stored procedures (cursors, loops, dynamic SQL, transactions) and PySpark, each
+  row marked proven / as pandas / untested; `SUM(NULL)` wording made precise (the literal constant fails, NULL values do not); the SCD2
+  and `CASE` rows now cite the retail suite run that proves them; the MDM winner order is marked documented; the eight cited MDM lessons
+  past their review date are named, with how to re-probe them.
+- Lesson graph: eight superseded lessons had no successor link (L-AUTH-086, L-CDI-182, L-CDI-185, L-CDI-191, L-DQ-044, L-CDGC-082,
+  L-METHOD-103, and L-MDM-063 whose successor was itself superseded); each is now named in its successor's `supersedes_id`, so `okf.py get`
+  shows "SUPERSEDED BY" and the bundle links them.
+- Overturned register: the MDM section and the total were miscounted (11 for 13 rows, 186 for 188).
+- Leftover old names: `/idmc-mp:control-tower` in `/local-import-clean`, the old bundle path in `okf_lib.py`, "Master IDMC KB" in the API
+  reference provenance. `lic_specs.py` now finds `lic_rules.py` also under `python -I`. Legacy local lessons marked disputed load as draft.
+- New tests: no SQL-only functions in Informatica expressions in docs or lessons; every superseded lesson has a successor and the register
+  counts match its rows; every repo path named in backticks exists; no old `/idmc-mp:` prefix.
+
 ## 2.9.0 (2026-12-30): the whole knowledge base in OKF
 
 - The OKF bundle now holds the knowledge documents as well as the lessons: 127 concepts in `knowledge/okf/guides/` (every guide and

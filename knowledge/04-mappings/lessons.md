@@ -375,8 +375,8 @@ Every task still ran in IDMC through `POST /api/v2/job`. Measured: 46 tasks and 
 **Kind:** RECIPE · **Documented:** 2026-07-26 · **Evidence:** Documented, not live-proven: a third-party reference implementation; not live-probed; function availability across licence tiers unverified
 - Conditionals: `IIF(ISNULL(x), 'INSERT', x)`. `IIF` is the ternary and `DECODE` the switch. An empty string is not NULL.
 - Current time: `SYSTIMESTAMP()`.
-- Concatenation: `||`. A NULL operand makes the result NULL.
-- Date math: `DATEADD(DAY, -1, $$LOAD_DATE)`. Date key: `TO_NUMBER(TO_CHAR(d,'YYYYMMDD'))`.
+- Concatenation: `||`. A NULL operand is treated as empty text; the result is NULL only when every operand is NULL (L-CDI-212), unlike SQL `||` in most databases.
+- Date math: `ADD_TO_DATE($$LOAD_DATE, 'DD', -1)` (`DATEADD` is SQL Server syntax). Date key: `TO_INTEGER(TO_CHAR(d,'YYYYMMDD'))` (there is no `TO_NUMBER`).
 - `$$NAME` is a runtime parameter from a parameter set; `$NAME` is a system variable.
 
 Never hardcode dates, paths or connection names.
@@ -386,7 +386,7 @@ Never hardcode dates, paths or connection names.
 - Name: plain `INITCAP(LTRIM(RTRIM(REG_REPLACE(full_name,' +',' '))))` lower-cases deliberate internal capitals (McDonald -> Mcdonald, MacArthur -> Macarthur) and capitalises lower-case particles (de la Cruz -> De La Cruz), so it fights any other writer that keeps them. A per-word rule works with VARIABLE ports evaluated in order before the output port: collapse whitespace with `REG_REPLACE`, count words, extract word i with `REG_EXTRACT(v_nm, '^(\S+ ){i-1}(\S+).*$', 2)`, keep the typed word when it matches `^\p{Lu}\p{Ll}+(\p{Lu}\p{Ll}{2,}){1,2}$` (Unicode classes are accepted), keep a typed lower-case particle when it is neither the first nor the last word, otherwise `INITCAP` the word; join with `||` and fall back to `INITCAP` for names longer than the number of word ports (8). Anchor `REG_MATCH` alternations and put the longest alternatives first: an unanchored `(de|der|...)` took the first branch for 'der' and failed the whole-string match, so 'van der' came out 'van Der'; write `^(della|del|der|das|dos|den|da|de|di|do|du|la|le|van|von|ter|ten|bin|ibn|al|el)$`. Use the same rule in every writer of the name (L-CAI-086), and prove it with a scratch probe mapping that writes only a parity table, fed by a SQL source that UNIONs fixed test names with every live value, before swapping the live mapping (same GUID, OVERWRITE import).
 - Email: `LOWER(LTRIM(RTRIM(email)))`.
 - Phone to E.164: nested `IIF` over `REG_REPLACE(phone,'[^0-9]','')`. 10 digits → `'+1'||d`; 11 digits starting with 1 → `'+'||d`; else `''`. Emit this canonical form on the first run: a format dimension can read green over non-canonical stored values (L-DQ-105).
-- Canonical code: `DECODE(LOWER(TRIM(tier)),'gold','Gold','silver','Silver','bronze','Bronze','Unknown')`.
+- Canonical code: `DECODE(LOWER(LTRIM(RTRIM(tier))),'gold','Gold','silver','Silver','bronze','Bronze','Unknown')`.
 - Flag: `IIF(REG_MATCH(email_clean,'^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z][a-z]+$'),'1','0')`. Newer evidence: L-DQ-161.
 
 ### L-CDI-105  Expression OUTPUT ports cannot reference other OUTPUT ports
@@ -404,7 +404,7 @@ Never let one source feed a Joiner's master and also (directly or downstream) it
 3. `NEW_HASH = MD5(<attributes in a fixed order>)`, never including a load timestamp, and never reordering the fields.
 4. Filter `ISNULL(LKP_SK) OR NEW_HASH != LKP_RECORD_HASH`.
 5. Route NEW vs CHANGED.
-6. Update the old version (`EFF_END_DATE = DATEADD(DAY,-1,$$LOAD_DATE)`, `IS_CURRENT = FALSE`).
+6. Update the old version (`EFF_END_DATE = ADD_TO_DATE($$LOAD_DATE, 'DD', -1)`, `IS_CURRENT = FALSE`).
 7. Insert the new version (`EFF_START_DATE = $$LOAD_DATE`, `IS_CURRENT = TRUE`, `RECORD_HASH`, the run id).
 
 Make expire-then-insert atomic.

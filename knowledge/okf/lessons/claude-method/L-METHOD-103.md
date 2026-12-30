@@ -7,6 +7,7 @@ x-idmc-id: "L-METHOD-103"
 x-idmc-kind: "LAW"
 generated: {"by": "idmc-mp/kb", "at": "2026-07-25"}
 status: "deprecated"
+superseded_by: "/lessons/claude-method/L-METHOD-035.md"
 sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidence)", "title": "Field evidence", "author": "process:idmc-field-probe"}]
 ---
 

@@ -33,8 +33,8 @@
 | Conditional / NVL | `IIF(ISNULL(x), 'INSERT', x)` | `IIF` is the ternary; `DECODE` is the switch. An empty string is not NULL: test both for required fields |
 | Current time | `SYSTIMESTAMP` | Not `NOW` |
 | Concatenate | `a \|\| ' ' \|\| b` | A NULL operand makes the result NULL: wrap volatile fields |
-| Date arithmetic | `DATEADD(DAY, -1, $$LOAD_DATE)` | |
-| Date surrogate key | `TO_NUMBER(TO_CHAR(d,'YYYYMMDD'))` | |
+| Date arithmetic | `ADD_TO_DATE($$LOAD_DATE, 'DD', -1)` | `DATEADD` is SQL Server syntax, not an Informatica function |
+| Date surrogate key | `TO_INTEGER(TO_CHAR(d,'YYYYMMDD'))` | Informatica has no `TO_NUMBER` |
 | Parameters | `$$LOAD_DATE`, `$$PIPELINE_RUN_ID` | `$$` = runtime parameter from a parameter set; `$` = system variable. No endpoint or upload format for parameter sets was captured |
 
 **Proven cleanse formulas** (52 rows transformed, the changed values verified column by column, 2026-08-19; L-CDI-104):
@@ -44,7 +44,7 @@
 | Name (simple; damages real names, see below) | `INITCAP(LTRIM(RTRIM(REG_REPLACE(full_name,' +',' '))))` |
 | Email | `LOWER(LTRIM(RTRIM(email)))` |
 | Phone → E.164 | nested `IIF` over `REG_REPLACE(phone,'[^0-9]','')`: 10 digits → `'+1'\|\|d`; 11 digits starting with 1 → `'+'\|\|d`; else `''` |
-| Canonical code | `DECODE(LOWER(TRIM(tier)),'gold','Gold','silver','Silver','bronze','Bronze','Unknown')` |
+| Canonical code | `DECODE(LOWER(LTRIM(RTRIM(tier))),'gold','Gold','silver','Silver','bronze','Bronze','Unknown')` |
 | Validity flag | `IIF(REG_MATCH(email_clean,'^[a-z0-9._%+-]+@[a-z0-9.-]+[.][a-z][a-z]+$'),'1','0')` |
 
 **Casing person names without damaging them** (L-CDI-104, L-CAI-086). `INITCAP` lower-cases deliberate inner capitals (McDonald → Mcdonald, MacArthur → Macarthur) and capitalises particles (de la Cruz → De La Cruz), so a batch mapping using it fights any other writer that keeps them. The rule that worked, per word (delimiters: space, hyphen, straight and curly apostrophe):
@@ -91,7 +91,7 @@ Keep at most about 5 warehouse readers per mapping on a small shared agent (L-CD
 3. Expression: `NEW_HASH = MD5(<attributes in a fixed order>)`. Hash only attributes whose change should make a new version, never a load timestamp. Never reorder the fields: that invalidates every stored hash.
 4. Filter: `ISNULL(LKP_SK) OR NEW_HASH != LKP_RECORD_HASH`.
 5. Router into NEW and CHANGED.
-6. Target A (UPDATE, key `SK = LKP_SK`): `EFF_END_DATE = DATEADD(DAY,-1,$$LOAD_DATE)`, `IS_CURRENT = FALSE`.
+6. Target A (UPDATE, key `SK = LKP_SK`): `EFF_END_DATE = ADD_TO_DATE($$LOAD_DATE, 'DD', -1)`, `IS_CURRENT = FALSE`.
 7. Target B (INSERT): `EFF_START_DATE = $$LOAD_DATE`, `EFF_END_DATE = NULL`, `IS_CURRENT = TRUE`, `RECORD_HASH = NEW_HASH`, the surrogate key from a sequence and the run id on the row.
 
 Make expire-then-insert atomic: a failure between steps 6 and 7 leaves two current rows.

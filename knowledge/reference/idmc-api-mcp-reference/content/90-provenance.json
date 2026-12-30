@@ -120,7 +120,7 @@
   },
   {
    "label": "De-identified 2026-09-29 and 2026-10-03.",
-   "text": "This reference is part of the shareable Master IDMC KB, so org names, pod names, org and object IDs, IP addresses, VM and database names and people's names were replaced with neutral labels and placeholders. Org A is an org on a dm-us pod; Org B is a sub-org on a dmp-us pod; 'the parent org' is Org B's parent on the same pod. Placeholders: <org>, <pod>, <orgIdV2>, <orgIdV3>, <parentOrgIdV3>, <agentId>, <reId>, <connId>, <private-ip>, <db>. Every status code, count, date and verdict is unchanged. The un-redacted evidence, the org-specific probe harness and the org-specific skill builds are not part of this KB."
+   "text": "This reference is part of the shareable knowledge base of the informatica-idmc-headless plugin, so org names, pod names, org and object IDs, IP addresses, VM and database names and people's names were replaced with neutral labels and placeholders. Org A is an org on a dm-us pod; Org B is a sub-org on a dmp-us pod; 'the parent org' is Org B's parent on the same pod. Placeholders: <org>, <pod>, <orgIdV2>, <orgIdV3>, <parentOrgIdV3>, <agentId>, <reId>, <connId>, <private-ip>, <db>. Every status code, count, date and verdict is unchanged. The un-redacted evidence, the org-specific probe harness and the org-specific skill builds are not part of this KB."
   }
  ],
  "open_questions": [

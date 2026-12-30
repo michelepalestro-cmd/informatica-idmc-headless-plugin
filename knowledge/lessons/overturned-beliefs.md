@@ -62,14 +62,14 @@ search this page for the path, the product or the error code.
 | 05 Application Integration (CAI) | `CAI` | 17 | 2026-07-07 to 2026-11-01 |
 | 06 Data Quality and profiling | `DQ` | 16 | 2026-06-28 to 2026-11-02 |
 | 07 Catalog and governance (CDGC) | `CDGC` | 26 | 2026-06-28 to 2026-10-26 |
-| 08 MDM | `MDM` | 11 | 2026-07-06 to 2026-09-28 |
+| 08 MDM | `MDM` | 13 | 2026-07-06 to 2026-09-28 |
 | 09 CLAIRE and MCP | `MCP` | 14 | 2026-07-09 to 2026-10-01 |
 | 10 Migration and org management | `MIG`, `CLEAN` | 17 | 2026-07-26 to 2026-09-29 |
 | 11 IPU, metering and licensing | `IPU` | 7 | 2026-07-04 to 2026-09-03 |
 | 12 Claude working methods | `METHOD` | 8 | 2026-07-05 to 2026-09-29 |
 | 13 Environment and ops | `ENV` | 3 | 2026-07-08 to 2026-09-24 |
 | 14 UI automation | `UI` | 6 | 2026-07-07 to 2026-09-28 |
-| **Total** | 16 prefixes | **186** | 2026-06-27 to 2026-11-02 |
+| **Total** | 16 prefixes | **188** | 2026-06-27 to 2026-11-02 |
 
 ---
 
@@ -242,7 +242,7 @@ Lessons file: [07 Catalog & Governance (CDGC)](../09-catalog-lineage/lessons.md)
 | L-CDGC-188 | The only current Databricks catalog type, `Databricks Notebooks`, catalogs notebooks, not Unity Catalog tables or views | 2026-10-12 to 2026-10-18 | L-CDGC-206 (2026-10-19) | Catalog Databricks with a `Databricks Notebooks` source on a native Databricks Delta connection, not JDBC V2; grant the scan user system.access lineage for Unity lineage |
 | L-CDGC-040 | There is no REST cancel for a running scan (every variant answered 404 or 405); cancel in MCC | 2026-07-25 to 2026-10-25 | L-CDGC-221 (2026-10-26), refined by L-CDGC-225 (2026-10-26) | Cancel with `POST .../ccgf-orchestration-management-api-server/api/v1/jobs/<jobId>/operations/cancel` from a script or the console, then poll for CANCELLED: 1-2 min while Test Connection runs, 50+ min once extraction runs |
 
-## 08. MDM (11)
+## 08. MDM (13)
 
 Lessons file: [08 MDM](../10-mdm/lessons.md)
 

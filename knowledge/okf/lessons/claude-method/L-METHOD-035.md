@@ -20,3 +20,7 @@ IDMC verdicts flipped repeatedly within days (authoring UI-only, connector enabl
 At least six verdicts overturned between 2026-09-20 and 2026-09-28[^evidence]
 
 [^evidence]: Field evidence
+
+# Replaces
+
+* [L-METHOD-103](../claude-method/L-METHOD-103.md)

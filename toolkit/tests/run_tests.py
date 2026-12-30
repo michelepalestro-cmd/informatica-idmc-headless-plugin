@@ -506,6 +506,66 @@ def _():
     assert "G:04-mappings/" in out, "guide search: " + out[:300]
 
 
+@test("audit: Informatica expressions in the docs and lessons use no SQL-only or window functions")
+def _():
+    sys.path.insert(0, p("toolkit", "mapgen"))
+    from idmc_mapgen import lint as LN
+    bad = ({k for k in LN.SQL_FUNCS if k not in LN.INFA_FUNCS} | set(LN.WINDOW_FUNCS)) - {"CAST"}
+    infa = re.compile(r"(\bIIF\b|\bISNULL\b|\bDECODE\b|\bSYSTIMESTAMP\b|\$\$|\bREG_|\bTO_DATE\b|\bADD_TO_DATE\b|:LKP|\bLTRIM\b|\bSUBSTR\b)")
+    errs = []
+    files = [os.path.join(d, f) for d, _, fs in os.walk(p("knowledge")) for f in fs
+             if f.endswith(".md") and not ({"okf", "reference"} & set(d.replace("\\", "/").split("/")))]
+    files += [p("knowledge", "lessons", "lessons.jsonl")]
+    for fpath in files:
+        for n, ln in enumerate(open(fpath, encoding="utf-8").read().splitlines(), 1):
+            for span in re.findall(r"`([^`]+)`", ln):
+                if not infa.search(span) or re.search(r"\b(SELECT|FROM|OVER|INSERT INTO)\b", span):
+                    continue
+                for f in re.findall(r"(?<![:.$\w])([A-Z][A-Z0-9_]{2,})\s*\(", span):
+                    if f in bad:
+                        errs.append("%s:%d %s in `%s`" % (os.path.relpath(fpath, ROOT), n, f, span[:60]))
+    assert not errs, "SQL-only functions in Informatica expressions (see lint.SQL_FUNCS for the replacement):\n    " + "\n    ".join(errs[:10])
+
+
+@test("audit: every superseded lesson names its successor, and the overturned register counts match its rows")
+def _():
+    rows = [r for _, r in lessons()]
+    succ = set()
+    for r in rows:
+        succ |= {x.strip() for x in re.split(r"[,; ]+", r.get("supersedes_id") or "") if x.strip()}
+    orphan = [r["id"] for r in rows if r["status"] == "superseded" and r["id"] not in succ]
+    assert not orphan, "superseded lessons with no successor (add them to the new lesson's supersedes_id): %s" % orphan
+    t = read("knowledge", "lessons", "overturned-beliefs.md")
+    total = 0
+    for m in re.finditer(r"^## (\d\d)\. [^\n]*\((\d+)\)\n(.*?)(?=^## )", t, re.M | re.S):
+        n = len(re.findall(r"^\| L-", m.group(3), re.M)); total += n
+        assert n == int(m.group(2)), "overturned register section %s says %s rows, has %d" % (m.group(1), m.group(2), n)
+    tm = re.search(r"\| \*\*Total\*\* \| [^|]+\| \*\*(\d+)\*\*", t)
+    assert tm and int(tm.group(1)) == total, "overturned register total %s, rows %d" % (tm and tm.group(1), total)
+
+
+@test("audit: repo paths named in backticks exist, and no doc uses the old /idmc-mp: command prefix")
+def _():
+    path = re.compile(r"`(?:\$\{CLAUDE_PLUGIN_ROOT\}/)?((?:toolkit|knowledge|skills|commands|hooks|capabilities|evals)/[^`\s*<>{}$|]+?)`")
+    errs = []
+    for d, dirs, fs in os.walk(ROOT):
+        dirs[:] = [x for x in dirs if x not in (".git", "okf", "_source")]
+        for f in fs:
+            if not f.endswith(".md"):
+                continue
+            fp = os.path.join(d, f); t = open(fp, encoding="utf-8").read()
+            for ln in ([] if f == "CHANGELOG.md" else t.splitlines()):   # the changelog is history: it names old things
+                if "/idmc-mp:" in ln and not re.search(r"prefix|\(was `/idmc-mp:", ln):   # the README and changelog explain the rename
+                    errs.append(os.path.relpath(fp, ROOT) + ": old /idmc-mp: prefix: " + ln.strip()[:60])
+            for m in path.finditer(t):
+                tgt = re.split(r"\s", m.group(1).rstrip(".,:;)").split("#")[0])[0]
+                if any(c in tgt for c in "*?[") or "..." in tgt or tgt.endswith("secret_scan_extra.txt"):
+                    continue
+                if not os.path.exists(p(*tgt.split("/"))):
+                    errs.append("%s -> %s" % (os.path.relpath(fp, ROOT), tgt))
+    assert not errs, "\n    ".join(errs[:10])
+
+
 @test("OKF: search --domain filters, and lessons saved before 2.8 (lessons-local.jsonl) are still found")
 def _():
     import tempfile

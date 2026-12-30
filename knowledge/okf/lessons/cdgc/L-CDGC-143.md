@@ -20,3 +20,7 @@ A catalog source has two config layers. `capabilities[]` holds the run switches 
 Two runs FAILED in 0-1 s; after adding the Scope groups the run COMPLETED with Score Propagation (2026-09-30)[^evidence]
 
 [^evidence]: Field evidence
+
+# Replaces
+
+* [L-DQ-044](../dq-profiling/L-DQ-044.md)

@@ -1,8 +1,8 @@
 """okf_lib: read the IDMC MP lessons as an Open Knowledge Format (OKF v0.3) bundle. Standard library only.
 
-The plugin ships the bundle at <plugin>/skills/idmc-mp/okf/. The user's own additions live OUTSIDE the plugin (its
+The plugin ships the bundle at <plugin>/knowledge/okf/ (lessons and guides). The user's own additions live OUTSIDE the plugin (its
 folder is replaced on every update) in ~/.idmc_toolkit/okf-local/:
-  lessons/local/<id>.md      lessons saved with /idmc-mp:save-lesson (OKF concepts)
+  lessons/local/<id>.md      lessons saved with /informatica-idmc-headless:save-lesson (okf.py save)
   verifications.jsonl        {"id", "by", "at", "evidence"} events from `okf.py verify` and the Control Tower
 Both are merged at load time, so a re-verified lesson shows its new trust tier and freshness immediately.
 
@@ -203,7 +203,7 @@ class Bundle:
             text = (L.get("text") or "").strip()
             fm = {"type": "IDMC Lesson", "title": L["title"], "description": re.split(r"(?<=[.!?])\s", text)[0] if text else "",
                   "tags": [t for t in (L.get("domain"), (L.get("kind") or "").lower(), "local") if t], "x-idmc-id": cid,
-                  "status": "deprecated" if L.get("status") == "superseded" else "stable",
+                  "status": {"superseded": "deprecated", "disputed": "draft"}.get(L.get("status") or "", "stable"),
                   "generated": {"by": "idmc-mp/agent", "at": L.get("date") or ""}}
             body = f"# {L['title']}\n\n{text}\n" + (f"\n# Evidence\n\n{L['evidence']}\n" if L.get("evidence") else "")
             self.concepts[cid] = {"fm": fm, "body": body, "path": LEGACY_LOCAL, "root": LEGACY_LOCAL.parent}

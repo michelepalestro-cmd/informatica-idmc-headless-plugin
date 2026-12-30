@@ -89,7 +89,7 @@
  "generated_by": "toolkit/tools/build_toolkit_index.py",
  "hashes": {
   "capabilities.json": "ae0f9e17deaf6a20",
-  "lessons.jsonl": "e61ce4fd43fb162f",
+  "lessons.jsonl": "655c29bbd975eee9",
   "toolkit.json": "9e214f602df868a8"
  },
  "lesson_count": 2430,
@@ -177,7 +177,7 @@
  ],
  "plugin": {
   "name": "informatica-idmc-headless",
-  "version": "2.9.0"
+  "version": "2.9.1"
  },
  "schema_version": 1,
  "skills": [

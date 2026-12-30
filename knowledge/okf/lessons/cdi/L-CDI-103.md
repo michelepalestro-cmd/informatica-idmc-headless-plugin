@@ -11,10 +11,10 @@ sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidenc
 
 # Informatica expression idioms are not SQL
 
-- Conditionals: `IIF(ISNULL(x), 'INSERT', x)`. `IIF` is the ternary and `DECODE` the switch. An empty string is not NULL. - Current time: `SYSTIMESTAMP()`. - Concatenation: `||`. A NULL operand makes the result NULL. - Date math: `DATEADD(DAY, -1, $$LOAD_DATE)`. Date key: `TO_NUMBER(TO_CHAR(d,'YYYYMMDD'))`. - `$$NAME` is a runtime parameter from a parameter set; `$NAME` is a system variable. Never hardcode dates, paths or connection names.
+- Conditionals: `IIF(ISNULL(x), 'INSERT', x)`. `IIF` is the ternary and `DECODE` the switch. An empty string is not NULL. - Current time: `SYSTIMESTAMP()`. - Concatenation: `||`. A NULL operand is treated as empty text; the result is NULL only when every operand is NULL ([L-CDI-212](../cdi/L-CDI-212.md)), unlike SQL `||` in most databases. - Date math: `ADD_TO_DATE($$LOAD_DATE, 'DD', -1)` (`DATEADD` is SQL Server syntax). Date key: `TO_INTEGER(TO_CHAR(d,'YYYYMMDD'))` (there is no `TO_NUMBER`). - `$$NAME` is a runtime parameter from a parameter set; `$NAME` is a system variable. Never hardcode dates, paths or connection names.
 
 # Evidence
 
-Documented, not live-proven: a third-party reference implementation; not live-probed; function availability across licence tiers unverified[^evidence]
+The expression functions in this lesson (IIF, DECODE, ISNULL, ADD_TO_DATE, TO_INTEGER, TO_CHAR, MD5, LTRIM/RTRIM) ran in the generator's retail suite against independent queries (toolkit/mapgen/docs/RETAIL_SUITE.md); the || NULL rule is the field observation of L-CDI-212. Corrected from an earlier third-party reference that used the SQL-only DATEADD and TO_NUMBER and said a NULL operand makes || NULL[^evidence]
 
 [^evidence]: Field evidence

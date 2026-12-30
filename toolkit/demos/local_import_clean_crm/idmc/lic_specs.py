@@ -16,6 +16,8 @@ import argparse
 import json
 from pathlib import Path
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # lic_rules sits next to this file (also under python -I)
 from lic_rules import COUNTRY, IN_STATES, US_STATES
 
 STATE = Path.home() / ".idmc_toolkit" / "lic" / "state.json"

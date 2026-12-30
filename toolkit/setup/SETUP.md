@@ -90,5 +90,5 @@ python3 toolkit/tests/run_tests.py
 ```
 
 The scan must print `CLEAN` and the tests `ALL PASSED`. A demo's filled-in `config.json` and `state/` files hold your
-org's ids: don't share them. Add your own org ids, hosts and names (one regex per line) to
-`toolkit/tools/secret_scan_extra.txt` so the scan catches them too.
+org's ids: don't share them. Create `toolkit/tools/secret_scan_extra.txt` (it is not shipped) with your own org ids,
+hosts and names, one regex per line, so the scan catches them too.

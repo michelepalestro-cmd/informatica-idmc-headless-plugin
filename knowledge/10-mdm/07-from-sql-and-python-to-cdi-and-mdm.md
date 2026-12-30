@@ -1,6 +1,6 @@
 # From SQL and Python to CDI and MDM
 
-**Answers:** I have SQL or Python that cleans, matches and merges records. Which CDI, Data Quality or MDM feature replaces each
+**Answers:** I have SQL, a stored procedure, Python, pandas or PySpark that cleans, matches and merges records. Which CDI, Data Quality or MDM feature replaces each
 line? What does each CDI transformation and each MDM feature look like as code? What should stay in code, and how do I
 prove the new version gives the same answer?
 
@@ -21,7 +21,9 @@ thinks in SQL or pandas; reviewing a mapping that is only a long source query.
 [Spec reference](../../toolkit/mapgen/docs/SPEC_REFERENCE.md) · [Lessons: MDM](lessons.md)
 
 **Last verified:** 2026-12-26 offline: the Python and SQL of section 2 give the same rows and the mapping spec builds (the test
-suite repeats this). That example was not run in an org. Live evidence is in the lessons cited.
+suite repeats this). That example was not run in an org. Live evidence is in the lessons cited. Eight cited MDM lessons are past their
+120-day review (L-MDM-013, L-MDM-019, L-MDM-022, L-MDM-026, L-MDM-029, L-MDM-031, L-MDM-042, L-MDM-044): re-probe them in an
+MDM org before relying on them (`python3 toolkit/okf_tower/okf.py stale --domain mdm`, then `okf.py verify <id> --evidence ...`).
 
 **State column:** *proven* = ran in a live org, see the lesson or the [mapping design](../04-mappings/05-mapping-design-consolidation.md) doc ·
 *documented* = vendor material only · *reported* = seen in public code, not tried here · *untested* = exists in the designer, not yet built headless here.
@@ -179,7 +181,7 @@ What you no longer write in your own code: the id table, undo of a wrong merge, 
 | `SELECT a, b` | field list, link field rules | proven | declare every field with its type |
 | `WHERE` on the source | Source filter or short query | proven | on some databases a literal aliased with the column's name switches the filter off (L-CDI-337) |
 | `WHERE` on a calculated value | Filter | proven | test NULL yourself with `ISNULL` |
-| `CASE WHEN` | `IIF`, `DECODE` in an Expression | proven | L-CDI-103 |
+| `CASE WHEN` | `IIF`, `DECODE` in an Expression | proven | ran in the retail suite (`toolkit/mapgen/docs/RETAIL_SUITE.md`); idioms in L-CDI-103 |
 | `CASE` that sends rows to different tables | Router | proven | a row goes to **every** group it fits, unlike `CASE`: write conditions that exclude each other. Rows that fit none go to `DEFAULT1`; if that is not connected they are dropped |
 | `INNER JOIN` | Joiner `NORMAL` | proven | one source must not feed both sides unsorted (L-CDI-106) |
 | `LEFT JOIN` | Joiner `MASTER_OUTER`, with the table to keep as **detail** | proven | `MASTER_OUTER` keeps all **detail** rows, `DETAIL_OUTER` all master rows. Make the smaller table the master |
@@ -187,7 +189,7 @@ What you no longer write in your own code: the id table, undo of a wrong merge, 
 | `LEFT JOIN` to a small table | connected Lookup | proven | choose what happens on several matches: first, last, any, all, error |
 | scalar subquery | unconnected Lookup `:LKP.NAME(key)` | proven | guard a NULL key (L-CDI-257) |
 | `NOT EXISTS`, anti-join | Lookup, then Filter `ISNULL(lk_key)` | proven | L-CDI-092 |
-| `GROUP BY`, `SUM`, `COUNT`, `MAX` | Aggregator | proven | `SUM(NULL)` stops the run (L-CDI-299) |
+| `GROUP BY`, `SUM`, `COUNT`, `MAX` | Aggregator | proven | the literal constant `SUM(NULL)` fails the run (TE_7002); NULL values in a port are skipped as in SQL. Aggregate a real port (L-CDI-299) |
 | `HAVING` | Filter after the Aggregator | proven | |
 | `DISTINCT` | Sorter with `distinct`, or Aggregator | proven | |
 | `ORDER BY` | Sorter, or `ORDER BY` in the source | proven | |
@@ -207,8 +209,23 @@ What you no longer write in your own code: the id table, undo of a wrong merge, 
 | CTEs, temp tables | the next transformation | proven | a stage table only when two mappings share it |
 | `:param`, `{{ var }}` | in-out parameter `$$name` | proven | not replaced inside quotes in an Expression (L-CDI-265) |
 | `WHERE updated_at > last_run` | in-out parameter with `SETMAXVARIABLE` | proven | example: `toolkit/mapgen/examples/combos/m_ex_combo_watermark.json` |
-| slowly changing dimension | Lookup, hash in an Expression, Router, two Targets | proven parts | L-CDI-107; `toolkit/mapgen/examples/combos/m_ex_combo_scd2.json` |
+| slowly changing dimension | Lookup, hash in an Expression, Router, two Targets | proven | the retail suite's `m_ex_price_scd2` ran in an org and matched an independent query row by row (`toolkit/mapgen/docs/RETAIL_SUITE.md`, S07); the seven-step recipe L-CDI-107 is documented; one-table variant `toolkit/mapgen/examples/combos/m_ex_combo_scd2.json` |
 | running inside the database | SQL ELT (pushdown) | proven within one warehouse family | cleanse, verify and deduplicate never push down (L-CDI-305) |
+
+### 3.1 Stored procedures: cursors, loops, transactions
+
+A procedure that walks rows one at a time becomes a set-based mapping: the loop body is applied to every row by the
+transformations in section 3. Translate what each step decides, not the loop.
+
+| Procedure code | IDMC | State |
+|---|---|---|
+| `DECLARE c CURSOR ... FETCH ... LOOP` with per-row logic | the loop body as Expression, Lookup and Router over all rows | proven parts: each row of section 3 is proven; this rewrite as a whole is *untested* here |
+| a cursor that updates the row it read | Target `Update` or `Upsert` on the key | proven (L-CDI-167) |
+| a running value carried from row to row | Sorter, then Expression variable ports | proven, test it on your runtime (L-CDI-258) |
+| `WHILE` until nothing changes (hierarchies, convergence) | no loop inside a mapping: MDM hierarchies, or run the mapping again from a taskflow until a count is 0 | hierarchy *documented* (section 6); the taskflow loop *untested* here |
+| dynamic SQL, `EXEC(@sql)` | one mapping with in-out parameters (L-CDI-293), or keep the call in Pre SQL / Post SQL | proven; a call keeps the logic outside IDMC (L-CDI-239) |
+| `TRY ... CATCH`, `RAISERROR` | Router to an error target with the raw record and the reason (L-CDI-108); `ERROR()` skips a row, `ABORT()` stops the run | reference design; `ERROR` / `ABORT` *documented* |
+| `BEGIN TRAN ... COMMIT` over several tables | a mapping does not commit several targets as one transaction: write to stage tables, check, then load | *untested* here; plan for a partly loaded run |
 
 ## 4. Python to CDI
 
@@ -246,12 +263,34 @@ What you no longer write in your own code: the id table, undo of a wrong merge, 
 | `NULLIF(x, '')` | `x or None` | `IIF(LENGTH(x) = 0, NULL, x)` |
 | `TRIM(x)` | `x.strip()` | `LTRIM(RTRIM(x))` |
 | `INITCAP(x)` | `x.title()` | `INITCAP(x)` (turns McDonald into Mcdonald, L-CDI-104) |
-| `CONCAT(a, b)` | `a + b` | `a \|\| b` |
+| `CONCAT(a, b)` | `a + b` | `a \|\| b` (a NULL operand counts as empty text; NULL only when every operand is NULL, L-CDI-212) |
 | `SUBSTRING(x, 1, 5)` | `x[:5]` | `SUBSTR(x, 1, 5)` (starts at 1) |
 | `LPAD(x, 5, '0')` | `x.zfill(5)` | `LPAD(x, 5, '0')` |
 | `CAST(x AS DATE)` | `datetime.strptime(x, "%Y-%m-%d")` | `TO_DATE(x, 'YYYY-MM-DD')`, guarded by `IS_DATE` |
-| `d - INTERVAL '1 day'` | `d - timedelta(days=1)` | `DATEADD(DAY, -1, d)` |
+| `d - INTERVAL '1 day'` | `d - timedelta(days=1)` | `ADD_TO_DATE(d, 'DD', -1)` (not `DATEADD`: the generator's lint rejects it) |
 | `CURRENT_TIMESTAMP` | `datetime.now()` | `SYSTIMESTAMP()` |
+
+### 4.2 PySpark and Spark SQL
+
+A PySpark job maps the same way as pandas (the rows above); `spark.sql(...)` maps as SQL (section 3). Rows that say *as pandas*
+carry the pandas evidence; nothing in this table was run as a PySpark migration here.
+
+| PySpark | CDI | State |
+|---|---|---|
+| `withColumn`, `F.when().otherwise()`, `F.coalesce` | Expression with `IIF` / `DECODE`, `IIF(ISNULL(x), d, x)` | as pandas |
+| `filter`, `where` | Filter, or a Router when the other rows matter | as pandas |
+| `join(other, on, how)` | Joiner or Lookup; NULL keys never match, in Spark as in a Joiner | as pandas |
+| `groupBy().agg()` | Aggregator | as pandas |
+| `Window.partitionBy().orderBy()` with `row_number() == 1` | sorted Aggregator with `FIRST`, or Rank | as SQL `ROW_NUMBER` (section 3) |
+| `F.lag`, `F.lead` | Sorter, then Expression variable ports (for `lead`, sort the other way) | as SQL (section 3) |
+| `dropDuplicates(subset)` | Sorter, then sorted Aggregator with `FIRST` | as pandas. Spark keeps an arbitrary row: write the rule for which row wins first, or the twin comparison (section 9) cannot agree |
+| `union`, `unionByName` | Union | as pandas. `union` pairs columns by position, `unionByName` by name; a Union pairs the fields you link |
+| `explode` | Normalizer, or Expressions into a Union (L-CDI-236) | see section 3 |
+| a Python or pandas UDF | Expression, or a Java transformation | Java proven for one call (L-DQ-132); Python transformation *untested* |
+| `df.write.mode("overwrite")`, `mode("append")` | Target with truncate, or Insert | as pandas (truncate setting differs by connector, L-CDI-331) |
+| Delta `MERGE INTO` | Target `Upsert` or `Data Driven` | as SQL `MERGE` (section 3) |
+| `cache()`, `repartition()`, `broadcast()` | nothing to translate: the runtime plans the work | |
+| the whole job stays on Databricks | SQL ELT (pushdown) to Databricks | *untested* here: pushdown is proven only within BigQuery (L-CDI-202, L-CDI-305) |
 
 ---
 
@@ -369,7 +408,7 @@ Data Quality steps, and what surrounds a mapping:
 
 ### 6.1 How MDM picks the winner, as one query
 
-Informatica documents this order: (1) a survivorship rule on the field, (2) source ranking, (3) the source's last update date, (4) the
+Informatica documents this order (*documented*: vendor help and slides, not tried in an org here, L-MDM-166, L-MDM-167): (1) a survivorship rule on the field, (2) source ranking, (3) the source's last update date, (4) the
 last update in MDM, (5) the newest record in MDM. Each step is used only when the one before is a tie. For a field without a rule:
 
 ```sql

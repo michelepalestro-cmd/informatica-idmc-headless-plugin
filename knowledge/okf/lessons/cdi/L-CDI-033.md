@@ -22,3 +22,4 @@ Write a JSON spec of nodes (`source` query or table, `expression`, `filter`, `ro
 # Replaces
 
 * [L-CDI-174](../cdi/L-CDI-174.md)
+* [L-CDI-191](../cdi/L-CDI-191.md)

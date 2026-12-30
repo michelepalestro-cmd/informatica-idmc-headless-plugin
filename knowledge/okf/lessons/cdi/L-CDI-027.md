@@ -22,3 +22,4 @@ export SUCCESSFUL, file contents inspected; the format was later used to synthes
 # Replaces
 
 * [L-CDI-180](../cdi/L-CDI-180.md)
+* [L-CDI-182](../cdi/L-CDI-182.md)

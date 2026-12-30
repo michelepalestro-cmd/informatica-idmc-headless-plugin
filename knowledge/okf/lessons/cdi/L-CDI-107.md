@@ -11,7 +11,7 @@ sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidenc
 
 # SCD Type 2 in seven steps, with a fixed-order change hash
 
-1. Read the increment by run id, not by date. 2. Look up the dimension `WHERE IS_CURRENT = TRUE` (surrogate key, stored hash, start date). 3. `NEW_HASH = MD5(<attributes in a fixed order>)`, never including a load timestamp, and never reordering the fields. 4. Filter `ISNULL(LKP_SK) OR NEW_HASH != LKP_RECORD_HASH`. 5. Route NEW vs CHANGED. 6. Update the old version (`EFF_END_DATE = DATEADD(DAY,-1,$$LOAD_DATE)`, `IS_CURRENT = FALSE`). 7. Insert the new version (`EFF_START_DATE = $$LOAD_DATE`, `IS_CURRENT = TRUE`, `RECORD_HASH`, the run id). Make expire-then-insert atomic.
+1. Read the increment by run id, not by date. 2. Look up the dimension `WHERE IS_CURRENT = TRUE` (surrogate key, stored hash, start date). 3. `NEW_HASH = MD5(<attributes in a fixed order>)`, never including a load timestamp, and never reordering the fields. 4. Filter `ISNULL(LKP_SK) OR NEW_HASH != LKP_RECORD_HASH`. 5. Route NEW vs CHANGED. 6. Update the old version (`EFF_END_DATE = ADD_TO_DATE($$LOAD_DATE, 'DD', -1)`, `IS_CURRENT = FALSE`). 7. Insert the new version (`EFF_START_DATE = $$LOAD_DATE`, `IS_CURRENT = TRUE`, `RECORD_HASH`, the run id). Make expire-then-insert atomic.
 
 # Evidence
 

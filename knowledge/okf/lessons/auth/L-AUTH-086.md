@@ -9,6 +9,7 @@ generated: {"by": "idmc-mp/kb", "at": "2026-07-13"}
 verified: [{"by": "process:idmc-field-probe", "at": "2026-07-13"}]
 stale_after: "2026-11-10"
 status: "deprecated"
+superseded_by: "/lessons/auth/L-AUTH-016.md"
 sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidence)", "title": "Field evidence", "author": "process:idmc-field-probe"}]
 ---
 

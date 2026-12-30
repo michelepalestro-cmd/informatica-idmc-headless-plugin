@@ -7,6 +7,7 @@ x-idmc-id: "L-CDGC-082"
 x-idmc-kind: "ROUTE"
 generated: {"by": "idmc-mp/kb", "at": "2026-07-09"}
 status: "deprecated"
+superseded_by: "/lessons/cdgc/L-CDGC-144.md"
 sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidence)", "title": "Field evidence", "author": "process:idmc-field-probe"}]
 ---
 

@@ -9,6 +9,7 @@ generated: {"by": "idmc-mp/kb", "at": "2026-09-28"}
 verified: [{"by": "process:idmc-field-probe", "at": "2026-09-28"}]
 stale_after: "2027-01-26"
 status: "deprecated"
+superseded_by: "/lessons/cdi/L-CDI-075.md"
 sources: [{"id": "evidence", "resource": "field probes in IDMC orgs (see Evidence)", "title": "Field evidence", "author": "process:idmc-field-probe"}]
 ---
 

@@ -24,3 +24,4 @@ Selections PUT read back with the new services and connectors (2026-09-28)[^evid
 # Replaces
 
 * [L-AUTH-077](../auth/L-AUTH-077.md)
+* [L-AUTH-086](../auth/L-AUTH-086.md)

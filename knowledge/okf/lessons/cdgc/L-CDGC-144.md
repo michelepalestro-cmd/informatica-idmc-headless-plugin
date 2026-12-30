@@ -20,3 +20,7 @@ A rule occurrence accepted from a CLAIRE recommendation (or created in the asset
 6 RuleInstances deleted, verified absent from search (2026-09-30)[^evidence]
 
 [^evidence]: Field evidence
+
+# Replaces
+
+* [L-CDGC-082](../cdgc/L-CDGC-082.md)
